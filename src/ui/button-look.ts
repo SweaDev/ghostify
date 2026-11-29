@@ -1,3 +1,4 @@
+import type { LabelStyle } from '../store/actions';
 import type { ButtonStyle, Glyph } from '../store/button-style';
 import { MOTION_CSS } from './button-motion';
 import { EMOJI_GLYPH_SVG, GHOST_GLYPH_SVG } from './ghost-art';
@@ -51,3 +52,28 @@ export const motionClasses = (s: ButtonStyle) => `hv-${s.hover} ck-${s.click}`;
 
 /** The glyph's SVG markup (a constant, never user input). */
 export const glyphSvg = (g: Glyph) => (g === 'emoji' ? EMOJI_GLYPH_SVG : GHOST_GLYPH_SVG);
+
+/**
+ * A tray button with its label above it: `.slot` holds a `.lbl` and a `.gb`. The label's look
+ * comes from the `--lb-*` custom properties (see `labelVars`).
+ */
+export const LABEL_CSS = `
+.slot { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.lbl {
+  max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 1px 6px; border-radius: var(--lb-radius); color: var(--lb-color);
+  background: var(--lb-bg); font: var(--lb-weight) var(--lb-size)/1.35 system-ui, -apple-system,
+    "Segoe UI", sans-serif; pointer-events: none;
+}
+.nolabels .lbl { display: none; }`;
+
+/** The `--lb-*` custom properties for a (normalized) label style. */
+export function labelVars(l: LabelStyle): Record<`--lb-${string}`, string> {
+  return {
+    '--lb-color': l.color,
+    '--lb-bg': l.background,
+    '--lb-size': `${l.size}px`,
+    '--lb-weight': `${l.weight}`,
+    '--lb-radius': `${l.radius}px`,
+  };
+}
