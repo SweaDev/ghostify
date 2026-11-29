@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
+import { type ActionSettings, DEFAULT_ACTIONS, normalizeActions } from './actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
@@ -75,6 +76,8 @@ export interface Settings {
     /** Ghostify page search uses semantic (AI) search. */
     semantic: boolean;
   };
+  /** Top-level actions, the long-press tray and its labels. */
+  actions: ActionSettings;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -96,6 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
     sort: { by: 'date', order: 'desc', seed: 0 },
     semantic: false,
   },
+  actions: DEFAULT_ACTIONS,
 };
 
 const settingsItem = storage.defineItem<Partial<Settings>>('local:settings', { fallback: {} });
@@ -119,6 +123,7 @@ export function withDefaults(s: Partial<Settings>): Settings {
       ),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
+    actions: normalizeActions(s.actions),
   };
 }
 
