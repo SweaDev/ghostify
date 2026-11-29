@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-11-29
+### Added
+- Long-press the ghost button (or right-click it, or press an arrow key) for a tray of more ghost buttons with labels: Bookmark, Bookmark only, Later and Snooze by default. It opens away from the post's edge and flips when there's no room.
+- Bookmark only pins its button on the post, always visible; click it to remove the bookmark.
+- Every tray action has an Undo.
+
 ## [3.1.0] - 2026-11-29
 ### Added
 - Actions: each ghost button runs a top-level action made of small atomic actions (hide, add to a tab, snooze, AI summary, AI index), run in order or in the background.
@@ -247,7 +253,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/SweaDev/ghostify/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/SweaDev/ghostify/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/SweaDev/ghostify/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/SweaDev/ghostify/compare/v2.1.0...v2.2.0
