@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: none
   Done: v11 upgrade maps hand-ghostified items to Bookmarks, marks pre-v4 snoozes and every item indexed, orders Later; `feedState` returns hidden ids and pins; `upsert` creates or patches; expired snoozes are deleted (or become hidden bookmarks with `snoozeEnd`); old backups map the same way; tests pass.
 
-- [ ] T70: Atomic action contract and registry
+- [x] T70: Atomic action contract and registry
   Refs: specs/SPEC-v4.md L16; specs/PLAN-v4.md L22-30, L38
   Files: src/actions/define.ts, src/actions/registry.ts, tests/action-registry.test.ts
   Depends: T69
