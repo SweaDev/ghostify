@@ -58,7 +58,7 @@ const SECTIONS: {
   {
     key: 'appearance',
     label: 'Appearance',
-    hint: 'Theme and where the ghost button sits on feed items',
+    hint: 'Theme, and where the ghost button sits and how it looks',
     icon: Palette,
     Body: AppearanceSettings,
   },
