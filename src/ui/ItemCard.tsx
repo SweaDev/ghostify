@@ -19,6 +19,9 @@ export interface ItemCardProps {
   onOpen?(item: GhostItem): void;
   onTag?(tag: string): void;
   activeTag?: string;
+  /** Bulk selection: a checkbox shows when `onSelect` is given. */
+  selected?: boolean;
+  onSelect?(item: GhostItem, on: boolean): void;
 }
 
 export function IconButton(props: { label: string; onClick(): void; children: ReactNode }) {
@@ -62,6 +65,15 @@ export function ItemCard(props: ItemCardProps) {
           : 'flex-wrap border border-transparent p-2.5 hover:border-zinc-200 sm:flex-nowrap hover:bg-white hover:shadow-sm dark:hover:border-zinc-800 dark:hover:bg-zinc-900/60'
       }`}
     >
+      {props.onSelect && (
+        <input
+          type="checkbox"
+          aria-label={`Select ${item.title}`}
+          checked={!!props.selected}
+          onChange={(e) => props.onSelect?.(item, e.target.checked)}
+          className="mt-1 size-4 shrink-0 accent-ghost-500"
+        />
+      )}
       <button
         type="button"
         aria-label="Show details"
