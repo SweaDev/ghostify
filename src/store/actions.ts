@@ -133,10 +133,11 @@ function normalizeSteps(v: unknown): ActionStep[] {
 function normalizeAction(v: unknown): TopAction | undefined {
   if (!isObj(v) || typeof v.id !== 'string' || !v.id) return undefined;
   const builtin = BUILTIN_ACTIONS.find((b) => b.id === v.id);
-  const label = typeof v.label === 'string' ? v.label.trim().slice(0, MAX_LABEL) : '';
+  // Kept as typed (a trailing space may be the next word); a blank one gets a name.
+  const label = typeof v.label === 'string' ? v.label.slice(0, MAX_LABEL) : '';
   return {
     id: v.id,
-    label: label || builtin?.label || 'Action',
+    label: label.trim() ? label : builtin?.label || 'Action',
     // The ghost button's own action is always on.
     enabled: v.id === GHOSTIFY || v.enabled !== false,
     ...(builtin && { builtin: true as const }),
