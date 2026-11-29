@@ -34,6 +34,23 @@ describe('sender guard', () => {
     expect(guard('isGhosted', { host: 'dev.to', ids }, page, EXT).ids).toHaveLength(500);
     expect(guard('ghostify', draft, page, EXT).title).toBe('A');
   });
+
+  it('marks actions from web pages, for their own host only, without rule labels', () => {
+    const auto = { ruleId: 'r', criteria: 'c', confidence: 1 };
+    const a = guard('act', { draft: { ...draft, auto }, actionId: 'later' }, page, EXT);
+    expect(a).toMatchObject({ actionId: 'later', fromPage: true, draft: { id: 'a' } });
+    expect('auto' in a.draft).toBe(false);
+    expect(() =>
+      guard('act', { draft: { ...draft, host: 'evil.com' }, actionId: 'later' }, page, EXT),
+    ).toThrow(/host/);
+    expect(() => guard('act', { draft, actionId: 7 as never }, page, EXT)).toThrow(/action/);
+    expect(() => guard('undoAction', { key: 'x.com:a' }, page, EXT)).toThrow(/host/);
+    expect(() => guard('runAction', { key: 'dev.to:a', actionId: 'later' }, page, EXT)).toThrow(
+      /not allowed/,
+    );
+    const ext = guard('act', { draft, actionId: 'later' }, { url: `${EXT}dashboard.html` }, EXT);
+    expect(ext.fromPage).toBeUndefined();
+  });
 });
 
 describe('draft cleaning', () => {
