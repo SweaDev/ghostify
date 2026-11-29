@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { runAction, undoAction } from '../actions/run';
 import { specFor } from '../ai/browser/catalog';
 import { isReady } from '../ai/browser/provider';
 import { checkPurpose } from '../ai/check';
@@ -8,17 +9,32 @@ import type { ProtocolMap } from '../messaging';
 import { onMessage } from '../messaging';
 import { hostMatches, type Site } from '../sites/model';
 import { getSites } from '../sites/registry';
-import { autoGhostify, ghostedIds, ghostify, listItems, setState, unghost } from '../store/items';
+import { GHOSTIFY, trayFor } from '../store/actions';
+import type { GhostDraft } from '../store/db';
+import { db } from '../store/db';
+import { feedState, getItem, itemKey, listItems, setState, unghost } from '../store/items';
 import { samplesNeeded, saveSample } from '../store/samples';
 import { getSettings } from '../store/settings';
 import { pauseAll, pauseJob, resumeAll, resumeJob, runJob, stopAll, stopJob } from './ai-queue';
 import { deleteModel, downloadModel } from './browser-models';
 import { guard } from './guard';
 import { backfill, reindex } from './indexer';
-import { afterGhostify, ask, digest, embedKey, enrich, forget, searchSemantic } from './jobs';
+import { actionServices, ask, digest, embedKey, enrich, forget, searchSemantic } from './jobs';
 import { makeThumb } from './thumbs';
 
 const JOB = { pause: pauseJob, resume: resumeJob, stop: stopJob };
+
+/** Runs an action on a feed item; a newly stored item gets its thumbnail. */
+async function act({ draft, actionId }: { draft: GhostDraft; actionId: string }) {
+  const r = await runAction({
+    draft,
+    actionId,
+    settings: await getSettings(),
+    services: actionServices,
+  });
+  if (r.created) void makeThumb(r.key);
+  return r;
+}
 const ALL = { pause: pauseAll, resume: resumeAll, stop: stopAll };
 
 function describe(req: unknown): { kind: 'decision' | 'detect'; label: string; input: string } {
@@ -46,21 +62,30 @@ type Handlers = {
 };
 
 export const handlers: Handlers = {
-  isGhosted: ({ host, ids }) => ghostedIds(host, ids),
+  isGhosted: ({ host, ids }) => feedState(host, ids),
   ghostify: async (draft) => {
-    const item = await ghostify(draft);
-    void afterGhostify(item.key);
-    void makeThumb(item.key);
-    return item;
+    const r = await act({ draft, actionId: GHOSTIFY });
+    return r.item ?? (await getItem(r.key)) ?? Promise.reject(new Error('Not stored'));
   },
+  act: async ({ draft, actionId, fromPage }) => {
+    if (fromPage && actionId !== GHOSTIFY) {
+      const s = await getSettings();
+      const pinned = (await getItem(itemKey(draft.host, draft.id)))?.pin === actionId;
+      if (!pinned && !trayFor(s.actions, draft.siteId).some((a) => a.id === actionId))
+        throw new Error(`Ghostify: ${actionId} is not offered on this site`);
+    }
+    return act({ draft, actionId });
+  },
+  runAction: async ({ key, actionId }) =>
+    runAction({ key, actionId, settings: await getSettings(), services: actionServices }),
+  undoAction: ({ key }) => undoAction(key),
   unghost: ({ key }) => unghost(key),
   autoGhostify: async (draft) => {
-    const item = await autoGhostify(draft);
-    if (item) {
-      void afterGhostify(item.key);
-      void makeThumb(item.key);
-    }
-    return item;
+    const key = itemKey(draft.host, draft.id);
+    if (await db.kept.get(key)) return null;
+    const known = await getItem(key);
+    if (known) return known;
+    return (await act({ draft, actionId: GHOSTIFY })).item;
   },
   setState: ({ key, state, snoozeUntil }) => setState(key, state, snoozeUntil),
   listItems: (q) => listItems(q),
