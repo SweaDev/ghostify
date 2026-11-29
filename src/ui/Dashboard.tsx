@@ -6,7 +6,15 @@ import { sendMessage } from '../messaging';
 import type { TopAction } from '../store/actions';
 import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
-import { expireSnoozes, rescue, restore, setState, snapshot, unghost } from '../store/items';
+import {
+  expireSnoozes,
+  listLater,
+  rescue,
+  restore,
+  setState,
+  snapshot,
+  unghost,
+} from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
 import { ActionMenu } from './ActionMenu';
 import { AiActivity } from './AiActivity';
@@ -16,6 +24,7 @@ import { GhostIcon, GhostMark } from './GhostIcon';
 import { IconButton } from './ItemCard';
 import { ItemDetail, type ViewerTab } from './ItemDetail';
 import { ItemList } from './ItemList';
+import { LaterList } from './LaterList';
 import { openUrl, viewerHash } from './open';
 import { RekeyBanner } from './RekeyBanner';
 import { SnoozeMenu } from './SnoozeMenu';
@@ -27,7 +36,14 @@ import { useDialogFocus } from './useDialogFocus';
 import { useCounts, useHosts, useItems } from './useItems';
 import { useSettings } from './useSettings';
 
-const EMPTY: Record<ItemState, { title: string; hint: string }> = {
+/** A tab of the Ghostify page: a state, or Inbox (the first Later items). */
+type View = ItemState | 'inbox';
+
+const EMPTY: Record<View, { title: string; hint: string }> = {
+  inbox: {
+    title: 'Inbox zero',
+    hint: 'The first items of Later wait here. Deal with one and the next comes in.',
+  },
   ghost: {
     title: 'No ghosts here',
     hint: 'Hover a post on a supported site and click the ghost to hide it.',
@@ -185,7 +201,9 @@ export function Dashboard() {
 function Feed() {
   const [activity, setActivity] = useState(false);
   const closeActivity = useCallback(() => setActivity(false), []);
-  const [tab, setTab] = useState<ItemState>('ghost');
+  const [tab, setTab] = useState<View>('ghost');
+  const inbox = tab === 'inbox';
+  const state: ItemState = inbox ? 'later' : tab;
   const counts = useCounts();
   const [settings, setSettings] = useSettings();
   const [search, setSearch] = useState<Filters>({ text: '', host: '' });
@@ -198,7 +216,7 @@ function Feed() {
   };
   const [openKey, setOpenKey] = useState<string>();
   const keywordItems = useItems({
-    state: tab,
+    state,
     text: filters.semantic ? undefined : filters.text,
     host: filters.host || undefined,
     tag: filters.tag,
@@ -210,24 +228,29 @@ function Feed() {
   useEffect(() => {
     if (!semanticOn) return setSemantic(undefined);
     let live = true;
-    const q = { state: tab, host: filters.host || undefined, tag: filters.tag, kind: filters.kind };
+    const q = { state, host: filters.host || undefined, tag: filters.tag, kind: filters.kind };
     void sendMessage('searchSemantic', { query: filters.text, filters: q }).then((r) => {
       if (live) setSemantic(r);
     });
     return () => {
       live = false;
     };
-  }, [semanticOn, filters.text, filters.host, filters.tag, filters.kind, tab]);
+  }, [semanticOn, filters.text, filters.host, filters.tag, filters.kind, state]);
   const onTag = (tag: string) => setSearch((f) => ({ ...f, tag: f.tag === tag ? undefined : tag }));
   const hosts = useHosts();
   const found = semanticOn ? semantic?.items : keywordItems;
   const ranked = semanticOn && !semantic?.fallback;
+  const filtering = !!(filters.text || filters.host || filters.tag || filters.kind);
+  // Later keeps its own order unless searched or filtered.
+  const ordered = state === 'later' && !filtering;
+  const inboxSize = settings?.actions.inboxSize ?? DEFAULT_SETTINGS.actions.inboxSize;
+  const inboxItems = useLiveQuery(() => listLater(inboxSize), [inboxSize]);
   const items = useMemo(
     // Waits for settings, so a saved sort doesn't reorder the list after it shows.
-    () => found && sort && sortItems(found, sort, { text: filters.text, ranked }),
-    [found, sort, filters.text, ranked],
+    () =>
+      ordered ? found : found && sort && sortItems(found, sort, { text: filters.text, ranked }),
+    [found, sort, filters.text, ranked, ordered],
   );
-  const filtering = !!(filters.text || filters.host || filters.tag || filters.kind);
   // Read by key, so the viewer stays open when its item leaves the filtered list (e.g. moved to Later).
   const listed = items?.find((i) => i.key === openKey);
   const live = useLiveQuery(() => (openKey ? db.items.get(openKey) : undefined), [openKey]);
@@ -271,7 +294,7 @@ function Feed() {
           <Undo2 className="size-4" />
         </IconButton>
       )}
-      <ActionMenu item={item} actions={topActions} onRun={(i, a) => void run(i, a)} />
+      <ActionMenu item={item} actions={topActions} all={inbox} onRun={(i, a) => void run(i, a)} />
       <SnoozeMenu onSnooze={(until) => void setState(item.key, 'snoozed', until)} />
       {item.url && (
         <IconButton label="Open original" onClick={() => openUrl(item.url as string, 'tab')}>
@@ -300,10 +323,15 @@ function Feed() {
             <h1 className="font-semibold text-xl tracking-tight">Ghostify</h1>
           </div>
           <nav className="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
-            <Tabs<ItemState>
+            <Tabs<View>
               active={tab}
               onChange={setTab}
               tabs={[
+                {
+                  key: 'inbox',
+                  label: 'Inbox',
+                  count: counts && Math.min(counts.later, inboxSize),
+                },
                 { key: 'ghost', label: 'Ghostified', count: counts?.ghost },
                 { key: 'bookmark', label: 'Bookmarks', count: counts?.bookmark },
                 { key: 'later', label: 'Later', count: counts?.later },
@@ -323,40 +351,70 @@ function Feed() {
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">
         <RekeyBanner onDone={(m) => toast.show(m)} />
-        <div className="mb-6">
-          <FilterBar
-            hosts={hosts ?? []}
-            semanticAvailable={settings?.ai.enabled}
-            value={filters}
-            onChange={setFilters}
-            sort={sort ?? DEFAULT_SETTINGS.ui.sort}
-            onSort={(s) =>
-              settings && setSettings({ ...settings, ui: { ...settings.ui, sort: s } })
-            }
-          />
-          {semantic?.fallback && (
-            <p className="mt-2 text-amber-600 text-xs">
-              Semantic search is unavailable (check Settings → AI); showing keyword matches.
-            </p>
-          )}
-        </div>
-        {semanticOn && !semantic && (
+        {inbox ? (
+          <p className="mb-4 px-2 text-sm text-zinc-500">
+            The next {inboxSize} from Later. Bookmark, ghostify, snooze, send back to Later or
+            unghostify each one, and the next comes in.
+          </p>
+        ) : (
+          <div className="mb-6">
+            <FilterBar
+              hosts={hosts ?? []}
+              semanticAvailable={settings?.ai.enabled}
+              value={filters}
+              onChange={setFilters}
+              sort={sort ?? DEFAULT_SETTINGS.ui.sort}
+              onSort={(s) =>
+                settings && setSettings({ ...settings, ui: { ...settings.ui, sort: s } })
+              }
+            />
+            {semantic?.fallback && (
+              <p className="mt-2 text-amber-600 text-xs">
+                Semantic search is unavailable (check Settings → AI); showing keyword matches.
+              </p>
+            )}
+          </div>
+        )}
+        {!inbox && semanticOn && !semantic && (
           <p className="px-2 py-6 text-center text-sm text-zinc-500">Searching…</p>
         )}
-        <ItemList
-          items={items}
-          empty={
-            filtering
-              ? { title: 'No matches', hint: 'Try other words or another site.' }
-              : EMPTY[tab]
-          }
-          actions={actions}
-          note={note}
-          onUnghost={(i) => void remove(i)}
-          onOpen={(i) => setOpenKey(i.key)}
-          onTag={onTag}
-          activeTag={filters.tag}
-        />
+        {inbox ? (
+          <ItemList
+            items={inboxItems}
+            empty={EMPTY.inbox}
+            actions={actions}
+            note={note}
+            onUnghost={(i) => void remove(i)}
+            onOpen={(i) => setOpenKey(i.key)}
+            onTag={onTag}
+          />
+        ) : ordered ? (
+          <LaterList
+            items={items}
+            empty={EMPTY.later}
+            actions={actions}
+            note={note}
+            onUnghost={(i) => void remove(i)}
+            onOpen={(i) => setOpenKey(i.key)}
+            onTag={onTag}
+            activeTag={filters.tag}
+          />
+        ) : (
+          <ItemList
+            items={items}
+            empty={
+              filtering
+                ? { title: 'No matches', hint: 'Try other words or another site.' }
+                : EMPTY[tab]
+            }
+            actions={actions}
+            note={note}
+            onUnghost={(i) => void remove(i)}
+            onOpen={(i) => setOpenKey(i.key)}
+            onTag={onTag}
+            activeTag={filters.tag}
+          />
+        )}
       </main>
       {opened && (
         <ItemDetail
