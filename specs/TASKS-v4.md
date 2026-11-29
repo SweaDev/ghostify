@@ -60,7 +60,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T76
   Done: a long press, a right-click or an arrow key opens the tray on the side away from the button's corner (flipped at the viewport edge) with labeled buttons in the button's look; the click after a long press is swallowed; Escape and an outside press close it; tests pass.
 
-- [ ] T78: Tray actions and pins
+- [x] T78: Tray actions and pins
   Refs: specs/SPEC-v4.md L11; specs/PLAN-v4.md L42, L68-69, L78
   Files: src/feed/pins.ts, src/feed/runtime.ts, src/feed/content.ts, tests/runtime.test.ts
   Depends: T77
