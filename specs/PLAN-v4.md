@@ -77,3 +77,7 @@ interface ActionSettings { list: TopAction[]; tray: string[]; siteTrays: Record<
 - F12: Pages already open don't reveal or pin items changed elsewhere until they reload, as before.
 - F13: Bookmark Only pins its tray button on the item, always visible (user's choice), where that button's tray slot would be.
 - F14: Push this set's work to the session branch; tags stay local and are listed in `scripts/release-tags.txt`.
+- F15: Later keeps its own order while it is neither searched nor filtered; then the sort applies, and the page says so. Inbox offers Later too (it sends the item to the end of Later).
+- F16: Tray and pin labels move below their buttons when the button sits at the top edge of the window, so they're never cut off.
+- F17: Bulk actions run one item at a time through the background, and their Undo undoes each item's last action.
+- F18: dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, MIT) reorders Later, with its keyboard sensor for keyboard users.
