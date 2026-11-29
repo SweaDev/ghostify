@@ -36,7 +36,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T62
   Done: the button takes its size, background, border, colors, shadows, glow and glyph from the site's style; placement uses the style's size; a style change restarts the runtime; tests pass.
 
-- [ ] T64: Style editor with presets and preview
+- [x] T64: Style editor with presets and preview
   Refs: specs/SPEC-v3.md L9-17; specs/PLAN-v3.md L32
   Files: src/ui/button-presets.ts, src/ui/SiteScope.tsx, src/ui/ColorField.tsx, src/ui/ButtonStyleCard.tsx, src/ui/AppearanceSettings.tsx, tests/appearance-settings.test.tsx
   Depends: T63
