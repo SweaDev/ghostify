@@ -2,7 +2,7 @@ import { DEFAULT_ACTIONS, type LabelStyle } from '../store/actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from '../ui/button-look';
-import { buttonSpot, GAP } from './ghost-button';
+import { buttonSpot, EDGE, GAP } from './ghost-button';
 
 const CSS = `
 :host { all: initial; }
@@ -60,10 +60,13 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     const w = slot.getBoundingClientRect().width || look.size;
     slot.style.left = `${toLeft ? left - GAP - w : left + look.size + GAP}px`;
     slot.style.top = `${top}px`;
-    // The label sits above; the button lines up with the ghost button.
+    // The label sits above (below when there's no room); the button lines up with the ghost button.
+    slot.classList.remove('below');
     const b = btn.getBoundingClientRect();
     const s = slot.getBoundingClientRect();
-    if (s.height) slot.style.top = `${top - (b.top - s.top)}px`;
+    const above = s.height ? b.top - s.top : 0;
+    if (top - above < EDGE) slot.classList.add('below');
+    else slot.style.top = `${top - above}px`;
   };
 
   let frame = 0;
