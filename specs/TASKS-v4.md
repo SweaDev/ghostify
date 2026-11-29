@@ -106,7 +106,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T83
   Done: the guide shows how to add an atomic action and its test; AGENTS.md conventions point to it.
 
-- [ ] T85: Docs and version 4.0.0
+- [x] T85: Docs and version 4.0.0
   Refs: specs/PLAN-v4.md L63
   Files: CHANGELOG.md, README.md, package.json
   Depends: T84
