@@ -15,7 +15,25 @@ import { clickMs } from '../ui/button-motion';
 const EDGE = 8;
 
 /** The gap between the ghost button and its tray, and between tray buttons. */
-const GAP = 6;
+export const GAP = 6;
+
+/**
+ * Where the ghost button sits on an item's rectangle, in viewport px. It stays on screen while
+ * the item's edge is scrolled out of view.
+ */
+export function buttonSpot(
+  doc: Document,
+  r: DOMRect,
+  { corner, vertical, horizontal }: ButtonPlacement,
+  size: number,
+): { top: number; left: number } {
+  const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
+  const top = corner.startsWith('top')
+    ? Math.max(r.top + vertical, EDGE)
+    : Math.min(r.bottom - vertical - size, vh - size - EDGE);
+  const left = corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size;
+  return { top, left };
+}
 
 /** Item mist thickens before removal, then lifts off the reflowed feed. */
 const VANISH_MS = 320;
@@ -177,16 +195,11 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const place = () => {
     if (!target?.isConnected) return hide();
     const r = target.getBoundingClientRect();
-    const { corner, vertical, horizontal } = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
-    const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
-    // Stays on screen while the item's edge is scrolled out of view.
-    const top = corner.startsWith('top')
-      ? Math.max(r.top + vertical, EDGE)
-      : Math.min(r.bottom - vertical - size, vh - size - EDGE);
-    const left = corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size;
+    const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
+    const { top, left } = buttonSpot(doc, r, placement, size);
     btn.style.top = `${top}px`;
     btn.style.left = `${left}px`;
-    if (trayOpen) placeTray(top, left, corner.endsWith('right'));
+    if (trayOpen) placeTray(top, left, placement.corner.endsWith('right'));
     Object.assign(aura.style, {
       top: `${r.top}px`,
       left: `${r.left}px`,
