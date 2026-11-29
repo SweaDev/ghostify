@@ -63,15 +63,15 @@ export async function embedKey(key: string): Promise<void> {
   );
 }
 
-/** AI work after an item is ghostified (no-op while AI is off). */
-export async function afterGhostify(key: string): Promise<void> {
-  await enrich(key).catch((e) => {
-    if (!(e instanceof JobStopped)) console.warn('[ghostify:ai] enrich', e);
-  });
-  await embedKey(key).catch((e) => {
-    if (!(e instanceof JobStopped)) console.warn('[ghostify:ai] embed', e);
-  });
-}
+const quiet = (what: string) => (e: unknown) => {
+  if (!(e instanceof JobStopped)) console.warn(`[ghostify:ai] ${what}`, e);
+};
+
+/** AI work atomic actions run (each a no-op while AI is off); stopped jobs aren't errors. */
+export const actionServices = {
+  enrich: (key: string) => enrich(key).catch(quiet('enrich')),
+  embed: (key: string) => embedKey(key).catch(quiet('embed')),
+};
 
 export interface SearchResult {
   items: GhostItem[];
