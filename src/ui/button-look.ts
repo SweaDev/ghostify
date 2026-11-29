@@ -65,7 +65,8 @@ export const LABEL_CSS = `
   background: var(--lb-bg); font: var(--lb-weight) var(--lb-size)/1.35 system-ui, -apple-system,
     "Segoe UI", sans-serif; pointer-events: none;
 }
-.nolabels .lbl { display: none; }`;
+.nolabels .lbl { display: none; }
+.below .slot, .slot.below { flex-direction: column-reverse; }`;
 
 /** The `--lb-*` custom properties for a (normalized) label style. */
 export function labelVars(l: LabelStyle): Record<`--lb-${string}`, string> {
