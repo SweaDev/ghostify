@@ -2,7 +2,7 @@ import { Check, ExternalLink, Loader2, PanelBottom, PanelLeft, PanelRight, X } f
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
 import type { DockSide, GrabCommand, GrabState, GrabStep } from '../../grab/protocol';
-import { GhostIcon } from '../GhostIcon';
+import { GhostMark } from '../GhostIcon';
 import { btn, btnPrimary, btnQuiet } from '../kit';
 import { ContentStep } from './ContentStep';
 import { FeedsStep } from './FeedsStep';
@@ -39,7 +39,7 @@ export function GrabView({ state, send }: { state: GrabState; send(c: GrabComman
   return (
     <div className="flex h-screen flex-col bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       <header className="flex items-center gap-2 border-zinc-200 border-b px-3 py-2 dark:border-zinc-800">
-        <GhostIcon className="size-6" />
+        <GhostMark className="size-6" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm leading-tight">
             {state.editing ? 'Edit feeds' : 'Grab feeds'}
