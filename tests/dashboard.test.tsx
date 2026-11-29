@@ -137,6 +137,42 @@ describe('dashboard Inbox and Later', () => {
   });
 });
 
+describe('dashboard bulk actions', () => {
+  it('runs an action on the selection, with Undo', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
+    render(<Dashboard />);
+    await screen.findByText('Post c');
+    expect(screen.queryByRole('toolbar', { name: 'Selected items' })).toBeNull();
+    await click(screen.getByLabelText('Select Post a'));
+    const bar = screen.getByRole('toolbar', { name: 'Selected items' });
+    expect(within(bar).getByText('1 selected')).toBeTruthy();
+    await click(within(bar).getByRole('button', { name: 'Select all 3' }));
+    expect(within(bar).getByText('3 selected')).toBeTruthy();
+    await click(within(bar).getByRole('button', { name: /^Later$/ }));
+    await screen.findByText('No ghosts here');
+    expect(tab(/Later/).textContent).toContain('3');
+    await click(screen.getByRole('button', { name: 'Undo' }));
+    await screen.findByText('Post a');
+    await vi.waitFor(async () =>
+      expect(await db.items.where('state').equals('ghost').count()).toBe(3),
+    );
+  });
+
+  it('unghostifies the selection, with Undo', async () => {
+    for (const id of ['a', 'b']) await ghostify(draft(id));
+    render(<Dashboard />);
+    await screen.findByText('Post b');
+    await click(screen.getByLabelText('Select Post a'));
+    await click(screen.getByLabelText('Select Post b'));
+    const bar = screen.getByRole('toolbar', { name: 'Selected items' });
+    await click(within(bar).getByRole('button', { name: /Unghostify/ }));
+    await screen.findByText('No ghosts here');
+    await click(screen.getByRole('button', { name: 'Undo' }));
+    await screen.findByText('Post b');
+    expect(await db.items.count()).toBe(2);
+  });
+});
+
 describe('dashboard snooze', () => {
   it('snoozes an item until a chosen time', async () => {
     await ghostify(draft('a'));
