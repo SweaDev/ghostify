@@ -1,4 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { registerHandlers } from '@/src/background/handlers';
+import { removeAllListeners } from '@/src/messaging';
 import { db } from '@/src/store/db';
 import { ghostify } from '@/src/store/items';
 import { getSettings } from '@/src/store/settings';
@@ -16,14 +18,19 @@ const draft = (id: string, extra = {}) => ({
   ...extra,
 });
 
-beforeEach(() => db.items.clear());
+beforeEach(async () => {
+  await db.items.clear();
+  // The page runs actions in the background; fakeBrowser is reset before each test.
+  removeAllListeners();
+  registerHandlers();
+});
 afterEach(cleanup);
 
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 const click = (el: HTMLElement) => act(async () => void fireEvent.click(el));
 
 describe('dashboard', () => {
-  it('shows tabs with counts and moves items between them', async () => {
+  it('shows tabs with counts and moves items between them with actions', async () => {
     await ghostify(draft('a'), 1);
     await ghostify(draft('b'), 2);
     render(<Dashboard />);
@@ -31,14 +38,26 @@ describe('dashboard', () => {
     await vi.waitFor(() => expect(tab(/Ghostified/).textContent).toContain('2'));
 
     const card = screen.getByText('Post a').closest('article') as HTMLElement;
-    await click(within(card).getByLabelText('Read later'));
+    expect(within(card).queryByLabelText('Ghostify')).toBeNull();
+    await click(within(card).getByLabelText('Later'));
     await vi.waitFor(() => expect(screen.queryByText('Post a')).toBeNull());
     await vi.waitFor(() => expect(tab(/Later/).textContent).toContain('1'));
 
     await click(tab(/Later/));
     await screen.findByText('Post a');
-    await click(screen.getByLabelText('Back to Ghostified'));
+    await click(screen.getByLabelText('Bookmark only'));
     await vi.waitFor(() => expect(screen.getByText('Nothing saved for later')).toBeTruthy());
+    await click(tab(/Bookmarks/));
+    await screen.findByText('Shown on the site');
+    expect(await db.items.get('dev.to:a')).toMatchObject({
+      state: 'bookmark',
+      pin: 'bookmark-only',
+    });
+
+    await click(screen.getByLabelText('Ghostify'));
+    await screen.findByText('No bookmarks yet');
+    await click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Shown on the site')).toBeTruthy();
   });
 
   it('unghosts from the list', async () => {
@@ -65,33 +84,23 @@ describe('dashboard', () => {
     render(<Dashboard />);
     await click(await screen.findByRole('button', { name: 'Post a' }));
     const dialog = await screen.findByRole('dialog');
-    await click(within(dialog).getByLabelText('Read later'));
+    await click(within(dialog).getByLabelText('Later'));
     await screen.findByText('No ghosts here');
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 });
 
 describe('dashboard snooze', () => {
-  it('snoozes an item and shows it back from snooze', async () => {
+  it('snoozes an item until a chosen time', async () => {
     await ghostify(draft('a'));
     render(<Dashboard />);
     await screen.findByText('Post a');
-    await click(screen.getByLabelText('Snooze'));
+    await click(screen.getByLabelText('Snooze until…'));
     await click(screen.getByRole('menuitem', { name: /Tomorrow/ }));
     await screen.findByText('No ghosts here');
     expect((await db.items.get('dev.to:a'))?.state).toBe('snoozed');
-    cleanup();
-
-    await db.items.update('dev.to:a', {
-      state: 'ghost',
-      snoozeUntil: undefined,
-      returnedAt: Date.now(),
-    });
-    render(<Dashboard />);
-    await screen.findByText('Back from snooze');
-    expect(screen.getByText('Post a')).toBeTruthy();
-    await click(screen.getByText('Dismiss'));
-    await vi.waitFor(() => expect(screen.queryByText('Back from snooze')).toBeNull());
+    await click(tab(/Snoozed/));
+    expect(await screen.findByText(/Shows again/)).toBeTruthy();
   });
 });
 
@@ -212,7 +221,6 @@ describe('dashboard excerpt', () => {
 describe('dashboard semantic search', () => {
   it('ranks by meaning through the background when AI is on', async () => {
     const models = await import('@/src/ai/models');
-    const { registerHandlers } = await import('@/src/background/handlers');
     const { handlers } = await import('@/src/background/handlers');
     const { DEFAULT_SETTINGS, saveSettings, withDefaults } = await import('@/src/store/settings');
     const { embedModel, textModel } = await import('./mock-model');
@@ -223,14 +231,15 @@ describe('dashboard semantic search', () => {
     await saveSettings(
       withDefaults({ ai: { ...DEFAULT_SETTINGS.ai, ...OLLAMA_AI, enabled: true } }),
     );
-    registerHandlers();
     for (const [id, title] of [
       ['a', 'Rust ownership'],
       ['b', 'CSS grid'],
     ]) {
       await handlers.act({ draft: draft(id as string, { title }), actionId: 'bookmark-hide' });
     }
+    await vi.waitFor(async () => expect(await db.embeddings.count()).toBe(2));
     render(<Dashboard />);
+    await click(tab(/Bookmarks/));
     await screen.findByText('CSS grid');
     await click(await screen.findByRole('button', { name: /Semantic/ }));
     fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'memory safety' } });
