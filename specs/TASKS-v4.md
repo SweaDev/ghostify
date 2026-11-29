@@ -94,7 +94,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
 
 ## Phase 17: Settings → Actions (v4.0.0)
 
-- [ ] T83: Actions editor
+- [x] T83: Actions editor
   Refs: specs/SPEC-v4.md L7, L15-17; specs/PLAN-v4.md L31-41, L55
   Files: src/ui/ActionsSettings.tsx, entrypoints/options/App.tsx, tests/actions-settings-ui.test.tsx
   Depends: T82
