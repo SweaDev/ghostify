@@ -213,7 +213,7 @@ describe('dashboard semantic search', () => {
   it('ranks by meaning through the background when AI is on', async () => {
     const models = await import('@/src/ai/models');
     const { registerHandlers } = await import('@/src/background/handlers');
-    const { afterGhostify } = await import('@/src/background/jobs');
+    const { handlers } = await import('@/src/background/handlers');
     const { DEFAULT_SETTINGS, saveSettings, withDefaults } = await import('@/src/store/settings');
     const { embedModel, textModel } = await import('./mock-model');
     vi.spyOn(models, 'embeddingModel').mockReturnValue(
@@ -228,7 +228,7 @@ describe('dashboard semantic search', () => {
       ['a', 'Rust ownership'],
       ['b', 'CSS grid'],
     ]) {
-      await afterGhostify((await ghostify(draft(id as string, { title }))).key);
+      await handlers.act({ draft: draft(id as string, { title }), actionId: 'bookmark-hide' });
     }
     render(<Dashboard />);
     await screen.findByText('CSS grid');
