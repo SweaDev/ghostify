@@ -42,7 +42,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T63
   Done: Settings → Appearance edits the global and per-site style, applies presets, previews on light, dark and photo backgrounds, and resets; the placement card shares the site picker; render tests pass.
 
-- [ ] T65: Docs and version 2.2.0
+- [x] T65: Docs and version 2.2.0
   Refs: specs/PLAN-v3.md L38
   Files: CHANGELOG.md, README.md, package.json
   Depends: T64
