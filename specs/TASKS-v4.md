@@ -86,7 +86,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T80
   Done: cards can be selected (and all shown at once); the bar runs any enabled action or Unghostify on the selection, with Undo; tests pass.
 
-- [ ] T82: Docs and version 3.3.0
+- [x] T82: Docs and version 3.3.0
   Refs: specs/PLAN-v4.md L62
   Files: CHANGELOG.md, README.md, package.json
   Depends: T81
