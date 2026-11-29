@@ -1,16 +1,20 @@
 import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
+import type { Site } from '../sites/model';
+import type { ButtonStyle } from '../store/button-style';
 import {
   type ButtonPlacement,
   type Corner,
   DEFAULT_SETTINGS,
   MAX_BUTTON_MARGIN,
   type Settings,
+  styleFor,
 } from '../store/settings';
+import { ButtonPreview, ButtonStyleCard } from './ButtonStyleCard';
 import { GhostIcon } from './GhostIcon';
 import { btnQuiet, card, field } from './kit';
+import { OwnSwitch, SiteScopePicker } from './SiteScope';
 import { useSites } from './SitesSettings';
-import { Switch } from './Switch';
 import { useSettings } from './useSettings';
 
 const CORNERS: { key: Corner; label: string }[] = [
@@ -28,7 +32,10 @@ const clampMargin = (n: number) =>
 
 export function AppearanceSettings() {
   const [settings, update] = useSettings();
+  const sites = useSites();
+  const [scope, setScope] = useState('');
   if (!settings) return null;
+  const site = sites?.find((s) => s.id === scope);
   const setUi = (ui: Partial<Settings['ui']>) =>
     update({ ...settings, ui: { ...settings.ui, ...ui } });
   return (
@@ -48,7 +55,33 @@ export function AppearanceSettings() {
           <option value="dark">Dark</option>
         </select>
       </label>
-      <ButtonPlacementCard ui={settings.ui} setUi={setUi} />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Ghost button</h2>
+          <p className="text-sm text-zinc-500">
+            Shown on a feed item you hover. Pick a site to give it its own position or look.
+          </p>
+        </div>
+        <SiteScopePicker
+          sites={sites}
+          value={site ? scope : ''}
+          onChange={setScope}
+          own={(id) => {
+            const own = [
+              settings.ui.siteGhostButtons[id] && 'position',
+              settings.ui.siteButtonStyles[id] && 'look',
+            ].filter(Boolean);
+            return own.length ? `own ${own.join(' and ')}` : undefined;
+          }}
+        />
+      </div>
+      <ButtonPlacementCard
+        ui={settings.ui}
+        setUi={setUi}
+        site={site}
+        style={styleFor(settings, site?.id)}
+      />
+      <ButtonStyleCard ui={settings.ui} setUi={setUi} site={site} />
     </section>
   );
 }
@@ -56,12 +89,10 @@ export function AppearanceSettings() {
 function ButtonPlacementCard(props: {
   ui: Settings['ui'];
   setUi(ui: Partial<Settings['ui']>): void;
+  site?: Site;
+  style: ButtonStyle;
 }) {
-  const { ui, setUi } = props;
-  const sites = useSites();
-  const scopeId = useId();
-  const [scope, setScope] = useState('');
-  const site = sites?.find((s) => s.id === scope);
+  const { ui, setUi, site } = props;
   const override = site && ui.siteGhostButtons[site.id];
   const value = override || ui.ghostButton;
   const setOverride = (p?: ButtonPlacement) => {
@@ -81,11 +112,10 @@ function ButtonPlacementCard(props: {
     <div className={card}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-medium">Ghost button</h3>
+          <h3 className="font-medium">Position</h3>
           <p className="text-sm text-zinc-500">
-            Where the ghost button sits on a feed item you hover. If it covers something you need,
-            pick another corner, then fine-tune its distance from the edges. Pick a site to give it
-            its own position.
+            Where the ghost button sits on the item. If it covers something you need, pick another
+            corner, then fine-tune its distance from the edges.
           </p>
         </div>
         {!site && !isDefault && (
@@ -94,37 +124,16 @@ function ButtonPlacementCard(props: {
           </button>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <label htmlFor={scopeId} className="text-zinc-600 dark:text-zinc-300">
-          Applies to
-        </label>
-        <select
-          id={scopeId}
-          value={site ? scope : ''}
-          onChange={(e) => setScope(e.target.value)}
-          className={field}
-        >
-          <option value="">All sites</option>
-          {sites?.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-              {ui.siteGhostButtons[s.id] ? ' (own position)' : ''}
-            </option>
-          ))}
-        </select>
-        {site && (
-          <span className="flex items-center gap-2">
-            <Switch
-              checked={!!override}
-              label={`Own position on ${site.label}`}
-              onChange={(on) => setOverride(on ? ui.ghostButton : undefined)}
-            />
-            <span className="text-zinc-500">
-              {override ? `Own position on ${site.label}` : 'Uses the all-sites position'}
-            </span>
-          </span>
-        )}
-      </div>
+      {site && (
+        <div className="mt-3">
+          <OwnSwitch
+            site={site}
+            noun="position"
+            on={!!override}
+            onChange={(on) => setOverride(on ? ui.ghostButton : undefined)}
+          />
+        </div>
+      )}
       <fieldset
         disabled={!!site && !override}
         className="mt-4 flex min-w-0 flex-col gap-5 transition disabled:opacity-50 sm:flex-row sm:items-center"
@@ -138,6 +147,7 @@ function ButtonPlacementCard(props: {
               corner={c.key}
               label={c.label}
               placement={value}
+              style={props.style}
               onSelect={() => set({ corner: c.key })}
             />
           ))}
@@ -179,6 +189,7 @@ function CornerOption(props: {
   corner: Corner;
   label: string;
   placement: ButtonPlacement;
+  style: ButtonStyle;
   onSelect(): void;
 }) {
   const { corner, label, placement, onSelect } = props;
@@ -202,19 +213,18 @@ function CornerOption(props: {
         onChange={onSelect}
         className="peer sr-only"
       />
-      <span
-        className={`grid size-full place-items-center rounded-full transition peer-focus-visible:outline-2 peer-focus-visible:outline-ghost-500 peer-focus-visible:outline-offset-2 ${
-          on
-            ? 'bg-gradient-to-br from-ghost-500 to-blue-500 p-1 shadow-ghost-500/40 shadow-lg ring-1 ring-white/30'
-            : 'border-2 border-ghost-300/70 border-dashed bg-white/70 group-hover/c:border-ghost-400 dark:border-ghost-700 dark:bg-zinc-900/70'
-        }`}
-      >
-        <GhostIcon
-          className={
-            on ? 'size-full drop-shadow-sm' : 'size-4 opacity-0 transition group-hover/c:opacity-60'
-          }
-        />
-      </span>
+      {on ? (
+        <span className="block rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-ghost-500 peer-focus-visible:outline-offset-2">
+          <ButtonPreview
+            style={{ ...props.style, size: 32, opacity: 1 }}
+            className="pointer-events-none"
+          />
+        </span>
+      ) : (
+        <span className="grid size-full place-items-center rounded-full border-2 border-ghost-300/70 border-dashed bg-white/70 transition group-hover/c:border-ghost-400 peer-focus-visible:outline-2 peer-focus-visible:outline-ghost-500 peer-focus-visible:outline-offset-2 dark:border-ghost-700 dark:bg-zinc-900/70">
+          <GhostIcon className="size-4 opacity-0 transition group-hover/c:opacity-60" />
+        </span>
+      )}
     </label>
   );
 }
