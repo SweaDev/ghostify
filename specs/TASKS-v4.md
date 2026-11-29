@@ -54,7 +54,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
 
 ## Phase 15: Action tray (v3.2.0)
 
-- [ ] T77: Long-press tray
+- [x] T77: Long-press tray
   Refs: specs/SPEC-v4.md L7; specs/PLAN-v4.md L53, L75-76
   Files: src/ui/button-look.ts, src/feed/ghost-button.ts, tests/ghost-button.test.ts
   Depends: T76
