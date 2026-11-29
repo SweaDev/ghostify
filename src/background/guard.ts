@@ -13,6 +13,8 @@ export interface Sender {
 export const CONTENT_MESSAGES = new Set<keyof ProtocolMap>([
   'isGhosted',
   'ghostify',
+  'act',
+  'undoAction',
   'autoGhostify',
   'unghost',
   'llm',
@@ -144,7 +146,14 @@ export function guard<K extends keyof ProtocolMap>(
   extBase?: string,
 ): Parameters<ProtocolMap[K]>[0] {
   const isDraft = type === 'ghostify' || type === 'autoGhostify';
-  const clean = isDraft ? cleanDraft(data as GhostDraft) : data;
+  let clean: unknown = isDraft ? cleanDraft(data as GhostDraft) : data;
+  if (type === 'act') {
+    const d = data as { draft: GhostDraft; actionId: unknown };
+    if (typeof d.actionId !== 'string' || d.actionId.length > MAX.short) deny('bad action');
+    // Auto-rule labels only come with autoGhostify.
+    const { auto: _, ...draft } = cleanDraft(d.draft);
+    clean = { draft, actionId: d.actionId };
+  }
   if (!isContentScript(sender, extBase)) return clean as never;
   if (!CONTENT_MESSAGES.has(type)) deny(`${type} is not allowed from web pages`);
   let host = '';
@@ -154,6 +163,14 @@ export function guard<K extends keyof ProtocolMap>(
     deny('unknown sender');
   }
   if (isDraft && (clean as GhostDraft).host !== host) deny('host mismatch');
+  // The handler then checks that a page may run the action (Ghostify, its tray, or a pin).
+  if (type === 'act') {
+    const c = clean as { draft: GhostDraft; actionId: string };
+    if (c.draft.host !== host) deny('host mismatch');
+    return { ...c, fromPage: true } as never;
+  }
+  if (type === 'undoAction' && !(data as { key: string }).key?.startsWith(`${host}:`))
+    deny('host mismatch');
   if (type === 'isGhosted') {
     const d = data as { host: string; ids: string[] };
     if (d.host !== host) deny('host mismatch');
