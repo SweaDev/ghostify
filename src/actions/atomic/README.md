@@ -12,6 +12,7 @@ away, with its options, ready to be added to any top-level action.
    unique. Export one action, built with `defineAtomic`, as the default export:
 
    ```ts
+   import { browser } from 'wxt/browser';
    import { defineAtomic } from '../define';
 
    /** Opens the item's page in a new tab. */
