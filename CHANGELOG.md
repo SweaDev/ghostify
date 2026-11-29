@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-11-29
+### Added
+- Actions: each ghost button runs a top-level action made of small atomic actions (hide, add to a tab, snooze, AI summary, AI index), run in order or in the background.
+- Built-in actions Ghostify, Bookmark (+ hide), Bookmark only, Later and Snooze; the Ghostify page runs any of them on an item, with Undo.
+- A **Bookmarks** tab; Bookmark only leaves the item on the site.
+
+### Changed
+- Ghostify hides an item and keeps it in Ghostified without AI work; Bookmarks and Later get the summaries, tags and semantic index.
+- Items you ghostified before 3.1 are Bookmarks now (they had AI work); items hidden by an auto rule stay in Ghostified.
+- A snooze that ends unghostifies the item, so it shows on the site again; items snoozed before 3.1 come back as hidden bookmarks.
+
+### Removed
+- The Back from snooze list.
+
 ## [3.0.0] - 2026-11-29
 ### Added
 - Ghost button animations, chosen per look: Pulse glow or Spin-in while it's shown, Poof or Squash when you click it; previews in Settings play them.
@@ -233,7 +247,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/SweaDev/ghostify/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/SweaDev/ghostify/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/SweaDev/ghostify/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/SweaDev/ghostify/compare/v2.0.0...v2.1.0
