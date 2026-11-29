@@ -133,6 +133,28 @@ describe('appearance settings', () => {
     );
   });
 
+  it('picks animations and the item mist, and previews them', async () => {
+    render(<AppearanceSettings />);
+    const hover = await screen.findByLabelText('Hover animation');
+    expect((hover as HTMLSelectElement).value).toBe('none');
+    fireEvent.change(hover, { target: { value: 'pulse' } });
+    fireEvent.change(screen.getByLabelText('Click animation'), { target: { value: 'squash' } });
+    await act(async () => void fireEvent.click(screen.getByRole('switch', { name: 'Item mist' })));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle).toMatchObject({
+        hover: 'pulse',
+        click: 'squash',
+        aura: false,
+      }),
+    );
+    const play = screen.getByRole('button', { name: 'Play on the photo' });
+    const live = () => play.querySelector('.gb') as Element;
+    await vi.waitFor(() => expect(live().classList.contains('hv-pulse')).toBe(true));
+    fireEvent.click(play);
+    expect(live().classList.contains('out')).toBe(true);
+    expect(live().classList.contains('ck-squash')).toBe(true);
+  });
+
   it('gives a site its own look', async () => {
     await sitesItem.setValue([
       {
