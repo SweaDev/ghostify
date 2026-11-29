@@ -53,6 +53,7 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - Feed nodes change only via feedgrab `removeItem`; injected UI lives in its own shadow root.
 - Shared UI in `src/ui/`, entrypoints stay thin.
 - Tests in `tests/`, named `<module>.test.ts(x)`.
+- Atomic actions are one file each in `src/actions/atomic/` (file name = id), with a test in `tests/actions/<id>.test.ts`; see `src/actions/atomic/README.md`.
 
 ## Build rules (specx)
 1. Take the first unchecked, unblocked task in the current tasks file whose dependencies are done.
