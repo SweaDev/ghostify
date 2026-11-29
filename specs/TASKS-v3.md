@@ -30,7 +30,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T61
   Done: `withDefaults` fills `buttonStyle` and normalizes `siteButtonStyles`; malformed colors and out-of-range numbers are corrected; `styleFor` prefers a site's style; tests pass.
 
-- [ ] T63: Styled ghost button
+- [x] T63: Styled ghost button
   Refs: specs/SPEC-v3.md L9-15; specs/PLAN-v3.md L29, L31
   Files: src/ui/button-look.ts, src/feed/ghost-button.ts, src/feed/runtime.ts, src/feed/content.ts, tests/ghost-button.test.ts
   Depends: T62
