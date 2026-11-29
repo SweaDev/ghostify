@@ -14,6 +14,8 @@ export function ItemList(props: {
   activeTag?: string;
   /** Cards rendered at first and per "Show more". */
   page?: number;
+  selected?: Set<string>;
+  onSelect?: ItemCardProps['onSelect'];
 }) {
   const page = props.page ?? 50;
   const [limit, setLimit] = useState(page);
@@ -33,6 +35,8 @@ export function ItemList(props: {
             onOpen={props.onOpen}
             onTag={props.onTag}
             activeTag={props.activeTag}
+            selected={props.selected?.has(item.key)}
+            onSelect={props.onSelect}
           />
         </li>
       ))}
