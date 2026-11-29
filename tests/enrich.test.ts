@@ -1,6 +1,6 @@
 import { enrichItem, itemText, normalizeTags } from '@/src/ai/enrich';
 import * as models from '@/src/ai/models';
-import { afterGhostify } from '@/src/background/jobs';
+import { actionServices } from '@/src/background/jobs';
 import { db } from '@/src/store/db';
 import { getItem, ghostify } from '@/src/store/items';
 import { saveSettings, withDefaults } from '@/src/store/settings';
@@ -43,17 +43,17 @@ describe('enrich', () => {
     });
   });
 
-  it('runs after ghostify only when AI is on', async () => {
+  it('runs for actions only when AI is on', async () => {
     const spy = vi.spyOn(models, 'languageModel').mockReturnValue(textModel(answer));
     vi.spyOn(models, 'embeddingModel').mockReturnValue(embedModel(() => [1, 0]));
     const item = await ghostify(draft);
-    await afterGhostify(item.key);
+    await actionServices.enrich(item.key);
     expect(spy).not.toHaveBeenCalled();
 
     await saveSettings(
       withDefaults({ ai: { ...withDefaults({}).ai, ...OLLAMA_AI, enabled: true } }),
     );
-    await afterGhostify(item.key);
+    await actionServices.enrich(item.key);
     expect(await getItem(item.key)).toMatchObject({
       summary: 'Tips about Rust ownership.',
       tags: ['rust', 'memory safety'],
