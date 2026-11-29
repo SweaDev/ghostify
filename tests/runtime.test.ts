@@ -3,6 +3,7 @@ import type { RuntimeApi } from '@/src/feed/api';
 import { setPicking } from '@/src/feed/reveal';
 import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
 import { DEVTO_SITE } from '@/src/sites/defaults';
+import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
 import type { GhostDraft, GhostItem } from '@/src/store/db';
 import { devtoDoc } from './devto-fixture';
 
@@ -407,6 +408,84 @@ describe('login views', () => {
       expect(drafts).toHaveLength(1);
     });
     expect(drafts[0]).toMatchObject({ url: 'https://dev.to/me/in-post-2', view: 'loggedIn' });
+    rt.dispose();
+  });
+});
+
+describe('tray actions and pins', () => {
+  beforeEach(() => devtoDoc());
+  const pinRoot = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
+  const pinButtons = () => [...(pinRoot()?.querySelectorAll<HTMLButtonElement>('.gb') ?? [])];
+  const startWithTray = (api: RuntimeApi) =>
+    startFeedRuntime({
+      doc: document,
+      url: 'https://dev.to/',
+      sites: [DEVTO_SITE],
+      api,
+      actions: DEFAULT_ACTIONS.list,
+      tray: trayFor(DEFAULT_ACTIONS),
+      longPressMs: 10,
+    });
+  const trayItem = (label: string) =>
+    document
+      .querySelector('[data-ghostify]')
+      ?.shadowRoot?.querySelector(`.tray [aria-label="${label}"]`) as HTMLButtonElement;
+
+  it('runs a tray action that hides the item', async () => {
+    const { api, acts } = fakeApi();
+    const rt = startWithTray(api);
+    const [first] = stories() as [HTMLElement];
+    await vi.waitFor(() => {
+      first.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      expect(button().classList.contains('on')).toBe(true);
+    });
+    button().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    trayItem('Later').click();
+    await vi.waitFor(() => expect(isHidden(first)).toBe(true));
+    expect(acts).toEqual(['later']);
+    rt.dispose();
+  });
+
+  it('pins Bookmark only on the item, and clicking the pin removes the bookmark', async () => {
+    const { api, acts, pins } = fakeApi();
+    const rt = startWithTray(api);
+    const [first] = stories() as [HTMLElement];
+    await vi.waitFor(() => {
+      first.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      expect(button().classList.contains('on')).toBe(true);
+    });
+    button().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    trayItem('Bookmark only').click();
+    await vi.waitFor(() => expect(pinButtons()).toHaveLength(1));
+    expect(isHidden(first)).toBe(false);
+    expect(pinRoot()?.querySelector('.lbl')?.textContent).toBe('Bookmark only');
+    pinButtons()[0]?.click();
+    await vi.waitFor(() => expect(pinButtons()).toHaveLength(0));
+    expect(acts).toEqual(['bookmark-only', 'bookmark-only']);
+    expect(pins.size).toBe(0);
+    expect(isHidden(first)).toBe(false);
+    rt.dispose();
+    expect(pinRoot()).toBeUndefined();
+  });
+
+  it('shows pins of items bookmarked earlier, and hides them while the picker runs', async () => {
+    const { api, pins } = fakeApi();
+    // The fake API knows ids only once an item was seen; pin the first story's id.
+    const probe = fakeApi();
+    const rt1 = startWithTray(probe.api);
+    const [first] = stories() as [HTMLElement];
+    await vi.waitFor(async () => {
+      await ghostViaButton(first);
+      expect(probe.drafts).toHaveLength(1);
+    });
+    rt1.dispose();
+    devtoDoc();
+    pins.set(probe.drafts[0]?.id as string, 'bookmark-only');
+    const rt = startWithTray(api);
+    await vi.waitFor(() => expect(pinButtons()).toHaveLength(1));
+    setPicking(document, true);
+    expect(document.querySelector('[data-ghostify-pins]')?.classList.contains('hidden')).toBe(true);
+    setPicking(document, false);
     rt.dispose();
   });
 });
