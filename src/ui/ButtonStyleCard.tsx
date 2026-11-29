@@ -1,0 +1,329 @@
+import { RotateCcw } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useId } from 'react';
+import type { Site } from '../sites/model';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE, LIMITS, type Shadow } from '../store/button-style';
+import type { Settings } from '../store/settings';
+import { BUTTON_CSS, glyphSvg, styleVars } from './button-look';
+import { hasLook, PRESETS } from './button-presets';
+import { ColorField } from './ColorField';
+import { btnQuiet, card, field } from './kit';
+import { OwnSwitch } from './SiteScope';
+import { Switch } from './Switch';
+
+/** The ghost button as it looks on a page (shares the page button's CSS). */
+export function ButtonPreview(props: { style: ButtonStyle; className?: string }) {
+  return (
+    <span
+      className={`gb inline-block shrink-0 ${props.className ?? ''}`}
+      style={styleVars(props.style) as CSSProperties}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant SVG from ghost-art
+      dangerouslySetInnerHTML={{ __html: glyphSvg(props.style.glyph) }}
+    />
+  );
+}
+
+/** Backgrounds the button has to stand out on: a light page, a dark page and a photo. */
+const BACKDROPS: { label: string; className: string; line: string; text: string }[] = [
+  { label: 'Light page', className: 'bg-white', line: 'bg-zinc-200', text: 'text-zinc-400' },
+  { label: 'Dark page', className: 'bg-zinc-900', line: 'bg-zinc-700', text: 'text-zinc-500' },
+  {
+    label: 'Photo',
+    className:
+      'bg-[radial-gradient(circle_at_75%_25%,#fde68a_0,#f59e0b_18%,transparent_40%),linear-gradient(160deg,#fb923c,#be185d_45%,#1e3a8a)]',
+    line: 'bg-white/40',
+    text: 'text-white/85',
+  },
+];
+
+function Preview({ style }: { style: ButtonStyle }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {BACKDROPS.map((b) => (
+        <figure
+          key={b.label}
+          aria-label={b.label}
+          className={`relative h-28 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 ${b.className}`}
+        >
+          <div aria-hidden="true" className="flex flex-col gap-2 p-3 pr-16">
+            <div className={`h-2 w-11/12 rounded-full ${b.line}`} />
+            <div className={`h-2 w-3/4 rounded-full ${b.line}`} />
+            <div className={`h-2 w-5/6 rounded-full ${b.line}`} />
+          </div>
+          <div className="absolute top-2 right-2">
+            <ButtonPreview style={style} />
+          </div>
+          <figcaption className={`absolute bottom-1.5 left-3 text-[11px] ${b.text}`}>
+            {b.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function Range(props: {
+  label: string;
+  value: number;
+  range: readonly [number, number];
+  unit: string;
+  scale?: number;
+  disabled?: boolean;
+  onChange(n: number): void;
+}) {
+  const id = useId();
+  const k = props.scale ?? 1;
+  return (
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <label htmlFor={id} className="text-zinc-600 dark:text-zinc-300">
+        {props.label}
+      </label>
+      <span className="flex items-center gap-2">
+        <input
+          id={id}
+          type="range"
+          min={props.range[0] * k}
+          max={props.range[1] * k}
+          value={Math.round(props.value * k)}
+          disabled={props.disabled}
+          onChange={(e) => props.onChange(e.target.valueAsNumber / k)}
+          className="w-28 accent-ghost-500"
+        />
+        <span className="w-11 text-right text-xs text-zinc-500 tabular-nums">
+          {Math.round(props.value * k)}
+          {props.unit}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function Group(props: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-800">
+      <legend className="px-1 font-medium text-xs text-zinc-500 uppercase tracking-wide">
+        {props.title}
+      </legend>
+      {props.children}
+    </fieldset>
+  );
+}
+
+function ShadowFields(props: { label: string; value: Shadow; onChange(s: Shadow): void }) {
+  const { label, value, onChange } = props;
+  return (
+    <>
+      <ColorField
+        label={label}
+        alpha
+        value={value.color}
+        onChange={(color) => onChange({ ...value, color })}
+      />
+      <Range
+        label={`${label} blur`}
+        unit="px"
+        range={LIMITS.blur}
+        value={value.blur}
+        onChange={(blur) => onChange({ ...value, blur })}
+      />
+      <Range
+        label={`${label} offset`}
+        unit="px"
+        range={LIMITS.y}
+        value={value.y}
+        onChange={(y) => onChange({ ...value, y })}
+      />
+    </>
+  );
+}
+
+/** Settings → Appearance: how the ghost button looks, for all sites or one site. */
+export function ButtonStyleCard(props: {
+  ui: Settings['ui'];
+  setUi(ui: Partial<Settings['ui']>): void;
+  site?: Site;
+}) {
+  const { ui, setUi, site } = props;
+  const glyphId = useId();
+  const override = site && ui.siteButtonStyles[site.id];
+  const value = override || ui.buttonStyle;
+  const setOverride = (s?: ButtonStyle) => {
+    if (!site) return;
+    const { [site.id]: _, ...rest } = ui.siteButtonStyles;
+    setUi({ siteButtonStyles: s ? { ...rest, [site.id]: s } : rest });
+  };
+  const onChange = (s: ButtonStyle) => (site ? setOverride(s) : setUi({ buttonStyle: s }));
+  const set = (p: Partial<ButtonStyle>) => onChange({ ...value, ...p });
+  const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_BUTTON_STYLE);
+  const emoji = value.glyph === 'emoji';
+  return (
+    <div className={card}>
+      <style>{BUTTON_CSS}</style>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="font-medium">Look</h3>
+          <p className="text-sm text-zinc-500">
+            Make the ghost button stand out on the site's theme and thumbnails. Start from a preset,
+            then fine-tune it; hover a preview to see its glow.
+          </p>
+        </div>
+        {!isDefault && (!site || override) && (
+          <button type="button" className={btnQuiet} onClick={() => onChange(DEFAULT_BUTTON_STYLE)}>
+            <RotateCcw className="size-4" /> Reset
+          </button>
+        )}
+      </div>
+      {site && (
+        <div className="mt-3">
+          <OwnSwitch
+            site={site}
+            noun="look"
+            on={!!override}
+            onChange={(on) => setOverride(on ? ui.buttonStyle : undefined)}
+          />
+        </div>
+      )}
+      <fieldset
+        disabled={!!site && !override}
+        className="mt-4 flex min-w-0 flex-col gap-4 transition disabled:opacity-50"
+      >
+        <Preview style={value} />
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="sr-only">Presets</legend>
+          {PRESETS.map((p) => {
+            const on = hasLook(value, p.look);
+            return (
+              <button
+                key={p.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set(p.look)}
+                className={`inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition ${
+                  on
+                    ? 'border-ghost-400 bg-ghost-50 text-ghost-700 dark:border-ghost-600 dark:bg-ghost-900/40 dark:text-ghost-200'
+                    : 'border-zinc-200 hover:border-ghost-300 dark:border-zinc-700'
+                }`}
+              >
+                <ButtonPreview
+                  style={{ ...value, ...p.look, size: 24, opacity: 1 }}
+                  className="pointer-events-none"
+                />
+                {p.label}
+              </button>
+            );
+          })}
+        </fieldset>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Group title="Shape">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <label htmlFor={glyphId} className="text-zinc-600 dark:text-zinc-300">
+                Glyph
+              </label>
+              <select
+                id={glyphId}
+                value={value.glyph}
+                onChange={(e) => set({ glyph: e.target.value as ButtonStyle['glyph'] })}
+                className={field}
+              >
+                <option value="ghost">Ghost</option>
+                <option value="emoji">👻 Emoji</option>
+              </select>
+            </div>
+            <Range
+              label="Size"
+              unit="px"
+              range={LIMITS.size}
+              value={value.size}
+              onChange={(size) => set({ size })}
+            />
+            <Range
+              label="Roundness"
+              unit="%"
+              range={LIMITS.radius}
+              value={value.radius}
+              onChange={(radius) => set({ radius })}
+            />
+            <Range
+              label="Resting opacity"
+              unit="%"
+              scale={100}
+              range={LIMITS.opacity}
+              value={value.opacity}
+              onChange={(opacity) => set({ opacity })}
+            />
+          </Group>
+          <Group title="Background">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-zinc-600 dark:text-zinc-300">Gradient</span>
+              <Switch
+                checked={value.gradient}
+                label="Gradient"
+                onChange={(gradient) => set({ gradient })}
+              />
+            </div>
+            <ColorField
+              label={value.gradient ? 'From' : 'Color'}
+              alpha
+              value={value.fill}
+              onChange={(fill) => set({ fill })}
+            />
+            <ColorField
+              label="To"
+              alpha
+              disabled={!value.gradient}
+              value={value.fill2}
+              onChange={(fill2) => set({ fill2 })}
+            />
+            <Range
+              label="Angle"
+              unit="°"
+              range={LIMITS.angle}
+              disabled={!value.gradient}
+              value={value.angle}
+              onChange={(angle) => set({ angle })}
+            />
+          </Group>
+          <Group title="Ghost and border">
+            <ColorField
+              label="Ghost"
+              disabled={emoji}
+              value={value.icon}
+              onChange={(icon) => set({ icon })}
+            />
+            <ColorField
+              label="Face"
+              disabled={emoji}
+              value={value.face}
+              onChange={(face) => set({ face })}
+            />
+            <ColorField
+              label="Border"
+              alpha
+              value={value.border}
+              onChange={(border) => set({ border })}
+            />
+            <Range
+              label="Border width"
+              unit="px"
+              range={LIMITS.borderWidth}
+              value={value.borderWidth}
+              onChange={(borderWidth) => set({ borderWidth })}
+            />
+          </Group>
+          <Group title="Shadows and glow">
+            <ShadowFields
+              label="Outer shadow"
+              value={value.outer}
+              onChange={(outer) => set({ outer })}
+            />
+            <ShadowFields
+              label="Inner shadow"
+              value={value.inner}
+              onChange={(inner) => set({ inner })}
+            />
+            <ColorField label="Hover glow" value={value.glow} onChange={(glow) => set({ glow })} />
+          </Group>
+        </div>
+      </fieldset>
+    </div>
+  );
+}
