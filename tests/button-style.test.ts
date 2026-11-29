@@ -32,6 +32,19 @@ describe('button style', () => {
     });
   });
 
+  it('reads unknown animations as none and keeps the mist on unless turned off', () => {
+    expect(normalizeStyle({ hover: 'wobble', click: 'squash', aura: 0 })).toMatchObject({
+      hover: 'none',
+      click: 'squash',
+      aura: true,
+    });
+    expect(normalizeStyle({ hover: 'spin', aura: false })).toMatchObject({
+      hover: 'spin',
+      click: 'none',
+      aura: false,
+    });
+  });
+
   it('prefers a site style over the global one', () => {
     const own = { ...DEFAULT_BUTTON_STYLE, fill: '#000000' };
     const s = withDefaults({ ui: { siteButtonStyles: { devto: { fill: '#000000' } } } as never });
