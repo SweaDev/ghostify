@@ -1,0 +1,49 @@
+import type { GhostItem } from '../store/db';
+import type { Settings } from '../store/settings';
+
+/** Option values of one step, by option name. */
+export type Params = Record<string, string | number>;
+
+/** Background services an atomic action may use (faked in tests). */
+export interface ActionServices {
+  /** Summary and tags (general model); no-op while AI is off. */
+  enrich(key: string): Promise<void>;
+  /** Semantic index embedding; no-op while AI is off. */
+  embed(key: string): Promise<void>;
+}
+
+/** What an atomic action works on: the stored item (it exists before the first step runs). */
+export interface ActionCtx {
+  item: GhostItem;
+  settings: Settings;
+  now: number;
+  /** Writes to the item (undefined removes a field) and updates `ctx.item`. */
+  patch(p: Partial<GhostItem>): Promise<GhostItem>;
+  services: ActionServices;
+}
+
+/** One option of an atomic action, rendered by Settings → Actions. */
+export interface ParamSpec {
+  type: 'number' | 'select' | 'text';
+  label: string;
+  default: string | number;
+  min?: number;
+  max?: number;
+  options?: { value: string; label: string }[];
+}
+
+/**
+ * One small step a top-level action is made of. Each lives in its own file in `atomic/`, named
+ * after its id, as `export default defineAtomic({...})`.
+ */
+export interface AtomicAction {
+  id: string;
+  label: string;
+  description: string;
+  params?: Record<string, ParamSpec>;
+  /** It hides the item on the site (an action without such a step pins its button instead). */
+  hides?: true;
+  run(ctx: ActionCtx, params: Params): Promise<void>;
+}
+
+export const defineAtomic = (a: AtomicAction): AtomicAction => a;
