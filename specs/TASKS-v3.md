@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T59
   Done: logos show `GhostMark`, decorative ghosts the sticker, and the page's ghost button the white ghost glyph; no emoji font is needed for any of them; `bun run check` passes.
 
-- [ ] T61: Docs and version 2.1.0
+- [x] T61: Docs and version 2.1.0
   Refs: specs/PLAN-v3.md L37
   Files: CHANGELOG.md, README.md, package.json
   Depends: T60
