@@ -65,4 +65,5 @@ export interface ProtocolMap {
   browserModel(data: { action: 'download' | 'delete'; purpose: Purpose; model: string }): void;
 }
 
-export const { sendMessage, onMessage } = defineExtensionMessaging<ProtocolMap>();
+export const { sendMessage, onMessage, removeAllListeners } =
+  defineExtensionMessaging<ProtocolMap>();
