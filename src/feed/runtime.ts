@@ -9,6 +9,7 @@ import {
 import { withSiteParams } from '../sites/links';
 import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
 import { hasRequired, offStructure } from '../sites/structure';
+import type { ButtonStyle } from '../store/button-style';
 import type { ButtonPlacement } from '../store/settings';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
@@ -40,6 +41,8 @@ export interface RuntimeOptions {
   alive?(): boolean;
   /** Where the ghost button sits on a hovered item. */
   placement?: ButtonPlacement;
+  /** How the ghost button looks. */
+  style?: ButtonStyle;
 }
 
 /** Adds the site's enabled auto-ghostify rules to every feed as feedgrab `llm-text` exclusions. */
@@ -100,7 +103,16 @@ export function startFeedRuntime(opts: RuntimeOptions): FeedRuntime {
   };
 }
 
-function startFeed({ doc, url, sites, api, llm, alive, placement }: RuntimeOptions): FeedRuntime {
+function startFeed({
+  doc,
+  url,
+  sites,
+  api,
+  llm,
+  alive,
+  placement,
+  style,
+}: RuntimeOptions): FeedRuntime {
   const resolved = resolveProfile(sites, url, doc);
   if (!resolved) return { active: false, dispose() {} };
 
@@ -210,6 +222,7 @@ function startFeed({ doc, url, sites, api, llm, alive, placement }: RuntimeOptio
 
   const button = mountGhostButton(doc, {
     placement,
+    style,
     resolve(el) {
       if (orphaned || picking) return undefined;
       if (alive?.() === false) {
