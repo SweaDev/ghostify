@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-29
+### Changed
+- A new icon: a friendly waving ghost on a glowing violet tile, the same in the toolbar, the popup, the Ghostify page, Settings and the Grab panel, on every OS.
+- The ghost button and Ghostify's small ghosts use the new ghost instead of the 👻 emoji.
+
 ## [2.0.0] - 2026-11-27
 ### Added
 - **Load full content** also fills in what the feed didn't show: a video's or episode's player, the author, the date and an image (feedgrab 0.8 reads the item's page).
@@ -211,7 +216,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/SweaDev/ghostify/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/SweaDev/ghostify/compare/v1.12.0...v2.0.0
 [1.12.0]: https://github.com/SweaDev/ghostify/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/SweaDev/ghostify/compare/v1.10.0...v1.11.0
