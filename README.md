@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v2.0.0**](https://github.com/SweaDev/ghostify/tree/v2.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v2.0.0))
+Latest: [**v2.1.0**](https://github.com/SweaDev/ghostify/tree/v2.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v2.1.0))
 
+- A new face: a friendly waving ghost is Ghostify's icon and its ghost button (v2.1).
 - Ghostify 2: every ghost knows what it is and shows the way it's best seen; loading a post's page also finds its player, author and date (v2.0).
 - A new Grab panel adds sites in three tidy steps, shows what each feed holds and lets you pick any attribute; dock it or open it in its own window (v1.12).
 - Watch, listen to, view or read each ghost in the viewer, and keep small local thumbnails (v1.11).
@@ -248,4 +249,4 @@ git push origin v1.0.0
 ## License
 MIT
 
-The extension icon is the 👻 glyph from [Noto Emoji](https://github.com/googlefonts/noto-emoji) (Apache-2.0).
+The ghost icon is original to Ghostify (`src/ui/ghost-art.ts`, MIT); `bun run icon` renders `assets/icon.png` from it.
