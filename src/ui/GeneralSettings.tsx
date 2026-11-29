@@ -1,5 +1,5 @@
 import { BackupSettings } from './BackupSettings';
-import { GhostIcon } from './GhostIcon';
+import { GhostMark } from './GhostIcon';
 import { card } from './kit';
 
 const AUTHOR = 'Fayaz Ahmed';
@@ -12,7 +12,7 @@ export function GeneralSettings() {
       <BackupSettings />
       <section className={`${card} flex flex-col gap-4`}>
         <div className="flex items-center gap-3">
-          <GhostIcon className="size-12 drop-shadow-sm" />
+          <GhostMark className="size-12 drop-shadow-sm" />
           <div>
             <h3 className="font-semibold text-lg">About Ghostify</h3>
             <p className="text-sm text-zinc-500">Version {version}</p>
