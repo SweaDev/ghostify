@@ -3,6 +3,7 @@ import { App } from '@/entrypoints/popup/App';
 import { db } from '@/src/store/db';
 import { ghostify } from '@/src/store/items';
 import { duration, timeAgo } from '@/src/ui/format';
+import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
 
 const draft = (id: string) => ({
   id,
@@ -18,6 +19,15 @@ beforeEach(() => db.items.clear());
 afterEach(cleanup);
 
 describe('popup', () => {
+  it('shows the Ghostify mark as its logo', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Nothing ghostified yet');
+    const logo = container.querySelector('header img');
+    expect(logo?.getAttribute('src')).toBe(svgUrl(MARK_SVG));
+    expect(logo?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+
   it('shows an empty state', async () => {
     render(<App />);
     expect(await screen.findByText('Nothing ghostified yet')).toBeTruthy();
