@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: none
   Done: `bun run icon` writes a 512 px `assets/icon.png` from `MARK_SVG`; the build's `icons/*.png` show the mark; the glyph and sticker share `GHOST_BODY`; tests pass.
 
-- [ ] T60: The mark and glyph in the UI
+- [x] T60: The mark and glyph in the UI
   Refs: specs/SPEC-v3.md L7-8; specs/PLAN-v3.md L27, L31, L44
   Files: src/ui/GhostIcon.tsx, entrypoints/popup/App.tsx, entrypoints/options/App.tsx, src/ui/Dashboard.tsx, src/ui/GeneralSettings.tsx, src/ui/grab/GrabApp.tsx, src/ui/grab/GrabView.tsx, src/feed/ghost-button.ts, src/ui/AppearanceSettings.tsx, tests/ui.test.tsx
   Depends: T59
