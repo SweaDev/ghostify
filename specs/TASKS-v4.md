@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
 
 ## Phase 14: Actions engine (v3.1.0)
 
-- [ ] T69: Data model v11
+- [x] T69: Data model v11
   Refs: specs/SPEC-v4.md L19; specs/PLAN-v4.md L5-19
   Files: src/store/db.ts, src/store/items.ts, src/store/backup.ts, src/store/rekey.ts, tests/items.test.ts, tests/backup.test.ts
   Depends: none
