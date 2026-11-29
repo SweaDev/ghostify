@@ -48,19 +48,22 @@ export async function pendingRekeys(sites: Site[]): Promise<Map<string, RekeyMov
   return byHost;
 }
 
-const ACTIVE: Record<ItemState, number> = { ghost: 0, later: 1, snoozed: 2 };
+const ACTIVE: Record<ItemState, number> = { ghost: 0, bookmark: 1, later: 2, snoozed: 3 };
 
 /** One item from two that now share a key: the earlier one, the more active state, all tags. */
 export function mergeItems(a: GhostItem, b: GhostItem): GhostItem {
   const [base, other] = a.createdAt <= b.createdAt ? [a, b] : [b, a];
   const active = ACTIVE[other.state] > ACTIVE[base.state] ? other : base;
   const tags = [...new Set([...(base.tags ?? []), ...(other.tags ?? [])])];
-  const { snoozeUntil: _, returnedAt: __, ...rest } = base;
+  const { snoozeUntil: _, snoozeEnd: __, pin: ___, order: ____, ...rest } = base;
   return {
     ...rest,
     state: active.state,
     ...(active.snoozeUntil !== undefined && { snoozeUntil: active.snoozeUntil }),
-    ...(active.returnedAt !== undefined && { returnedAt: active.returnedAt }),
+    ...(active.snoozeEnd !== undefined && { snoozeEnd: active.snoozeEnd }),
+    ...(active.pin !== undefined && { pin: active.pin }),
+    ...(active.order !== undefined && { order: active.order }),
+    ...((a.index || b.index) && { index: 1 as const }),
     ...(tags.length && { tags }),
     ...(!base.summary && other.summary && { summary: other.summary }),
     updatedAt: Math.max(a.updatedAt, b.updatedAt),
