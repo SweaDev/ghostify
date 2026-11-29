@@ -27,7 +27,6 @@ describe('popup', () => {
     expect(logo?.getAttribute('aria-hidden')).toBe('true');
   });
 
-
   it('shows an empty state', async () => {
     render(<App />);
     expect(await screen.findByText('Nothing ghostified yet')).toBeTruthy();
