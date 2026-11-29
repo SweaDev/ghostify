@@ -18,7 +18,7 @@ import { DEFAULT_SETTINGS } from '../store/settings';
 import { AiActivity } from './AiActivity';
 import { FilterBar, type Filters } from './FilterBar';
 import { timeAgo } from './format';
-import { GhostIcon } from './GhostIcon';
+import { GhostIcon, GhostMark } from './GhostIcon';
 import { IconButton } from './ItemCard';
 import { ItemDetail, type ViewerTab } from './ItemDetail';
 import { ItemList } from './ItemList';
@@ -308,7 +308,7 @@ function Feed() {
       <header className="sticky top-0 z-10 border-zinc-200/70 border-b bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-2">
-            <GhostIcon className="size-8 drop-shadow-sm" />
+            <GhostMark className="size-8 drop-shadow-sm" />
             <h1 className="font-semibold text-xl tracking-tight">Ghostify</h1>
           </div>
           <nav className="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
