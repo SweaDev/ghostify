@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-29
+### Added
+- Ghost button animations, chosen per look: Pulse glow or Spin-in while it's shown, Poof or Squash when you click it; previews in Settings play them.
+- An **Item mist** switch to turn off the item's glow and fade around ghostifying.
+
+### Changed
+- Ghost button animations are off by default; the old rise-in, float and poof play only if you pick them.
+
 ## [2.2.0] - 2026-11-29
 ### Added
 - Style the ghost button in Settings → Appearance: glyph (ghost or 👻), size, resting opacity, roundness, solid or gradient background, border, ghost and face colors, outer and inner shadows, and hover glow.
@@ -225,7 +233,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/SweaDev/ghostify/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/SweaDev/ghostify/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/SweaDev/ghostify/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/SweaDev/ghostify/compare/v1.12.0...v2.0.0
