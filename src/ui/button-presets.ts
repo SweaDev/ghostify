@@ -1,9 +1,17 @@
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 
-/** The look fields a preset sets; glyph, size and opacity stay as the user chose. */
-export type Look = Omit<ButtonStyle, 'glyph' | 'size' | 'opacity'>;
+/** The look fields a preset sets; glyph, size, opacity and motion stay as the user chose. */
+export type Look = Omit<ButtonStyle, 'glyph' | 'size' | 'opacity' | 'hover' | 'click' | 'aura'>;
 
-const look = ({ glyph: _g, size: _s, opacity: _o, ...rest }: ButtonStyle): Look => rest;
+const look = ({
+  glyph: _g,
+  size: _s,
+  opacity: _o,
+  hover: _h,
+  click: _c,
+  aura: _a,
+  ...rest
+}: ButtonStyle): Look => rest;
 
 /** One-click looks for the ghost button, each tuned to stand out somewhere different. */
 export const PRESETS: { key: string; label: string; look: Look }[] = [
