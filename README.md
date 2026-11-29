@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v3.1.0**](https://github.com/SweaDev/ghostify/tree/v3.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.1.0))
+Latest: [**v3.2.0**](https://github.com/SweaDev/ghostify/tree/v3.2.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.2.0))
 
+- Long-press the ghost button for labeled Bookmark, Bookmark only, Later and Snooze buttons; Bookmark only pins its button on the post (v3.2).
 - Actions: Ghostify, Bookmark, Bookmark only, Later and Snooze, each made of small steps; a Bookmarks tab; Ghostified items get no AI work, and your earlier ghosts are Bookmarks now (v3.1).
 - Ghostify 3: a friendly new ghost, a ghost button styled your way, and optional hover and click animations (v3.0).
 - Style the ghost button so it stands out on any theme or thumbnail: colors, gradient, border, shadows, glow, size and presets, for all sites or per site (v2.2).
@@ -30,7 +31,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 ## Features
 - **The dev.to home feeds, logged in or out** (Relevant `/`, Latest `/latest`, Top `/top/*`, and when logged in also `/discover`, `/following`, `/following/latest`, `/curated` and `/latest_less_filtered`) are recognized automatically, through [feedgrab](https://github.com/SweaDev/feedgrab).
-- **The ghost button** shows on the post under your pointer. Clicking it ghostifies the post (hides it and keeps it in Ghostified), and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo. Animations are off until you pick one: Pulse glow or Spin-in while it's shown, Poof or Squash on click; **Item mist** (the item's glow and fade) can be turned off too.
+- **The ghost button** shows on the post under your pointer. Clicking it ghostifies the post (hides it and keeps it in Ghostified), and an **Undo** toast lets you take it back. **Long-press** it (or right-click it, or press an arrow key while it has focus) for a tray of more ghost buttons, each with a label: **Bookmark**, **Bookmark only**, **Later** and **Snooze**. The tray opens away from the post's edge. Bookmark only leaves the post on the site with its button pinned on it; click the pinned button to remove the bookmark. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo. Animations are off until you pick one: Pulse glow or Spin-in while it's shown, Poof or Squash on click; **Item mist** (the item's glow and fade) can be turned off too.
 - **Ghostified posts stay hidden** when you reload, and also when they come back later through infinite scroll.
 - **The popup** lists your recent ghosts. From there you can open one, **unghostify** it so it shows on the site again, or open the full Ghostify page.
 - **The Ghostify page** has four tabs:
