@@ -1,0 +1,124 @@
+import { DEFAULT_ACTIONS, type LabelStyle } from '../store/actions';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
+import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from '../ui/button-look';
+import { buttonSpot, GAP } from './ghost-button';
+
+const CSS = `
+:host { all: initial; }
+${BUTTON_CSS}
+${LABEL_CSS}
+.slot { position: fixed; z-index: 2147483645; }
+.slot.off, :host(.hidden) .slot { display: none; }
+.gb { animation: none; opacity: 1; }`;
+
+export interface PinsOptions {
+  placement?: ButtonPlacement;
+  style?: ButtonStyle;
+  label?: LabelStyle;
+  /** A pinned button was clicked (its action runs again, which removes it). */
+  onClick(id: string, actionId: string): void;
+}
+
+export interface Pins {
+  /** Pins `action`'s button on an item element (again: moves it to a new element). */
+  set(id: string, el: Element, action: { id: string; label: string }): void;
+  remove(id: string): void;
+  has(id: string): boolean;
+  /** Hides every pin (e.g. while the picker runs). */
+  hidden(on: boolean): void;
+  destroy(): void;
+}
+
+/**
+ * The buttons of actions that left an item on the site (e.g. Bookmark only), always shown on it,
+ * where the action's tray slot would be: beside the ghost button, away from the item's edge.
+ */
+export function mountPins(doc: Document, opts: PinsOptions): Pins {
+  const host = doc.createElement('div');
+  host.setAttribute('data-ghostify-pins', '');
+  const root = host.attachShadow({ mode: 'open' });
+  const style = doc.createElement('style');
+  style.textContent = CSS;
+  root.append(style);
+  doc.documentElement.append(host);
+  const look = opts.style ?? DEFAULT_BUTTON_STYLE;
+  const label = opts.label ?? DEFAULT_ACTIONS.label;
+  const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
+  const vars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
+  const pins = new Map<string, { el: Element; slot: HTMLElement }>();
+
+  const place = (el: Element, slot: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
+    const off = !el.isConnected || r.bottom < 0 || r.top > vh || (!r.width && !r.height);
+    slot.classList.toggle('off', off);
+    if (off) return;
+    const { top, left } = buttonSpot(doc, r, placement, look.size);
+    const btn = slot.querySelector('.gb') as HTMLElement;
+    const toLeft = placement.corner.endsWith('right');
+    const w = slot.getBoundingClientRect().width || look.size;
+    slot.style.left = `${toLeft ? left - GAP - w : left + look.size + GAP}px`;
+    slot.style.top = `${top}px`;
+    // The label sits above; the button lines up with the ghost button.
+    const b = btn.getBoundingClientRect();
+    const s = slot.getBoundingClientRect();
+    if (s.height) slot.style.top = `${top - (b.top - s.top)}px`;
+  };
+
+  let frame = 0;
+  const onScroll = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      for (const p of pins.values()) place(p.el, p.slot);
+    });
+  };
+  doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  doc.defaultView?.addEventListener('resize', onScroll, { passive: true });
+
+  const remove = (id: string) => {
+    pins.get(id)?.slot.remove();
+    pins.delete(id);
+  };
+
+  return {
+    set(id, el, action) {
+      remove(id);
+      const slot = doc.createElement('div');
+      slot.className = `slot${label.show ? '' : ' nolabels'}`;
+      for (const [k, v] of Object.entries(vars)) slot.style.setProperty(k, v);
+      const lbl = doc.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = action.label;
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'gb';
+      b.title = `${action.label} (click to undo)`;
+      b.setAttribute('aria-label', `${action.label}: click to undo`);
+      b.setAttribute('aria-pressed', 'true');
+      b.innerHTML = glyphSvg(look.glyph);
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        opts.onClick(id, action.id);
+      });
+      slot.append(lbl, b);
+      root.append(slot);
+      pins.set(id, { el, slot });
+      place(el, slot);
+    },
+    remove,
+    has: (id) => pins.has(id),
+    hidden(on) {
+      host.classList.toggle('hidden', on);
+      if (!on) onScroll();
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      doc.removeEventListener('scroll', onScroll, { capture: true });
+      doc.defaultView?.removeEventListener('resize', onScroll);
+      host.remove();
+    },
+  };
+}
