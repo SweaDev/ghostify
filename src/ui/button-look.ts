@@ -1,10 +1,11 @@
 import type { ButtonStyle, Glyph } from '../store/button-style';
+import { MOTION_CSS } from './button-motion';
 import { EMOJI_GLYPH_SVG, GHOST_GLYPH_SVG } from './ghost-art';
 
 /**
  * The ghost button's look, for an element with class `gb` holding a glyph. Every customizable
  * value comes from a `--gb-*` custom property (see `styleVars`), so the page button and the
- * Settings preview share these rules.
+ * Settings preview share these rules, along with the animations of `button-motion.ts`.
  */
 export const BUTTON_CSS = `
 .gb {
@@ -25,7 +26,7 @@ export const BUTTON_CSS = `
 }
 .gb .g-body { fill: var(--gb-icon); }
 .gb .g-face { fill: var(--gb-face); }
-`;
+${MOTION_CSS}`;
 
 /** The `--gb-*` custom properties for a (normalized) style. */
 export function styleVars(s: ButtonStyle): Record<`--gb-${string}`, string> {
@@ -44,6 +45,9 @@ export function styleVars(s: ButtonStyle): Record<`--gb-${string}`, string> {
     '--gb-glow': s.glow,
   };
 }
+
+/** The classes that pick a style's animations. */
+export const motionClasses = (s: ButtonStyle) => `hv-${s.hover} ck-${s.click}`;
 
 /** The glyph's SVG markup (a constant, never user input). */
 export const glyphSvg = (g: Glyph) => (g === 'emoji' ? EMOJI_GLYPH_SVG : GHOST_GLYPH_SVG);
