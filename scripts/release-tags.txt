@@ -8,3 +8,4 @@ v2.0.0 d6c0a2546f96559f6d492d4107bc92523cd4610c v2.0.0: Ghostify 2: semantic fee
 v2.1.0 365d0df6f6f997383ae7f36599a68569bd65c18c v2.1.0: a friendly waving ghost is the extension icon, the app logo and the ghost button glyph
 v2.2.0 2ae12ae8cb5563939fec13be8b44d75041aee51c v2.2.0: style the ghost button (colors, gradient, border, shadows, glow, size, presets, previews), for all sites or per site
 v3.0.0 e39d4bd930c9ff369ff2441f562901b914eb10c4 v3.0.0: Ghostify 3: a friendly ghost mark, a ghost button styled your way (global or per site), optional hover and click animations and the item mist switch
+v3.1.0 8ac7afbd5f007763446c6e5bc30dd6f72573366d v3.1.0: actions made of atomic steps (Ghostify, Bookmark, Bookmark only, Later, Snooze), Bookmarks tab, AI only for Bookmarks and Later, earlier ghosts become Bookmarks
