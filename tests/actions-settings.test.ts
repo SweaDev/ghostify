@@ -31,7 +31,8 @@ describe('action settings', () => {
   it('keeps edits, adds custom actions and brings back missing built-ins', () => {
     const a = normalizeActions({
       list: [
-        { id: 'later', label: '  Read later  ', enabled: false, steps: [{ atomic: 'hide' }] },
+        { id: 'later', label: 'Read later', enabled: false, steps: [{ atomic: 'hide' }] },
+        { id: 'snooze', label: '   ' },
         {
           id: 'mine',
           label: 'Mine',
@@ -44,12 +45,13 @@ describe('action settings', () => {
     });
     expect(a.list.map((x) => x.id)).toEqual([
       'later',
+      'snooze',
       'mine',
       GHOSTIFY,
       'bookmark-hide',
       'bookmark-only',
-      'snooze',
     ]);
+    expect(a.list[1]?.label).toBe('Snooze');
     expect(a.list[0]).toEqual({
       id: 'later',
       label: 'Read later',
@@ -57,14 +59,14 @@ describe('action settings', () => {
       builtin: true,
       steps: [{ atomic: 'hide', wait: true }],
     });
-    expect(a.list[1]).toEqual({
+    expect(a.list[2]).toEqual({
       id: 'mine',
       label: 'Mine',
       enabled: true,
       steps: [{ atomic: 'x', params: { n: 2 }, wait: false }],
     });
     // The ghost button's action can't be turned off; a built-in without steps keeps its own.
-    expect(a.list[2]).toEqual(BUILTIN_ACTIONS[0]);
+    expect(a.list[3]).toEqual(BUILTIN_ACTIONS[0]);
   });
 
   it('trays name known actions only, never Ghostify, at most eight', () => {
