@@ -12,7 +12,7 @@ import {
 import { clickMs } from '../ui/button-motion';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
-const EDGE = 8;
+export const EDGE = 8;
 
 /** The gap between the ghost button and its tray, and between tray buttons. */
 export const GAP = 6;
@@ -50,6 +50,7 @@ ${LABEL_CSS}
 }
 .tray.open { display: flex; }
 .tray.left { flex-direction: row-reverse; }
+.tray.below { align-items: flex-start; }
 .tray .gb { animation: none; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
@@ -216,11 +217,15 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const goLeft = toLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
     tray.classList.toggle('left', goLeft);
     tray.style.left = `${goLeft ? left - GAP - w : left + size + GAP}px`;
-    // Labels sit above the tray buttons; the buttons line up with the ghost button.
+    // Labels sit above the tray buttons (below when there's no room); the buttons line up with
+    // the ghost button.
+    tray.classList.remove('below');
     tray.style.top = `${top}px`;
     const first = items[0]?.getBoundingClientRect();
     const box = tray.getBoundingClientRect();
-    if (first && box.height) tray.style.top = `${top - (first.top - box.top)}px`;
+    const above = first && box.height ? first.top - box.top : 0;
+    if (top - above < EDGE) tray.classList.add('below');
+    else tray.style.top = `${top - above}px`;
   };
   const openTray = (focus = false) => {
     if (!items.length || !target || busy) return;
