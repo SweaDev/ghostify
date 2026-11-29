@@ -21,7 +21,8 @@ import { moveLater } from '../store/items';
 import { EmptyState } from './EmptyState';
 import { IconButton, ItemCard, type ItemCardProps } from './ItemCard';
 
-interface RowProps extends Omit<ItemCardProps, 'item' | 'actions' | 'note'> {
+interface RowProps extends Omit<ItemCardProps, 'item' | 'actions' | 'note' | 'selected'> {
+  selected?: Set<string>;
   item: GhostItem;
   index: number;
   last: number;
@@ -29,7 +30,7 @@ interface RowProps extends Omit<ItemCardProps, 'item' | 'actions' | 'note'> {
   note?(item: GhostItem): ReactNode;
 }
 
-function Row({ item, index, last, actions, note, ...card }: RowProps) {
+function Row({ item, index, last, actions, note, selected, ...card }: RowProps) {
   const {
     attributes,
     listeners,
@@ -60,6 +61,7 @@ function Row({ item, index, last, actions, note, ...card }: RowProps) {
         <ItemCard
           item={item}
           {...card}
+          selected={selected?.has(item.key)}
           note={note?.(item)}
           actions={
             <>
@@ -92,6 +94,8 @@ export function LaterList(props: {
   onOpen?: ItemCardProps['onOpen'];
   onTag?: ItemCardProps['onTag'];
   activeTag?: string;
+  selected?: Set<string>;
+  onSelect?: ItemCardProps['onSelect'];
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
