@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T69
   Done: every file in `src/actions/atomic/` is loaded by id; duplicate ids and ids that differ from the file name throw; params get their defaults; tests pass.
 
-- [ ] T71: The v4 atomic actions
+- [x] T71: The v4 atomic actions
   Refs: specs/SPEC-v4.md L9-13, L16; specs/PLAN-v4.md L39
   Files: src/actions/atomic/hide.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/snooze.ts, src/actions/atomic/ai-summarize.ts, src/actions/atomic/ai-index.ts, tests/actions/*.test.ts
   Depends: T70
