@@ -107,7 +107,31 @@ export async function laterEnd(): Promise<number> {
   return (last?.order ?? 0) + 1;
 }
 
-/** Moves an item between tabs. `snoozed` needs `snoozeUntil`. */
+/** Later items in their order; the first `limit` of them are the Inbox. */
+export async function listLater(limit?: number): Promise<GhostItem[]> {
+  const q = db.items
+    .where('[state+order]')
+    .between(['later', Dexie.minKey], ['later', Dexie.maxKey]);
+  return (limit ? q.limit(limit) : q).toArray();
+}
+
+/** Moves a Later item to position `to` (0 is the top) and renumbers Later 1..n. */
+export async function moveLater(key: string, to: number, now = Date.now()): Promise<void> {
+  await db.transaction('rw', db.items, async () => {
+    const list = await listLater();
+    const from = list.findIndex((i) => i.key === key);
+    if (from < 0) return;
+    const [item] = list.splice(from, 1);
+    list.splice(Math.max(0, Math.min(to, list.length)), 0, item as GhostItem);
+    await Promise.all(
+      list.map((i, n) =>
+        i.order === n + 1 ? undefined : db.items.update(i.key, { order: n + 1, updatedAt: now }),
+      ),
+    );
+  });
+}
+
+/** Moves an item between tabs. `snoozed` needs `snoozeUntil`; `later` adds it at the end. */
 export async function setState(
   key: string,
   state: ItemState,
@@ -121,6 +145,8 @@ export async function setState(
     state,
     snoozeUntil: state === 'snoozed' ? snoozeUntil : undefined,
     snoozeEnd: undefined,
+    order: state === 'later' ? await laterEnd() : undefined,
+    pin: undefined,
     updatedAt: now,
   });
   const item = n ? await db.items.get(key) : undefined;
@@ -178,16 +204,20 @@ function matchesText(item: GhostItem, text: string): boolean {
     .every((w) => hay.includes(w));
 }
 
-/** Items newest first, filtered by state, host, tag and keywords (all words must match). */
+/** Items newest first (Later in its order), filtered by state, host, tag and keywords (all words). */
 export async function listItems(q: ListQuery = {}): Promise<GhostItem[]> {
   const text = q.text?.trim();
-  // Newest first within one state via the [state+createdAt] index; stops at `limit`.
-  const all = q.state
-    ? db.items
-        .where('[state+createdAt]')
-        .between([q.state, Dexie.minKey], [q.state, Dexie.maxKey])
-        .reverse()
-    : db.items.orderBy('createdAt').reverse();
+  // Newest first within one state via the [state+createdAt] index (Later: in its own order);
+  // stops at `limit`.
+  const all =
+    q.state === 'later'
+      ? db.items.where('[state+order]').between(['later', Dexie.minKey], ['later', Dexie.maxKey])
+      : q.state
+        ? db.items
+            .where('[state+createdAt]')
+            .between([q.state, Dexie.minKey], [q.state, Dexie.maxKey])
+            .reverse()
+        : db.items.orderBy('createdAt').reverse();
   const items = all.filter(
     (i) =>
       (!q.host || i.host === q.host) &&
