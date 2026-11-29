@@ -6,6 +6,8 @@ import {
   ghostify,
   laterEnd,
   listItems,
+  listLater,
+  moveLater,
   patchItem,
   setState,
   unghost,
@@ -74,6 +76,25 @@ describe('items repository', () => {
     await patchItem('dev.to:a', { state: 'later', order: 5 });
     await patchItem('dev.to:b', { state: 'bookmark', order: 9 });
     expect(await laterEnd()).toBe(6);
+  });
+
+  it('keeps Later in its own order, moves items and lists the Inbox', async () => {
+    for (const id of ['a', 'b', 'c', 'd']) {
+      await ghostify(draft(id));
+      await setState(`dev.to:${id}`, 'later');
+    }
+    const ids = async (limit?: number) => (await listLater(limit)).map((i) => i.id);
+    expect(await ids()).toEqual(['a', 'b', 'c', 'd']);
+    expect(await ids(2)).toEqual(['a', 'b']);
+    await moveLater('dev.to:d', 0);
+    expect(await ids()).toEqual(['d', 'a', 'b', 'c']);
+    await moveLater('dev.to:d', 99);
+    expect(await ids()).toEqual(['a', 'b', 'c', 'd']);
+    await moveLater('dev.to:b', 2);
+    expect((await listItems({ state: 'later' })).map((i) => i.id)).toEqual(['a', 'c', 'b', 'd']);
+    expect((await listLater()).map((i) => i.order)).toEqual([1, 2, 3, 4]);
+    await moveLater('dev.to:zz', 0);
+    expect(await ids()).toEqual(['a', 'c', 'b', 'd']);
   });
 
   it('maps pre-v4 items to v4 states', () => {
