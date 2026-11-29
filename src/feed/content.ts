@@ -3,6 +3,7 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { sendMessage } from '../messaging';
 import { hostMatches } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
+import { trayFor } from '../store/actions';
 import { getSettings, placementFor, styleFor, watchSettings } from '../store/settings';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
@@ -32,7 +33,18 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     const site = sites.find((s) => hostMatches(s.hostname, location.hostname));
     const placement = placementFor(settings, site?.id);
     const style = styleFor(settings, site?.id);
-    const next = JSON.stringify([site, settings.ai.enabled, placement, style]);
+    const tray = trayFor(settings.actions, site?.id);
+    const { list: actions, label, longPressMs } = settings.actions;
+    const next = JSON.stringify([
+      site,
+      settings.ai.enabled,
+      placement,
+      style,
+      actions,
+      tray.map((a) => a.id),
+      label,
+      longPressMs,
+    ]);
     if (n !== seq || ctx.isInvalid || (!force && next === sig)) return;
     sig = next;
     runtime?.dispose();
@@ -46,6 +58,10 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       alive: () => browser.runtime?.id != null,
       placement,
       style,
+      actions,
+      tray,
+      label,
+      longPressMs,
     });
   };
   ctx.addEventListener(window, 'wxt:locationchange', () => void restart());
