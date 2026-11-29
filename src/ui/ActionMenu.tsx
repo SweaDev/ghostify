@@ -29,13 +29,15 @@ export const ActionIcon = ({ id, className }: { id: string; className?: string }
   return <Icon className={className} />;
 };
 
-/** One button per enabled top-level action, except the one the item is in. */
+/** One button per enabled top-level action, except the one the item is in (unless `all`). */
 export function ActionMenu(props: {
   item: GhostItem;
   actions: TopAction[];
   onRun(item: GhostItem, action: TopAction): void;
+  /** Offer the item's own action too (Inbox: Later sends it to the end of Later). */
+  all?: boolean;
 }) {
-  const now = currentAction(props.item);
+  const now = props.all ? undefined : currentAction(props.item);
   return (
     <>
       {props.actions
