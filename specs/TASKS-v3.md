@@ -50,7 +50,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
 
 ## Phase 13: Motion (v3.0.0)
 
-- [ ] T66: Animation registry and mist toggle
+- [x] T66: Animation registry and mist toggle
   Refs: specs/SPEC-v3.md L18; specs/PLAN-v3.md L15, L19, L30-31
   Files: src/store/button-style.ts, src/ui/button-motion.ts, src/ui/button-look.ts, src/feed/ghost-button.ts, tests/button-style.test.ts, tests/ghost-button.test.ts
   Depends: T65
