@@ -2,12 +2,14 @@ import {
   Activity,
   Cpu,
   Globe,
+  Hand,
   Info,
   type LucideIcon,
   MessageSquareText,
   Palette,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ActionsSettings } from '@/src/ui/ActionsSettings';
 import { AiActivity } from '@/src/ui/AiActivity';
 import { AiSettings } from '@/src/ui/AiSettings';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
@@ -17,7 +19,7 @@ import { PromptSettings } from '@/src/ui/PromptSettings';
 import { SitesSettings } from '@/src/ui/SitesSettings';
 import { useActiveCount } from '@/src/ui/useAi';
 
-type Section = 'sites' | 'ai' | 'prompts' | 'activity' | 'appearance' | 'general';
+type Section = 'sites' | 'actions' | 'ai' | 'prompts' | 'activity' | 'appearance' | 'general';
 
 const SECTIONS: {
   key: Section;
@@ -33,6 +35,13 @@ const SECTIONS: {
     hint: 'Where Ghostify works and how it finds feeds',
     icon: Globe,
     Body: SitesSettings,
+  },
+  {
+    key: 'actions',
+    label: 'Actions',
+    hint: 'What the ghost button and its long-press tray do, and the Inbox',
+    icon: Hand,
+    Body: ActionsSettings,
   },
   {
     key: 'ai',
