@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v2.2.0**](https://github.com/SweaDev/ghostify/tree/v2.2.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v2.2.0))
+Latest: [**v3.0.0**](https://github.com/SweaDev/ghostify/tree/v3.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.0.0))
 
+- Ghostify 3: a friendly new ghost, a ghost button styled your way, and optional hover and click animations (v3.0).
 - Style the ghost button so it stands out on any theme or thumbnail: colors, gradient, border, shadows, glow, size and presets, for all sites or per site (v2.2).
 - A new face: a friendly waving ghost is Ghostify's icon and its ghost button (v2.1).
 - Ghostify 2: every ghost knows what it is and shows the way it's best seen; loading a post's page also finds its player, author and date (v2.0).
@@ -28,7 +29,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 ## Features
 - **The dev.to home feeds, logged in or out** (Relevant `/`, Latest `/latest`, Top `/top/*`, and when logged in also `/discover`, `/following`, `/following/latest`, `/curated` and `/latest_less_filtered`) are recognized automatically, through [feedgrab](https://github.com/SweaDev/feedgrab).
-- **The ghost button** shows on the post under your pointer. Clicking it hides the post and saves it, and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo.
+- **The ghost button** shows on the post under your pointer. Clicking it hides the post and saves it, and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo. Animations are off until you pick one: Pulse glow or Spin-in while it's shown, Poof or Squash on click; **Item mist** (the item's glow and fade) can be turned off too.
 - **Ghostified posts stay hidden** when you reload, and also when they come back later through infinite scroll.
 - **The popup** lists your recent ghosts. From there you can open one, **unghostify** it so it shows on the site again, or open the full Ghostify page.
 - **The Ghostify page** has three tabs:
@@ -204,7 +205,11 @@ git push origin v1.0.0
 ```
 
 ## Project docs
-- **v2 (current)**: the spec is `specs/SPEC-v2.md`, the plan is `specs/PLAN-v2.md`, and the tasks are `specs/TASKS-v2.md`. v2.0.0 covers every task, **T42–T58** (Phases 7–10), on [feedgrab](https://github.com/SweaDev/feedgrab) 0.6–0.8 (its `spec/SPEC-02.md`):
+- **v3 (current)**: the spec is `specs/SPEC-v3.md`, the plan is `specs/PLAN-v3.md`, and the tasks are `specs/TASKS-v3.md`. v3.0.0 covers every task, **T59–T68** (Phases 11–13):
+  - a friendly ghost mark as the extension icon and app logo, and the ghost glyph on the button (Phase 11, v2.1.0);
+  - the ghost button's look, for all sites or per site, with presets and previews (Phase 12, v2.2.0);
+  - hover and click animations (off by default) and the item mist switch (Phase 13, v3.0.0).
+- **v2 (done)**: the spec is `specs/SPEC-v2.md`, the plan is `specs/PLAN-v2.md`, and the tasks are `specs/TASKS-v2.md`. v2.0.0 covers every task, **T42–T58** (Phases 7–10), on [feedgrab](https://github.com/SweaDev/feedgrab) 0.6–0.8 (its `spec/SPEC-02.md`):
   - content kinds (post, image, video, audio, PDF) with playable attributes, a kind badge, length and filter (Phase 7, v1.10.0);
   - viewers by kind and local thumbnails (Phase 8, v1.11.0);
   - the Grab panel, docked or in its own window, and content editing in Settings (Phase 9, v1.12.0);
