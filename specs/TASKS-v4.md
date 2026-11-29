@@ -80,7 +80,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T79
   Done: Inbox shows the next `inboxSize` Later items and the next one after acting; Later reorders by drag (and keyboard) and Move to top / bottom; tests pass.
 
-- [ ] T81: Bulk actions
+- [x] T81: Bulk actions
   Refs: specs/SPEC-v4.md L18; specs/PLAN-v4.md L54
   Files: src/ui/BulkBar.tsx, src/ui/ItemCard.tsx, src/ui/Dashboard.tsx, tests/dashboard.test.tsx
   Depends: T80
