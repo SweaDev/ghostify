@@ -1,0 +1,48 @@
+/**
+ * Ghostify's ghost, drawn once and shared by the extension icon, the in-app logo and the ghost
+ * button. Plain strings, so content scripts and the icon script can use them without React.
+ */
+
+/**
+ * The ghost's silhouette on a 24×24 grid: a round head, one arm waving, the other at rest, and a
+ * wispy tail that curls up on the right.
+ */
+export const GHOST_BODY =
+  'M5.5 9.5A6.5 6.5 0 0 1 18.5 9.5C18.5 13 17.6 15.2 18 17.4C18.4 19.2 19.9 19.9 20.6 19.1C20.8 21.5 17.9 22.4 15.5 21.1C13 19.8 11 21.6 8.5 20.6C6.2 19.7 5.5 16.2 5.5 13Z';
+const ARMS =
+  '<ellipse cx="4.4" cy="10.6" rx="1.15" ry="2.1" transform="rotate(-38 4.4 10.6)"/><ellipse cx="19.3" cy="13.4" rx="1.05" ry="1.8" transform="rotate(28 19.3 13.4)"/>';
+/** Arms under the body, so an outline only shows where an arm leaves it. */
+const SHAPE = `${ARMS}<path d="${GHOST_BODY}"/>`;
+
+const FACE =
+  '<ellipse cx="9.8" cy="9.4" rx="1.2" ry="1.65"/><ellipse cx="14.2" cy="9.4" rx="1.2" ry="1.65"/><path d="M9.6 12.4Q12 15.6 14.4 12.4Q12 13.5 9.6 12.4Z"/>';
+const SHINE = '<circle cx="10.2" cy="8.7" r=".45"/><circle cx="14.6" cy="8.7" r=".45"/>';
+const BLUSH =
+  '<ellipse cx="7.6" cy="11.8" rx="1.05" ry=".6"/><ellipse cx="16.4" cy="11.8" rx="1.05" ry=".6"/>';
+
+/**
+ * The ghost button's glyph: flat shapes whose colors come from CSS (`.g-body`, `.g-face`), so
+ * the button can recolor it.
+ */
+export const GHOST_GLYPH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="g-body">${SHAPE}</g><g class="g-face">${FACE}</g></svg>`;
+
+/** Color-emoji fonts in platform order, so 👻 renders the same as elsewhere on the OS. */
+export const EMOJI_FONT =
+  '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
+
+/** The 👻 emoji as a glyph, for those who prefer it on the ghost button. */
+export const EMOJI_GLYPH_SVG = `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><text x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='${EMOJI_FONT}'>👻</text></svg>`;
+
+/** A full-color ghost with a soft outline, readable on light and dark backgrounds. */
+export const STICKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4dcff"/></linearGradient></defs><g fill="url(#b)" stroke="#8b6dff" stroke-width=".9" stroke-linejoin="round">${SHAPE}</g><g fill="#f9a8d4" opacity=".85">${BLUSH}</g><g fill="#1e1b4b">${FACE}</g><g fill="#fff">${SHINE}</g></svg>`;
+
+const SPARKLE = 'M0-6C.6-1.4 1.4-.6 6 0 1.4.6.6 1.4 0 6-.6 1.4-1.4.6-6 0-1.4-.6-.6-1.4 0-6z';
+
+/**
+ * The Ghostify mark: a friendly waving ghost on a glowing violet-to-blue tile. Fixed (not themeable); it is the
+ * extension icon (`scripts/render-icon.ts` renders `assets/icon.png` from it) and the app logo.
+ */
+export const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b18cff"/><stop offset=".5" stop-color="#7c5cff"/><stop offset="1" stop-color="#2f6bf0"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e2d9ff"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".7"/><feOffset dy=".9" result="o"/><feFlood flood-color="#1e0b5c" flood-opacity=".5"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="4" y="4" width="120" height="120" rx="30" fill="url(#t)"/><circle cx="64" cy="58" r="56" fill="url(#h)"/><path d="M34 4h60a30 30 0 0 1 30 30v6C98 30 30 30 4 40v-6A30 30 0 0 1 34 4z" fill="url(#g)"/><rect x="5" y="5" width="118" height="118" rx="29" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/><g transform="translate(8.8 9) scale(4.6)"><g filter="url(#s)" fill="url(#b)">${SHAPE}</g><g fill="#f9a8d4" opacity=".85">${BLUSH}</g><g fill="#1e1b4b">${FACE}</g><g fill="#fff">${SHINE}</g></g><g fill="#fff"><path transform="translate(108 22) scale(1.1)" d="${SPARKLE}"/><path transform="translate(19 108) scale(.75)" d="${SPARKLE}" opacity=".85"/></g></svg>`;
+
+/** `src` for an `<img>` of an SVG string. */
+export const svgUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
