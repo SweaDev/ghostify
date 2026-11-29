@@ -1,10 +1,10 @@
 import { cosine, MIN_SCORE, modelTag, rank } from '@/src/ai/embed';
 import * as models from '@/src/ai/models';
 import { backfill, reindex } from '@/src/background/indexer';
-import { afterGhostify, runJob, searchSemantic } from '@/src/background/jobs';
+import { actionServices, runJob, searchSemantic } from '@/src/background/jobs';
 import { db } from '@/src/store/db';
 import { indexProgress, indexStatus } from '@/src/store/index-status';
-import { ghostify, setState } from '@/src/store/items';
+import { ghostify, patchItem, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, saveSettings, withDefaults } from '@/src/store/settings';
 import { eta } from '@/src/ui/IndexProgress';
 import { embedModel, textModel } from './mock-model';
@@ -48,6 +48,12 @@ describe('ranking', () => {
   });
 });
 
+/** A stored item in the semantic index (as an `ai-index` step leaves it). */
+const indexed = async (d: Parameters<typeof ghostify>[0]) => {
+  const item = await ghostify(d);
+  return patchItem(item.key, { index: 1 });
+};
+
 describe('semantic jobs', () => {
   it('embeds after ghostify and searches by meaning within filters', async () => {
     await aiOn();
@@ -56,8 +62,8 @@ describe('semantic jobs', () => {
       ['b', 'Modern CSS layouts'],
       ['c', 'Rust async'],
     ]) {
-      const item = await ghostify(draft(id as string, title as string));
-      await afterGhostify(item.key);
+      const item = await indexed(draft(id as string, title as string));
+      await actionServices.embed(item.key);
     }
     expect(await db.embeddings.count()).toBe(3);
     const r = await searchSemantic('rust language', {});
@@ -82,9 +88,10 @@ describe('semantic jobs', () => {
     expect((await searchSemantic('ownership', {})).fallback).toBe(true);
   });
 
-  it('reindexes items without an embedding for the current model', async () => {
-    await ghostify(draft('a', 'Rust'));
-    await ghostify(draft('b', 'CSS'));
+  it('reindexes indexed items without an embedding for the current model', async () => {
+    await indexed(draft('a', 'Rust'));
+    await indexed(draft('b', 'CSS'));
+    await ghostify(draft('c', 'Ghostified, not indexed'));
     expect(await reindex()).toBe(0); // AI off
     await aiOn();
     expect(await reindex()).toBe(2);
@@ -93,8 +100,9 @@ describe('semantic jobs', () => {
   });
 
   it('backfills in the background after queued jobs and reports progress', async () => {
-    await ghostify(draft('a', 'Rust'));
-    await ghostify(draft('b', 'CSS'));
+    await indexed(draft('a', 'Rust'));
+    await indexed(draft('b', 'CSS'));
+    await ghostify(draft('c', 'Ghostified, not indexed'));
     await aiOn();
     await db.embeddings.clear();
     expect(await indexProgress(tag)).toEqual({ total: 2, indexed: 0 });
@@ -115,7 +123,7 @@ describe('semantic jobs', () => {
   });
 
   it('stops with an error when embedding fails', async () => {
-    await ghostify(draft('a', 'Rust'));
+    await indexed(draft('a', 'Rust'));
     await aiOn();
     await db.embeddings.clear();
     vi.spyOn(models, 'embeddingModel').mockImplementation(() => {
