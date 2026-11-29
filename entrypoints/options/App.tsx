@@ -12,7 +12,7 @@ import { AiActivity } from '@/src/ui/AiActivity';
 import { AiSettings } from '@/src/ui/AiSettings';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { GeneralSettings } from '@/src/ui/GeneralSettings';
-import { GhostIcon } from '@/src/ui/GhostIcon';
+import { GhostMark } from '@/src/ui/GhostIcon';
 import { PromptSettings } from '@/src/ui/PromptSettings';
 import { SitesSettings } from '@/src/ui/SitesSettings';
 import { useActiveCount } from '@/src/ui/useAi';
@@ -110,7 +110,7 @@ export function App() {
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 md:flex-row">
         <aside className="md:sticky md:top-8 md:h-fit md:w-56 md:shrink-0">
           <div className="mb-4 flex items-center gap-2 px-2">
-            <GhostIcon className="size-8 drop-shadow-sm" />
+            <GhostMark className="size-8 drop-shadow-sm" />
             <h1 className="font-semibold text-xl">Settings</h1>
           </div>
           <nav
