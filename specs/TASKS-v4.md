@@ -100,7 +100,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T82
   Done: Settings → Actions creates, edits, turns off, duplicates, resets and deletes actions; adds, orders and removes steps from the registry with their options and wait/background choice; edits the tray for all sites or per site, the label style with a preview, the inbox size and the long press; render tests pass.
 
-- [ ] T84: Atomic action guide
+- [x] T84: Atomic action guide
   Refs: specs/SPEC-v4.md L16; specs/PLAN-v4.md L38
   Files: src/actions/atomic/README.md, AGENTS.md
   Depends: T83
