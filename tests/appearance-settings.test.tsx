@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { sitesItem } from '@/src/sites/registry';
+import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { GeneralSettings } from '@/src/ui/GeneralSettings';
@@ -91,6 +92,73 @@ describe('appearance settings', () => {
       expect((await getSettings()).ui.ghostButton).toEqual(DEFAULT_SETTINGS.ui.ghostButton),
     );
     expect(screen.queryByRole('button', { name: /reset/i })).toBeNull();
+  });
+
+  it('previews the button on a light page, a dark page and a photo', async () => {
+    render(<AppearanceSettings />);
+    for (const name of ['Light page', 'Dark page', 'Photo']) {
+      const fig = await screen.findByRole('figure', { name });
+      expect(fig.querySelector('.gb svg .g-body')).toBeTruthy();
+    }
+  });
+
+  it('applies a preset, tweaks it and resets the look', async () => {
+    render(<AppearanceSettings />);
+    const midnight = await screen.findByRole('button', { name: 'Midnight' });
+    expect(screen.getByRole('button', { name: 'Classic' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    await act(async () => void fireEvent.click(midnight));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle).toMatchObject({
+        fill: '#1e1b4b',
+        radius: 30,
+        size: DEFAULT_BUTTON_STYLE.size,
+      }),
+    );
+    await vi.waitFor(() => expect(midnight.getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: '48' } });
+    fireEvent.change(screen.getByLabelText('Resting opacity'), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText('Outer shadow opacity'), { target: { value: '0' } });
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle).toMatchObject({
+        size: 48,
+        opacity: 0.6,
+        outer: { color: '#00000000' },
+      }),
+    );
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /reset/i })));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle).toEqual(DEFAULT_BUTTON_STYLE),
+    );
+  });
+
+  it('gives a site its own look', async () => {
+    await sitesItem.setValue([
+      {
+        id: 'devto',
+        hostname: 'dev.to',
+        label: 'DEV',
+        enabled: true,
+        builtin: false,
+        profiles: [],
+        rules: [],
+      },
+    ]);
+    render(<AppearanceSettings />);
+    const scope = await screen.findByLabelText('Applies to');
+    await vi.waitFor(() => expect(screen.getByRole('option', { name: 'DEV' })).toBeTruthy());
+    fireEvent.change(scope, { target: { value: 'devto' } });
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Own look on DEV' })),
+    );
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Neon' })));
+    await vi.waitFor(async () => {
+      const { ui } = await getSettings();
+      expect(ui.siteButtonStyles.devto?.fill).toBe('#ff2bd6');
+      expect(ui.buttonStyle).toEqual(DEFAULT_BUTTON_STYLE);
+    });
+    expect(screen.getByRole('option', { name: 'DEV (own look)' })).toBeTruthy();
   });
 
   it('keeps the button placement when the theme changes', async () => {
