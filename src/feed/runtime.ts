@@ -9,6 +9,7 @@ import {
 import { withSiteParams } from '../sites/links';
 import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
 import { hasRequired, offStructure } from '../sites/structure';
+import { GHOSTIFY } from '../store/actions';
 import type { ButtonStyle } from '../store/button-style';
 import type { ButtonPlacement } from '../store/settings';
 import { isContextInvalidated, type RuntimeApi } from './api';
@@ -147,12 +148,12 @@ function startFeed({
   const flush = async () => {
     const batch = queue;
     queue = [];
-    const ids = await api.isGhosted(
+    const state = await api.isGhosted(
       host,
       batch.map((i) => i.id),
     );
     if (disposed) return;
-    const ghosted = new Set(ids);
+    const ghosted = new Set(state.hidden);
     for (const item of batch) if (ghosted.has(item.id)) hide(item);
   };
 
@@ -210,6 +211,33 @@ function startFeed({
     );
   };
 
+  /** Runs a top-level action on an item: hidden at once when it hides, then as the result says. */
+  const perform = async (item: FeedItem, actionId: string, done: string, hides = true) => {
+    const draft = extractItem(item, ctx);
+    if (hides) hide(item);
+    try {
+      const r = await api.act(draft, actionId);
+      if (r.item && !r.item.pin) hide(item);
+      else restore(item.id);
+      button.toast(r.item ? done : 'Removed', {
+        label: 'Undo',
+        run: () => {
+          restore(item.id);
+          api
+            .undoAction(r.key)
+            .then(() => api.isGhosted(host, [item.id]))
+            .then((s) => s.hidden.includes(item.id) && hide(item))
+            .catch(warn);
+        },
+      });
+    } catch (e) {
+      restore(item.id);
+      if (isContextInvalidated(e) || alive?.() === false) return orphan();
+      button.toast('Could not ghostify this item');
+      console.warn('[ghostify]', e);
+    }
+  };
+
   const stopSamples = watchSamples({
     doc,
     url,
@@ -237,24 +265,7 @@ function startFeed({
     },
     async onGhost(el) {
       const item = byElement.get(el);
-      if (!item) return;
-      const draft = extractItem(item, ctx);
-      hide(item);
-      try {
-        const saved = await api.ghostify(draft);
-        button.toast('Ghostified', {
-          label: 'Undo',
-          run: () => {
-            restore(item.id);
-            api.unghost(saved.key).catch(warn);
-          },
-        });
-      } catch (e) {
-        restore(item.id);
-        if (isContextInvalidated(e) || alive?.() === false) return orphan();
-        button.toast('Could not ghostify this item');
-        console.warn('[ghostify]', e);
-      }
+      if (item) await perform(item, GHOSTIFY, 'Ghostified');
     },
   });
 
