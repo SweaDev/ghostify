@@ -1,4 +1,5 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
+import type { ActionResult } from './actions/run';
 import type { CheckResult } from './ai/check';
 import type { SearchResult } from './background/jobs';
 import type { GhostDraft, GhostItem, ItemState } from './store/db';
@@ -10,11 +11,24 @@ export type LlmReply =
   | { ok: false; error: { code: string; message: string } };
 
 export interface ProtocolMap {
-  /** Ids (of `ids`) that are ghostified on `host` and must stay hidden. */
-  isGhosted(data: { host: string; ids: string[] }): string[];
+  /** Of `ids` on `host`: the ones to hide, and the pinned action of the ones that stay. */
+  isGhosted(data: { host: string; ids: string[] }): {
+    hidden: string[];
+    pins: Record<string, string>;
+  };
+  /** Runs the Ghostify action on a feed item. */
   ghostify(data: GhostDraft): GhostItem;
+  /**
+   * From a feed: runs a top-level action on an item. From a web page (`fromPage`, set by the guard)
+   * only Ghostify, the site's tray actions and the item's pinned action are allowed.
+   */
+  act(data: { draft: GhostDraft; actionId: string; fromPage?: boolean }): ActionResult;
+  /** From a Ghostify page: runs a top-level action on a stored item. */
+  runAction(data: { key: string; actionId: string }): ActionResult;
+  /** Undoes the last action on an item (within a minute); false when too late. */
+  undoAction(data: { key: string }): boolean;
   unghost(data: { key: string }): void;
-  /** Ghostify by an auto rule; null when the user rescued the item before. */
+  /** Ghostify by an auto rule (no AI work); null when the user rescued the item before. */
   autoGhostify(data: GhostDraft): GhostItem | null;
   setState(data: { key: string; state: ItemState; snoozeUntil?: number }): GhostItem;
   listItems(data: ListQuery): GhostItem[];
