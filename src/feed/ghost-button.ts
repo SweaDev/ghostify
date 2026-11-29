@@ -1,6 +1,7 @@
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
-import { BUTTON_CSS, glyphSvg, styleVars } from '../ui/button-look';
+import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from '../ui/button-look';
+import { clickMs } from '../ui/button-motion';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
 const EDGE = 8;
@@ -13,8 +14,7 @@ const CSS = `
 :host { all: initial; }
 ${BUTTON_CSS}
 .btn { position: fixed; z-index: 2147483646; display: none; }
-.btn.on { display: block; animation: appear .55s cubic-bezier(.2,.8,.3,1.25) both, float 2.4s ease-in-out .55s infinite; }
-.btn.poof { animation: depart .45s ease-in forwards; pointer-events: none; }
+.btn.on { display: block; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
   background: linear-gradient(180deg, rgba(244,242,255,.22), rgba(183,164,255,.14));
@@ -26,15 +26,8 @@ ${BUTTON_CSS}
 .aura.vanish { animation: mist .32s ease-in forwards; }
 .aura.lift { animation: lift .42s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .btn.on, .btn.poof, .aura.haunt, .aura.vanish, .aura.lift { animation: none; transition: none; }
+  .aura.haunt, .aura.vanish, .aura.lift { animation: none; transition: none; }
 }
-@keyframes appear {
-  0% { opacity: 0; transform: translateY(14px) scale(.5) rotate(-12deg); filter: blur(3px); }
-  60% { opacity: .85; transform: translateY(-4px) scale(1.06) rotate(5deg); filter: blur(0); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-@keyframes depart { to { opacity: 0; transform: translateY(-28px) scale(1.3) rotate(8deg); filter: blur(3px); } }
 @keyframes haunt { from { opacity: 0; } to { opacity: 1; } }
 @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
 @keyframes mist {
@@ -94,7 +87,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const btn = doc.createElement('button');
   const look = opts.style ?? DEFAULT_BUTTON_STYLE;
   const size = look.size;
-  btn.className = 'btn gb';
+  btn.className = `btn gb ${motionClasses(look)}`;
   btn.type = 'button';
   btn.title = 'Ghostify';
   btn.setAttribute('aria-label', 'Ghostify this item');
@@ -141,11 +134,11 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   };
   function hide() {
     target = undefined;
-    btn.classList.remove('on', 'poof');
+    btn.classList.remove('on', 'out');
     aura.classList.remove('haunt', 'vanish', 'lift');
   }
   const haunt = (on: boolean) => {
-    if (!busy && target) aura.classList.toggle('haunt', on);
+    if (look.aura && !busy && target) aura.classList.toggle('haunt', on);
   };
 
   const onOver = (e: Event) => {
@@ -177,15 +170,16 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const el = target;
     if (!el || busy) return;
     busy = true;
-    btn.classList.add('poof');
+    btn.classList.add('out');
     aura.classList.remove('haunt');
-    aura.classList.add('vanish');
-    await wait(VANISH_MS);
+    if (look.aura) aura.classList.add('vanish');
+    // Without the mist, the item goes once the click animation (if any) has played.
+    await wait(look.aura ? VANISH_MS : clickMs(look.click));
     try {
       // onGhost removes the item synchronously; the mist then lifts off whatever reflows in.
       const done = opts.onGhost(el);
-      aura.classList.replace('vanish', 'lift');
-      await Promise.all([done, wait(LIFT_MS)]);
+      if (look.aura) aura.classList.replace('vanish', 'lift');
+      await Promise.all([done, wait(look.aura ? LIFT_MS : 0)]);
     } finally {
       busy = false;
       hide();
