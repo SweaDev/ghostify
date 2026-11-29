@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
 
 ## Phase 11: The ghost mark (v2.1.0)
 
-- [ ] T59: Ghost art and the extension icon
+- [x] T59: Ghost art and the extension icon
   Refs: specs/SPEC-v3.md L7-8; specs/PLAN-v3.md L25-27, L42-43
   Files: src/ui/ghost-art.ts, scripts/render-icon.ts, package.json, bun.lock, assets/icon.png, tests/ghost-art.test.ts
   Depends: none
