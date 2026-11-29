@@ -1,0 +1,79 @@
+# Ghostify v4: Plan
+
+Spec: `specs/SPEC-v4.md`. Tasks: `specs/TASKS-v4.md`. No feedgrab work.
+
+## Data model (Dexie v11)
+```ts
+type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed';
+interface GhostItem {            // v3 fields, plus:
+  pin?: string;                  // set: the item stays on the site with this action's button pinned; unset: hidden
+  index?: 1;                     // in the semantic index; the backfill embeds only these
+  order?: number;                // position in Later (ascending)
+  snoozeEnd?: 'bookmark';        // snoozed before v4: becomes a hidden bookmark when it expires
+}
+// items: 'key, state, host, createdAt, snoozeUntil, *tags, [state+createdAt], kind, [state+order], index'
+```
+- v11 upgrade: hand-ghostified items (`ghost`, no `auto`) become `bookmark`; snoozed items get `snoozeEnd: 'bookmark'`; every item gets `index: 1`; Later items get `order` by `createdAt`. Restoring a backup from schema < 11 maps its items the same way.
+- `expireSnoozes` unghosts expired items (or makes them hidden bookmarks with `snoozeEnd`). `returnedAt` and "Back from snooze" are retired.
+- `feedState(host, ids)` replaces `ghostedIds`: `{ hidden: string[]; pins: Record<id, actionId> }` (the `isGhosted` reply).
+- Inbox is a view: the first `actions.inboxSize` Later items by `order`.
+
+## Actions
+```ts
+// src/actions/define.ts
+interface ActionCtx { item: GhostItem; settings: Settings; now: number;
+  patch(p: Partial<GhostItem>): Promise<GhostItem>; services: ActionServices }
+interface ActionServices { enrich(key: string): Promise<void>; embed(key: string): Promise<void> }
+interface ParamSpec { type: 'number' | 'select' | 'text'; label: string; default: string | number;
+  min?: number; max?: number; options?: { value: string; label: string }[] }
+interface AtomicAction { id: string; label: string; description: string;
+  params?: Record<string, ParamSpec>; hides?: true; run(ctx: ActionCtx, params: Params): Promise<void> }
+// src/store/actions.ts (Settings.actions)
+interface ActionStep { atomic: string; params?: Params; wait: boolean }
+interface TopAction { id: string; label: string; enabled: boolean; builtin?: true; steps: ActionStep[] }
+interface LabelStyle { show: boolean; color: string; background: string; size: number; weight: number; radius: number }
+interface ActionSettings { list: TopAction[]; tray: string[]; siteTrays: Record<string, string[]>;
+  label: LabelStyle; inboxSize: number; longPressMs: number }
+```
+- Atomic actions are `src/actions/atomic/<id>.ts`, each `export default defineAtomic({...})`; `src/actions/registry.ts` loads them with `import.meta.glob` and rejects duplicate ids and ids that differ from the file name. Unknown ids in saved actions are skipped.
+- v4 atomics: `hide`, `add-to-tab` (`tab`: ghost, bookmark, later; later appends), `snooze` (`days`, 3), `ai-summarize`, `ai-index` (sets `index`, embeds). AI steps are no-ops while AI is off.
+- Built-ins: Ghostify `[hide, add-to-tab ghost]`; Bookmark + Hide `[hide, add-to-tab bookmark, ai-summarize·bg, ai-index·bg]`; Bookmark Only `[add-to-tab bookmark, ai-summarize·bg, ai-index·bg]`; Later `[hide, add-to-tab later, ai-summarize·bg, ai-index·bg]`; Snooze `[hide, snooze 3]`. Tray: the last four. `ghostify` can't be turned off or deleted.
+- `trayFor(settings, siteId)`: the site's own tray, else the global one, enabled actions only. `normalizeActions` drops unknown ids, clamps numbers, restores missing built-ins.
+- Runner `src/actions/run.ts` (background): create the item (`ghostify`) or snapshot it for Undo; an action without a hiding step on an item it already pins removes the item (toggle); run steps in order (`wait: false` started, not awaited); if no hiding step ran, `pin = actionId`, else `pin` cleared; keep the snapshot 60 s for `undoAction`.
+- AI runs only through atomics: `afterGhostify` goes; auto-ghostify rules run Ghostify; `missingKeys` lists only `index: 1` items.
+- Messages: `act({ draft, actionId })` (content), `runAction({ key, actionId })` (pages), `undoAction({ key })`. The guard lets content scripts send `act` (own host, action `ghostify` or in the site's tray) and `undoAction` (own host).
+
+## Modules
+| Module | Change |
+|---|---|
+| `src/store/db.ts`, `items.ts`, `backup.ts`, `rekey.ts` | v11, `feedState`, `upsert`, Later order helpers, snooze end, backup mapping, merge rank `later > bookmark > snoozed > ghost` |
+| `src/actions/define.ts`, `registry.ts`, `atomic/*.ts`, `atomic/README.md` | Atomic contract, registry, the five atomics, how to add one |
+| `src/store/actions.ts`, `settings.ts` | Top-level actions, tray, label style, inbox size, long press |
+| `src/actions/run.ts`, `src/background/handlers.ts`, `guard.ts`, `jobs.ts`, `src/store/index-status.ts`, `src/messaging.ts` | Runner, messages, guard, AI only via actions |
+| `src/feed/api.ts`, `runtime.ts`, `content.ts`, `ghost-button.ts`, `src/feed/pins.ts` | Main click via `act`, tray, pins, toggle, Undo |
+| `src/ui/Dashboard.tsx`, `ItemCard.tsx`, `ActionMenu.tsx`, `BulkBar.tsx`, `LaterList.tsx` | Tabs Inbox, Ghostified, Bookmarks, Later, Snoozed; action buttons; bulk; Later order (`@dnd-kit/sortable`) |
+| `src/ui/ActionsSettings.tsx`, `entrypoints/options/App.tsx` | Settings → Actions |
+
+## Releases
+| Tag | Contents |
+|---|---|
+| v3.1.0 | Data model, atomic actions, top-level actions, runner and messages; the ghost button and the Ghostify page run actions; Bookmarks tab |
+| v3.2.0 | Long-press tray with labels, pinned buttons, toggle and Undo |
+| v3.3.0 | Inbox, Later order, bulk actions |
+| v4.0.0 | Settings → Actions, docs |
+
+## Decisions
+- F1: Actions don't fit v3 (the button's look), so they start the v4 set. Hiding stays feedgrab `removeItem`, and trays, pins, tabs and actions are product UI, so there is no feedgrab work.
+- F2: Atomic actions run only in the background (they need IndexedDB, the AI queue and tabs, which content scripts must not reach). The content script only reflects the result: it hides the item or pins its button.
+- F3: Visibility comes from the steps: an item is hidden when a step marked `hides` ran, otherwise it stays on the site with the action's button pinned. There is no separate "show" atomic.
+- F4: An action with no hiding step is a toggle: running it on an item it already pins removes the item (Bookmark Only clicked again).
+- F5: Before v4, every hand-ghostified item was hidden and got AI work, which is Bookmark + Hide now, so the v11 upgrade moves them to Bookmarks and keeps them indexed (user's choice). Items hidden by an auto rule stay in Ghostified, and new rule matches run Ghostify (no AI). Items snoozed before v4 end as hidden bookmarks, keeping the promise that they would come back (user's choice).
+- F6: A snooze that ends unghostifies the item: it leaves Ghostify and shows on the site again (user's choice). "Back from snooze" is retired.
+- F7: Inbox is a view of the first Later items, not a state, so it needs no bookkeeping: acting on an item takes it out of Later and the next one shows. Inbox ignores the search and filters.
+- F8: Bookmarks are Ghostify's own tab, not browser bookmarks, so no new permission.
+- F9: Thumbnails stay part of storing an item (as in v2), not an atomic action.
+- F10: One label style for every tray button, the label text per action.
+- F11: The tray also opens with a right-click on the button and with the arrow keys and the Menu key, so it works without a long press.
+- F12: Pages already open don't reveal or pin items changed elsewhere until they reload, as before.
+- F13: Bookmark Only pins its tray button on the item, always visible (user's choice), where that button's tray slot would be.
+- F14: Push this set's work to the session branch; tags stay local and are listed in `scripts/release-tags.txt`.
