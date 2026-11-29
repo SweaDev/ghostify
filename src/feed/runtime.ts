@@ -9,12 +9,13 @@ import {
 import { withSiteParams } from '../sites/links';
 import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
 import { hasRequired, offStructure } from '../sites/structure';
-import { GHOSTIFY } from '../store/actions';
+import { GHOSTIFY, hidesItem, type LabelStyle, type TopAction } from '../store/actions';
 import type { ButtonStyle } from '../store/button-style';
 import type { ButtonPlacement } from '../store/settings';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
+import { mountPins } from './pins';
 import { isPicking, onPicking, type Veil, veil } from './reveal';
 import { watchSamples } from './samples';
 
@@ -44,6 +45,13 @@ export interface RuntimeOptions {
   placement?: ButtonPlacement;
   /** How the ghost button looks. */
   style?: ButtonStyle;
+  /** Every top-level action (names pinned buttons). */
+  actions?: TopAction[];
+  /** The site's long-press tray. */
+  tray?: TopAction[];
+  /** Tray and pin label look. */
+  label?: LabelStyle;
+  longPressMs?: number;
 }
 
 /** Adds the site's enabled auto-ghostify rules to every feed as feedgrab `llm-text` exclusions. */
@@ -113,6 +121,10 @@ function startFeed({
   alive,
   placement,
   style,
+  actions = [],
+  tray = [],
+  label,
+  longPressMs,
 }: RuntimeOptions): FeedRuntime {
   const resolved = resolveProfile(sites, url, doc);
   if (!resolved) return { active: false, dispose() {} };
@@ -145,6 +157,27 @@ function startFeed({
     if (shown.delete(id)) drawVeil();
   };
 
+  const pinned = new Map<string, string>();
+  const pins = mountPins(doc, {
+    placement,
+    style,
+    label,
+    onClick(id) {
+      const item = feed.items().find((i) => i.id === id && i.connected);
+      const pin = pinned.get(id);
+      if (item && pin) void perform(item, pin);
+    },
+  });
+  const pinOn = (item: FeedItem, actionId: string) => {
+    pinned.set(item.id, actionId);
+    const a = actions.find((x) => x.id === actionId);
+    pins.set(item.id, item.element, { id: actionId, label: a?.label ?? 'Saved' });
+  };
+  const pinOff = (id: string) => {
+    pinned.delete(id);
+    pins.remove(id);
+  };
+
   const flush = async () => {
     const batch = queue;
     queue = [];
@@ -154,7 +187,11 @@ function startFeed({
     );
     if (disposed) return;
     const ghosted = new Set(state.hidden);
-    for (const item of batch) if (ghosted.has(item.id)) hide(item);
+    for (const item of batch) {
+      if (ghosted.has(item.id)) hide(item);
+      const pin = state.pins[item.id];
+      if (pin) pinOn(item, pin);
+    }
   };
 
   const track = (item: FeedItem) => {
@@ -193,6 +230,9 @@ function startFeed({
       hidden.delete(item.id);
       byElement.set(item.element, item);
       hide(item);
+    } else if (pinned.has(item.id)) {
+      byElement.set(item.element, item);
+      pinOn(item, pinned.get(item.id) as string);
     } else track(item);
   });
 
@@ -211,29 +251,48 @@ function startFeed({
     );
   };
 
+  /** Shows the item as the background left it: hidden, pinned, or plain. */
+  const show = (item: FeedItem, st: { hidden: boolean; pin?: string }) => {
+    if (st.hidden) {
+      pinOff(item.id);
+      hide(item);
+    } else {
+      restore(item.id);
+      if (st.pin) pinOn(item, st.pin);
+      else pinOff(item.id);
+    }
+  };
   /** Runs a top-level action on an item: hidden at once when it hides, then as the result says. */
-  const perform = async (item: FeedItem, actionId: string, done: string, hides = true) => {
+  const perform = async (item: FeedItem, actionId: string) => {
+    const action = actions.find((a) => a.id === actionId);
+    const name = action?.label ?? 'Ghostify';
     const draft = extractItem(item, ctx);
-    if (hides) hide(item);
+    if (!action || hidesItem(action)) hide(item);
     try {
       const r = await api.act(draft, actionId);
-      if (r.item && !r.item.pin) hide(item);
-      else restore(item.id);
-      button.toast(r.item ? done : 'Removed', {
+      show(item, { hidden: !!r.item && !r.item.pin, pin: r.item?.pin });
+      const done = !r.item
+        ? `${name}: undone`
+        : actionId === GHOSTIFY
+          ? 'Ghostified'
+          : `${name}: done`;
+      button.toast(done, {
         label: 'Undo',
         run: () => {
+          // Back at once; then as the background left it (e.g. pinned again).
           restore(item.id);
+          pinOff(item.id);
           api
             .undoAction(r.key)
             .then(() => api.isGhosted(host, [item.id]))
-            .then((s) => s.hidden.includes(item.id) && hide(item))
+            .then((s) => show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] }))
             .catch(warn);
         },
       });
     } catch (e) {
       restore(item.id);
       if (isContextInvalidated(e) || alive?.() === false) return orphan();
-      button.toast('Could not ghostify this item');
+      button.toast(`Could not run ${name} on this item`);
       console.warn('[ghostify]', e);
     }
   };
@@ -265,13 +324,21 @@ function startFeed({
     },
     async onGhost(el) {
       const item = byElement.get(el);
-      if (item) await perform(item, GHOSTIFY, 'Ghostified');
+      if (item) await perform(item, GHOSTIFY);
     },
+    tray: tray.map((a) => ({ id: a.id, label: a.label, hides: hidesItem(a) })),
+    async onAction(el, actionId) {
+      const item = byElement.get(el);
+      if (item) await perform(item, actionId);
+    },
+    label,
+    longPressMs,
   });
 
   const setPickingMode = (on: boolean) => {
     if (on === picking) return;
     picking = on;
+    pins.hidden(on);
     if (on) {
       button.hide();
       veiled = veil(doc);
@@ -322,6 +389,7 @@ function startFeed({
       offAdded();
       offUpdated();
       button.destroy();
+      pins.destroy();
       feed.dispose();
     },
   };
