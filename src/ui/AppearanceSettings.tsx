@@ -83,9 +83,9 @@ function ButtonPlacementCard(props: {
         <div>
           <h3 className="font-medium">Ghost button</h3>
           <p className="text-sm text-zinc-500">
-            Where the 👻 button sits on a feed item you hover. If it covers something you need, pick
-            another corner, then fine-tune its distance from the edges. Pick a site to give it its
-            own position.
+            Where the ghost button sits on a feed item you hover. If it covers something you need,
+            pick another corner, then fine-tune its distance from the edges. Pick a site to give it
+            its own position.
           </p>
         </div>
         {!site && !isDefault && (
