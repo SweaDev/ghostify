@@ -300,6 +300,16 @@ describe('action tray', () => {
     gb.destroy();
   });
 
+  it('puts labels below the buttons when there is no room above', () => {
+    const { gb, btn, tray, items } = trayed();
+    tray.getBoundingClientRect = () => new DOMRect(0, 0, 100, 60);
+    (items[0] as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 30, 36, 36);
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(tray.classList.contains('below')).toBe(true);
+    expect(tray.style.top).toBe('28px');
+    gb.destroy();
+  });
+
   it('opens with the keyboard, moves with arrows and closes with Escape or a press outside', () => {
     const { gb, btn, items } = trayed({ corner: 'top-left', vertical: 8, horizontal: 8 });
     btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
