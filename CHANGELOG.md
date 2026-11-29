@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-29
+### Added
+- Style the ghost button in Settings → Appearance: glyph (ghost or 👻), size, resting opacity, roundness, solid or gradient background, border, ghost and face colors, outer and inner shadows, and hover glow.
+- Presets (Classic, High contrast, Light glass, Midnight, Neon) and live previews on a light page, a dark page and a photo.
+- Any site can have its own look, like its own position.
+
+### Changed
+- Appearance has one "Applies to" picker for the ghost button's position and look.
+
 ## [2.1.0] - 2026-11-29
 ### Changed
 - A new icon: a friendly waving ghost on a glowing violet tile, the same in the toolbar, the popup, the Ghostify page, Settings and the Grab panel, on every OS.
@@ -216,7 +225,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/SweaDev/ghostify/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/SweaDev/ghostify/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/SweaDev/ghostify/compare/v1.12.0...v2.0.0
 [1.12.0]: https://github.com/SweaDev/ghostify/compare/v1.11.0...v1.12.0
