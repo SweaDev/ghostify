@@ -1,8 +1,8 @@
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
-import { GHOST_GLYPH_SVG } from '../ui/ghost-art';
+import { BUTTON_CSS, glyphSvg, styleVars } from '../ui/button-look';
 
-/** Button size and the minimum gap it keeps from the viewport edge while an item scrolls. */
-const SIZE = 36;
+/** The minimum gap the button keeps from the viewport edge while an item scrolls. */
 const EDGE = 8;
 
 /** Item mist thickens before removal, then lifts off the reflowed feed. */
@@ -11,19 +11,9 @@ const LIFT_MS = 420;
 
 const CSS = `
 :host { all: initial; }
-.btn {
-  position: fixed; z-index: 2147483646; display: none; width: 36px; height: 36px; padding: 6px;
-  border: 0; border-radius: 999px; cursor: pointer; color: #fff;
-  background: linear-gradient(135deg, #7c5cff, #3b82f6);
-  box-shadow: 0 6px 18px rgba(76, 52, 200, .35), inset 0 0 0 1px rgba(255,255,255,.25);
-  transition: scale .15s ease, box-shadow .15s ease;
-}
+${BUTTON_CSS}
+.btn { position: fixed; z-index: 2147483646; display: none; }
 .btn.on { display: block; animation: appear .55s cubic-bezier(.2,.8,.3,1.25) both, float 2.4s ease-in-out .55s infinite; }
-.btn:hover { scale: 1.12; box-shadow: 0 0 0 4px rgba(183,164,255,.25), 0 8px 26px rgba(124,92,255,.6); }
-.btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.btn svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 1px 1px rgba(30,27,75,.35)); }
-.g-body { fill: #fff; }
-.g-face { fill: #1e1b4b; }
 .btn.poof { animation: depart .45s ease-in forwards; pointer-events: none; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
@@ -78,6 +68,8 @@ export interface GhostButtonOptions {
   onGhost(target: Element): void | Promise<void>;
   /** Corner and margins of the button on the item (default: top-right, 8px). */
   placement?: ButtonPlacement;
+  /** How the button looks (default: the Classic style). */
+  style?: ButtonStyle;
 }
 
 export interface GhostButton {
@@ -100,11 +92,14 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const style = doc.createElement('style');
   style.textContent = CSS;
   const btn = doc.createElement('button');
-  btn.className = 'btn';
+  const look = opts.style ?? DEFAULT_BUTTON_STYLE;
+  const size = look.size;
+  btn.className = 'btn gb';
   btn.type = 'button';
   btn.title = 'Ghostify';
   btn.setAttribute('aria-label', 'Ghostify this item');
-  btn.innerHTML = GHOST_GLYPH_SVG;
+  btn.innerHTML = glyphSvg(look.glyph);
+  for (const [k, v] of Object.entries(styleVars(look))) btn.style.setProperty(k, v);
   const aura = doc.createElement('div');
   aura.className = 'aura';
   root.append(style, aura, btn);
@@ -124,9 +119,9 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     // Stays on screen while the item's edge is scrolled out of view.
     const top = corner.startsWith('top')
       ? Math.max(r.top + vertical, EDGE)
-      : Math.min(r.bottom - vertical - SIZE, vh - SIZE - EDGE);
+      : Math.min(r.bottom - vertical - size, vh - size - EDGE);
     btn.style.top = `${top}px`;
-    btn.style.left = `${corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - SIZE}px`;
+    btn.style.left = `${corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size}px`;
     Object.assign(aura.style, {
       top: `${r.top}px`,
       left: `${r.left}px`,
