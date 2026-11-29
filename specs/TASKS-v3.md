@@ -62,8 +62,8 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T66
   Done: Motion section picks the hover and click animations and toggles the item mist; the preview plays them; render tests pass.
 
-- [ ] T68: Docs and version 3.0.0
+- [x] T68: Docs and version 3.0.0
   Refs: specs/PLAN-v3.md L39
-  Files: CHANGELOG.md, README.md, package.json, AGENTS.md
+  Files: CHANGELOG.md, README.md, package.json
   Depends: T67
-  Done: CHANGELOG 3.0.0 and links; README Updates, Latest and the Appearance section; AGENTS marks v3 done; version 3.0.0; build rule 5 from a clean state; tag v3.0.0.
+  Done: CHANGELOG 3.0.0 and links; README Updates, Latest, the ghost button section and Project docs (v3 current, v2 done); version 3.0.0; build rule 5 from a clean state; tag v3.0.0.
