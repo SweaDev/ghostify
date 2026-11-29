@@ -18,6 +18,7 @@ import {
 import { DEFAULT_SETTINGS } from '../store/settings';
 import { ActionMenu } from './ActionMenu';
 import { AiActivity } from './AiActivity';
+import { BulkBar } from './BulkBar';
 import { FilterBar, type Filters } from './FilterBar';
 import { timeAgo } from './format';
 import { GhostIcon, GhostMark } from './GhostIcon';
@@ -201,7 +202,19 @@ export function Dashboard() {
 function Feed() {
   const [activity, setActivity] = useState(false);
   const closeActivity = useCallback(() => setActivity(false), []);
-  const [tab, setTab] = useState<View>('ghost');
+  const [tab, setTabState] = useState<View>('ghost');
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const setTab = (t: View) => {
+    setTabState(t);
+    setSelected(new Set());
+  };
+  const onSelect = (item: GhostItem, on: boolean) =>
+    setSelected((s) => {
+      const next = new Set(s);
+      if (on) next.add(item.key);
+      else next.delete(item.key);
+      return next;
+    });
   const inbox = tab === 'inbox';
   const state: ItemState = inbox ? 'later' : tab;
   const counts = useCounts();
@@ -286,6 +299,32 @@ function Feed() {
     } catch (e) {
       toast.show(`${action.label} failed: ${(e as Error).message}`);
     }
+  };
+  /** The shown items that are selected (items that left the list drop out). */
+  const shownItems = (inbox ? inboxItems : items) ?? [];
+  const picked = shownItems.filter((i) => selected.has(i.key));
+  const runAll = async (action: TopAction) => {
+    const keys = picked.map((i) => i.key);
+    setSelected(new Set());
+    let failed = 0;
+    for (const key of keys)
+      await sendMessage('runAction', { key, actionId: action.id }).catch(() => failed++);
+    toast.show(
+      `${action.label}: ${keys.length - failed} done${failed ? `, ${failed} failed` : ''}`,
+      {
+        label: 'Undo',
+        run: () => keys.forEach((key) => void sendMessage('undoAction', { key })),
+      },
+    );
+  };
+  const unghostAll = async () => {
+    const snaps = (await Promise.all(picked.map((i) => snapshot(i.key)))).filter((x) => !!x);
+    setSelected(new Set());
+    for (const i of picked) await unghost(i.key);
+    toast.show(`Unghostified ${snaps.length}. They show on the site again.`, {
+      label: 'Undo',
+      run: () => snaps.forEach((x) => void restore(x)),
+    });
   };
   const actions = (item: GhostItem) => (
     <>
@@ -378,8 +417,19 @@ function Feed() {
         {!inbox && semanticOn && !semantic && (
           <p className="px-2 py-6 text-center text-sm text-zinc-500">Searching…</p>
         )}
+        <BulkBar
+          count={picked.length}
+          shown={shownItems.length}
+          actions={topActions}
+          onAll={() => setSelected(new Set(shownItems.map((i) => i.key)))}
+          onClear={() => setSelected(new Set())}
+          onRun={(a) => void runAll(a)}
+          onUnghost={() => void unghostAll()}
+        />
         {inbox ? (
           <ItemList
+            selected={selected}
+            onSelect={onSelect}
             items={inboxItems}
             empty={EMPTY.inbox}
             actions={actions}
@@ -390,6 +440,8 @@ function Feed() {
           />
         ) : ordered ? (
           <LaterList
+            selected={selected}
+            onSelect={onSelect}
             items={items}
             empty={EMPTY.later}
             actions={actions}
@@ -401,6 +453,8 @@ function Feed() {
           />
         ) : (
           <ItemList
+            selected={selected}
+            onSelect={onSelect}
             items={items}
             empty={
               filtering
