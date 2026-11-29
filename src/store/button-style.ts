@@ -1,0 +1,105 @@
+/** The ghost button's glyph: Ghostify's ghost (recolorable) or the 👻 emoji. */
+export type Glyph = 'ghost' | 'emoji';
+
+/** A box shadow. `color` is `#rrggbb` or `#rrggbbaa`; a transparent color turns it off. */
+export interface Shadow {
+  color: string;
+  blur: number;
+  y: number;
+}
+
+/** How the floating ghost button looks; its structure (a glyph on a tile) never changes. */
+export interface ButtonStyle {
+  glyph: Glyph;
+  /** Width and height in px. */
+  size: number;
+  /** Opacity while not hovered (hover shows it fully). */
+  opacity: number;
+  /** Corner radius in % of the size (50 = circle). */
+  radius: number;
+  fill: string;
+  /** Second gradient color, used when `gradient` is on. */
+  fill2: string;
+  gradient: boolean;
+  /** Gradient angle in degrees. */
+  angle: number;
+  border: string;
+  borderWidth: number;
+  /** The ghost's color. */
+  icon: string;
+  /** Eyes and mouth. */
+  face: string;
+  outer: Shadow;
+  inner: Shadow;
+  /** Ring and glow on hover. */
+  glow: string;
+}
+
+export const LIMITS = {
+  size: [24, 56],
+  opacity: [0.3, 1],
+  radius: [0, 50],
+  angle: [0, 360],
+  borderWidth: [0, 4],
+  blur: [0, 40],
+  y: [-12, 12],
+} as const satisfies Record<string, readonly [number, number]>;
+
+export const DEFAULT_BUTTON_STYLE: ButtonStyle = {
+  glyph: 'ghost',
+  size: 36,
+  opacity: 1,
+  radius: 50,
+  fill: '#7c5cff',
+  fill2: '#3b82f6',
+  gradient: true,
+  angle: 135,
+  border: '#ffffff40',
+  borderWidth: 1,
+  icon: '#ffffff',
+  face: '#1e1b4b',
+  outer: { color: '#4c34c859', blur: 18, y: 6 },
+  inner: { color: '#ffffff33', blur: 4, y: 2 },
+  glow: '#7c5cff',
+};
+
+const HEX = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/** A stored color if it is `#rrggbb(aa)` (lowercased), else the fallback. */
+export const color = (v: unknown, fallback: string) =>
+  typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : fallback;
+
+const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+
+const shadow = (v: Partial<Shadow> | undefined, d: Shadow): Shadow => ({
+  color: color(v?.color, d.color),
+  blur: num(v?.blur, LIMITS.blur, d.blur),
+  y: num(v?.y, LIMITS.y, d.y),
+});
+
+/**
+ * A stored (possibly old, partial or hand-edited) style made safe to use: unknown colors fall
+ * back to the default and numbers are clamped. The content script writes these into CSS.
+ */
+export function normalizeStyle(v: unknown): ButtonStyle {
+  const s = (v && typeof v === 'object' ? v : {}) as Partial<ButtonStyle>;
+  const d = DEFAULT_BUTTON_STYLE;
+  return {
+    glyph: s.glyph === 'emoji' ? 'emoji' : 'ghost',
+    size: Math.round(num(s.size, LIMITS.size, d.size)),
+    opacity: num(s.opacity, LIMITS.opacity, d.opacity),
+    radius: num(s.radius, LIMITS.radius, d.radius),
+    fill: color(s.fill, d.fill),
+    fill2: color(s.fill2, d.fill2),
+    gradient: typeof s.gradient === 'boolean' ? s.gradient : d.gradient,
+    angle: num(s.angle, LIMITS.angle, d.angle),
+    border: color(s.border, d.border),
+    borderWidth: num(s.borderWidth, LIMITS.borderWidth, d.borderWidth),
+    icon: color(s.icon, d.icon),
+    face: color(s.face, d.face),
+    outer: shadow(s.outer, d.outer),
+    inner: shadow(s.inner, d.inner),
+    glow: color(s.glow, d.glow),
+  };
+}
