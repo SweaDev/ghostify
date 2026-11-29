@@ -22,7 +22,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T70
   Done: each atomic action does its one step (AI steps are no-ops while AI is off) and has its own test file; tests pass.
 
-- [ ] T72: Top-level actions in settings
+- [x] T72: Top-level actions in settings
   Refs: specs/SPEC-v4.md L7-15; specs/PLAN-v4.md L31-36, L40-41
   Files: src/store/actions.ts, src/store/settings.ts, tests/actions-settings.test.ts
   Depends: T71
