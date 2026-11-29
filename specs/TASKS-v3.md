@@ -24,7 +24,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
 
 ## Phase 12: Ghost button style (v2.2.0)
 
-- [ ] T62: Button style model
+- [x] T62: Button style model
   Refs: specs/SPEC-v3.md L9-17; specs/PLAN-v3.md L5-20, L28
   Files: src/store/button-style.ts, src/store/settings.ts, tests/button-style.test.ts
   Depends: T61
