@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
 export type Provider = 'browser' | 'ollama' | 'openai' | 'openrouter' | 'gemini';
@@ -66,6 +67,10 @@ export interface Settings {
     ghostButton: ButtonPlacement;
     /** Per-site placements (by site id) that replace `ghostButton` on that site. */
     siteGhostButtons: Record<string, ButtonPlacement>;
+    /** How the ghost button looks. */
+    buttonStyle: ButtonStyle;
+    /** Per-site styles (by site id) that replace `buttonStyle` on that site. */
+    siteButtonStyles: Record<string, ButtonStyle>;
     sort: Sort;
     /** Ghostify page search uses semantic (AI) search. */
     semantic: boolean;
@@ -86,6 +91,8 @@ export const DEFAULT_SETTINGS: Settings = {
     theme: 'system',
     ghostButton: { corner: 'top-right', vertical: 8, horizontal: 8 },
     siteGhostButtons: {},
+    buttonStyle: DEFAULT_BUTTON_STYLE,
+    siteButtonStyles: {},
     sort: { by: 'date', order: 'desc', seed: 0 },
     semantic: false,
   },
@@ -106,6 +113,10 @@ export function withDefaults(s: Partial<Settings>): Settings {
       ...s.ui,
       ghostButton: { ...DEFAULT_SETTINGS.ui.ghostButton, ...s.ui?.ghostButton },
       siteGhostButtons: { ...s.ui?.siteGhostButtons },
+      buttonStyle: normalizeStyle(s.ui?.buttonStyle),
+      siteButtonStyles: Object.fromEntries(
+        Object.entries(s.ui?.siteButtonStyles ?? {}).map(([id, v]) => [id, normalizeStyle(v)]),
+      ),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
   };
@@ -114,6 +125,10 @@ export function withDefaults(s: Partial<Settings>): Settings {
 /** The ghost button placement on a site: its override, else the global one. */
 export const placementFor = (s: Settings, siteId?: string): ButtonPlacement =>
   (siteId && s.ui.siteGhostButtons[siteId]) || s.ui.ghostButton;
+
+/** The ghost button style on a site: its override, else the global one. */
+export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
+  (siteId && s.ui.siteButtonStyles[siteId]) || s.ui.buttonStyle;
 
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
