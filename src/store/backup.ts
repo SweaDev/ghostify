@@ -1,5 +1,5 @@
 import { storage } from 'wxt/utils/storage';
-import { db } from './db';
+import { db, type GhostItem, upgradeItem } from './db';
 
 /** `data`: Ghostified items only. `full`: every table but secrets, plus sites and settings. */
 export type BackupKind = 'data' | 'full';
@@ -80,6 +80,13 @@ function keyed(name: string, rows: unknown[]): Record<string, unknown>[] {
   return (rows as Record<string, unknown>[]).filter((r) => typeof r[key] === 'string');
 }
 
+/** Rows of `name` from `b`, with items from before v4 (schema < 11) mapped to its states. */
+function rowsOf(b: Backup, name: string): Record<string, unknown>[] {
+  const rows = keyed(name, b.tables[name] ?? []);
+  if (name !== 'items' || b.dbVersion >= 11) return rows;
+  return rows.map((r) => upgradeItem({ ...r } as unknown as GhostItem) as unknown as typeof r);
+}
+
 /**
  * Applies a backup to the main database. Data backups merge by key (a row replaces an existing
  * one only when its `updatedAt` is newer); full backups replace every table but secrets, and
@@ -87,7 +94,7 @@ function keyed(name: string, rows: unknown[]): Record<string, unknown>[] {
  */
 export async function applyBackup(b: Backup): Promise<void> {
   if (b.kind === 'data') {
-    const items = keyed('items', b.tables.items ?? []);
+    const items = rowsOf(b, 'items');
     const kept = keyed('kept', b.tables.kept ?? []);
     await db.transaction('rw', db.items, db.kept, async () => {
       const existing = await db.items.bulkGet(items.map((r) => r.key as string));
@@ -106,8 +113,7 @@ export async function applyBackup(b: Backup): Promise<void> {
   await db.transaction('rw', names, async () => {
     for (const n of names) {
       await db.table(n).clear();
-      const rows = b.tables[n];
-      if (rows) await db.table(n).bulkAdd(keyed(n, rows));
+      if (b.tables[n]) await db.table(n).bulkAdd(rowsOf(b, n));
     }
   });
   for (const k of STORAGE_KEYS) {
