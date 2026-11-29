@@ -412,6 +412,12 @@ function Feed() {
                 Semantic search is unavailable (check Settings → AI); showing keyword matches.
               </p>
             )}
+            {ordered && (
+              <p className="mt-2 px-2 text-xs text-zinc-500">
+                Later is in your order: drag the handles, or use Move to top and Move to bottom. The
+                sort applies while you search or filter.
+              </p>
+            )}
           </div>
         )}
         {!inbox && semanticOn && !semantic && (
