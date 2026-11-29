@@ -2,7 +2,9 @@ import { Dexie, type EntityTable } from 'dexie';
 import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
 import type { View } from '../sites/model';
 
-export type ItemState = 'ghost' | 'later' | 'snoozed';
+export type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed';
+
+export const ITEM_STATES: readonly ItemState[] = ['ghost', 'bookmark', 'later', 'snoozed'];
 
 export interface GhostItem {
   /** `${host}:${id}` */
@@ -31,7 +33,16 @@ export interface GhostItem {
   html?: string;
   state: ItemState;
   snoozeUntil?: number;
+  /** Snoozed before v4: becomes a hidden bookmark when the snooze ends (else it is unghostified). */
+  snoozeEnd?: 'bookmark';
+  /** Retired in v4 (was: back from snooze). */
   returnedAt?: number;
+  /** Set: the item stays on the site with this top-level action's button pinned. Unset: hidden. */
+  pin?: string;
+  /** In the semantic index (an `ai-index` step ran); the backfill embeds only these. */
+  index?: 1;
+  /** Position in Later, ascending. */
+  order?: number;
   auto?: { ruleId: string; criteria: string; confidence: number };
   summary?: string;
   tags?: string[];
@@ -193,3 +204,29 @@ db.version(9).stores({
   items: 'key, state, host, createdAt, snoozeUntil, *tags, [state+createdAt], kind',
 });
 db.version(10).stores({ thumbs: 'key' });
+db.version(11)
+  .stores({
+    items:
+      'key, state, host, createdAt, snoozeUntil, *tags, [state+createdAt], kind, [state+order], index',
+  })
+  .upgrade((tx) =>
+    tx
+      .table<GhostItem, string>('items')
+      .toCollection()
+      .modify((i) => {
+        upgradeItem(i);
+      }),
+  );
+
+/**
+ * One pre-v4 item in v4 terms (in place): hand-ghostified items behaved like Bookmark + Hide, snoozes
+ * come back as hidden bookmarks, everything was indexed, and Later is ordered by creation time.
+ */
+export function upgradeItem(i: GhostItem): GhostItem {
+  if (i.state === 'ghost' && !i.auto) i.state = 'bookmark';
+  if (i.state === 'snoozed') i.snoozeEnd = 'bookmark';
+  if (i.state === 'later' && i.order === undefined) i.order = i.createdAt;
+  i.index = 1;
+  delete i.returnedAt;
+  return i;
+}
