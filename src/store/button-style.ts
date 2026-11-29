@@ -1,6 +1,13 @@
 /** The ghost button's glyph: Ghostify's ghost (recolorable) or the 👻 emoji. */
 export type Glyph = 'ghost' | 'emoji';
 
+/** Hover animations (played while the button is shown); see `src/ui/button-motion.ts`. */
+export const HOVER_MOTIONS = ['none', 'pulse', 'spin'] as const;
+/** Click animations (played when an item is ghostified). */
+export const CLICK_MOTIONS = ['none', 'poof', 'squash'] as const;
+export type HoverMotion = (typeof HOVER_MOTIONS)[number];
+export type ClickMotion = (typeof CLICK_MOTIONS)[number];
+
 /** A box shadow. `color` is `#rrggbb` or `#rrggbbaa`; a transparent color turns it off. */
 export interface Shadow {
   color: string;
@@ -33,6 +40,10 @@ export interface ButtonStyle {
   inner: Shadow;
   /** Ring and glow on hover. */
   glow: string;
+  hover: HoverMotion;
+  click: ClickMotion;
+  /** The item mist: the item glows while the button is hovered and fades when ghostified. */
+  aura: boolean;
 }
 
 export const LIMITS = {
@@ -61,6 +72,9 @@ export const DEFAULT_BUTTON_STYLE: ButtonStyle = {
   outer: { color: '#4c34c859', blur: 18, y: 6 },
   inner: { color: '#ffffff33', blur: 4, y: 2 },
   glow: '#7c5cff',
+  hover: 'none',
+  click: 'none',
+  aura: true,
 };
 
 const HEX = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -71,6 +85,9 @@ export const color = (v: unknown, fallback: string) =>
 
 const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+
+const oneOf = <T extends string>(v: unknown, list: readonly T[], fallback: T): T =>
+  list.includes(v as T) ? (v as T) : fallback;
 
 const shadow = (v: Partial<Shadow> | undefined, d: Shadow): Shadow => ({
   color: color(v?.color, d.color),
@@ -101,5 +118,8 @@ export function normalizeStyle(v: unknown): ButtonStyle {
     outer: shadow(s.outer, d.outer),
     inner: shadow(s.inner, d.inner),
     glow: color(s.glow, d.glow),
+    hover: oneOf(s.hover, HOVER_MOTIONS, d.hover),
+    click: oneOf(s.click, CLICK_MOTIONS, d.click),
+    aura: typeof s.aura === 'boolean' ? s.aura : d.aura,
   };
 }
