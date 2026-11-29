@@ -21,6 +21,7 @@
     "format": "biome format --write .",
     "typecheck": "wxt prepare && tsc --noEmit",
     "check": "bun run lint && bun run typecheck && bun run test",
+    "icon": "bun scripts/render-icon.ts",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
@@ -53,6 +54,7 @@
     "fake-indexeddb": "^6.2.7",
     "happy-dom": "^21.0.4",
     "jsdom": "^30.1.3",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
