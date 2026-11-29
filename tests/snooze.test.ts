@@ -41,7 +41,7 @@ describe('snooze alarm', () => {
     await db.items.update('h:a', { snoozeUntil: Date.now() - 1 });
     await initSnooze();
     expect(await fakeBrowser.alarms.get(SNOOZE_ALARM)).toBeTruthy();
-    expect((await db.items.get('h:a'))?.state).toBe('ghost');
+    expect(await db.items.get('h:a')).toBeUndefined(); // unghostified
     expect((await db.items.get('h:b'))?.state).toBe('snoozed');
 
     await new Promise((r) => setTimeout(r, 60));
@@ -50,6 +50,6 @@ describe('snooze alarm', () => {
       scheduledTime: Date.now(),
       persistAcrossSessions: true,
     });
-    await vi.waitFor(async () => expect((await db.items.get('h:b'))?.state).toBe('ghost'));
+    await vi.waitFor(async () => expect(await db.items.get('h:b')).toBeUndefined());
   });
 });
