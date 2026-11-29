@@ -55,6 +55,18 @@ describe('backups', () => {
     expect(await db.secrets.get('openai')).toBeDefined();
   });
 
+  it('maps items of a pre-v4 backup to v4 states', async () => {
+    await ghostify(draft('a'), 1);
+    const b = await createBackup('data', 5);
+    const [a] = (b.tables.items ?? []) as object[];
+    await db.items.clear();
+    await applyBackup({ ...b, dbVersion: 10, tables: { ...b.tables, items: [a] } });
+    expect(await db.items.get('dev.to:a')).toMatchObject({ state: 'bookmark', index: 1 });
+    await db.items.clear();
+    await applyBackup({ ...b, tables: { ...b.tables, items: [a] } });
+    expect(await db.items.get('dev.to:a')).toMatchObject({ state: 'ghost' });
+  });
+
   it('full backups replace every table but secrets, plus sites and settings', async () => {
     await ghostify(draft('a'), 1);
     await db.secrets.add({ id: 'openai', value: 'sk' });
