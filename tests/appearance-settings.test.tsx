@@ -16,6 +16,8 @@ describe('appearance settings', () => {
       theme: 'dark',
       ghostButton: { ...DEFAULT_SETTINGS.ui.ghostButton, corner: 'bottom-left' },
       siteGhostButtons: {},
+      buttonStyle: DEFAULT_SETTINGS.ui.buttonStyle,
+      siteButtonStyles: {},
       sort: DEFAULT_SETTINGS.ui.sort,
       semantic: false,
     });
