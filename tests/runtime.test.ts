@@ -56,7 +56,7 @@ async function ghostViaButton(el: Element) {
   el.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
   button().click();
   // Wait out the mist-and-lift animation before the next interaction.
-  await vi.waitFor(() => expect(button().classList.contains('poof')).toBe(false));
+  await vi.waitFor(() => expect(button().classList.contains('out')).toBe(false));
 }
 
 describe('feed runtime', () => {
