@@ -74,7 +74,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
 
 ## Phase 16: Inbox and bulk (v3.3.0)
 
-- [ ] T80: Inbox and Later order
+- [x] T80: Inbox and Later order
   Refs: specs/SPEC-v4.md L17; specs/PLAN-v4.md L19, L54, L72
   Files: package.json, bun.lock, src/store/items.ts, src/ui/LaterList.tsx, src/ui/Dashboard.tsx, tests/items.test.ts, tests/dashboard.test.tsx
   Depends: T79
