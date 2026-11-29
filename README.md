@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v2.1.0**](https://github.com/SweaDev/ghostify/tree/v2.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v2.1.0))
+Latest: [**v2.2.0**](https://github.com/SweaDev/ghostify/tree/v2.2.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v2.2.0))
 
+- Style the ghost button so it stands out on any theme or thumbnail: colors, gradient, border, shadows, glow, size and presets, for all sites or per site (v2.2).
 - A new face: a friendly waving ghost is Ghostify's icon and its ghost button (v2.1).
 - Ghostify 2: every ghost knows what it is and shows the way it's best seen; loading a post's page also finds its player, author and date (v2.0).
 - A new Grab panel adds sites in three tidy steps, shows what each feed holds and lets you pick any attribute; dock it or open it in its own window (v1.12).
@@ -27,7 +28,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 ## Features
 - **The dev.to home feeds, logged in or out** (Relevant `/`, Latest `/latest`, Top `/top/*`, and when logged in also `/discover`, `/following`, `/following/latest`, `/curated` and `/latest_less_filtered`) are recognized automatically, through [feedgrab](https://github.com/SweaDev/feedgrab).
-- **The ghost button** shows on the post under your pointer. Clicking it hides the post and saves it, and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one.
+- **The ghost button** shows on the post under your pointer. Clicking it hides the post and saves it, and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo.
 - **Ghostified posts stay hidden** when you reload, and also when they come back later through infinite scroll.
 - **The popup** lists your recent ghosts. From there you can open one, **unghostify** it so it shows on the site again, or open the full Ghostify page.
 - **The Ghostify page** has three tabs:
