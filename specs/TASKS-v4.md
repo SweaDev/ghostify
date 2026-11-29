@@ -66,7 +66,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T77
   Done: tray buttons run their action and hide or pin the item; pinned buttons show on load and follow the item; clicking one removes the bookmark; Undo restores; the runtime restarts when the tray settings change; tests pass.
 
-- [ ] T79: Docs and version 3.2.0
+- [x] T79: Docs and version 3.2.0
   Refs: specs/PLAN-v4.md L61
   Files: CHANGELOG.md, README.md, package.json
   Depends: T78
