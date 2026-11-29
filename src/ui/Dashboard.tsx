@@ -1,20 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Activity, Bookmark, ExternalLink, Pause, Settings, Undo2, X } from 'lucide-react';
+import { Activity, ExternalLink, Pause, Settings, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { sendMessage } from '../messaging';
+import type { TopAction } from '../store/actions';
 import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
-import {
-  expireSnoozes,
-  rescue,
-  restore,
-  setState,
-  snapshot,
-  unghost,
-  updateItem,
-} from '../store/items';
+import { expireSnoozes, rescue, restore, setState, snapshot, unghost } from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
+import { ActionMenu } from './ActionMenu';
 import { AiActivity } from './AiActivity';
 import { FilterBar, type Filters } from './FilterBar';
 import { timeAgo } from './format';
@@ -33,36 +27,22 @@ import { useDialogFocus } from './useDialogFocus';
 import { useCounts, useHosts, useItems } from './useItems';
 import { useSettings } from './useSettings';
 
-const RETURNED_WINDOW = 7 * 86_400_000;
-const isReturned = (i: GhostItem, now: number) =>
-  i.state === 'ghost' && !!i.returnedAt && now - i.returnedAt < RETURNED_WINDOW;
-
-function Section(props: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="mb-6">
-      <div className="mb-2 flex items-center justify-between px-2">
-        <h2 className="font-semibold text-xs text-zinc-500 uppercase tracking-wider">
-          {props.title}
-        </h2>
-        {props.action}
-      </div>
-      {props.children}
-    </section>
-  );
-}
-
 const EMPTY: Record<ItemState, { title: string; hint: string }> = {
   ghost: {
     title: 'No ghosts here',
     hint: 'Hover a post on a supported site and click the ghost to hide it.',
   },
+  bookmark: {
+    title: 'No bookmarks yet',
+    hint: 'Long-press the ghost on a post and pick Bookmark.',
+  },
   later: {
     title: 'Nothing saved for later',
-    hint: 'Move ghostified posts here to read them later.',
+    hint: 'Long-press the ghost on a post and pick Later.',
   },
   snoozed: {
     title: 'Nothing snoozed',
-    hint: 'Snoozed posts come back to Ghostified when time is up.',
+    hint: 'Snoozed posts show on the site again when time is up.',
   },
 };
 
@@ -272,11 +252,18 @@ function Feed() {
   }, []);
 
   const now = Date.now();
-  const returned = tab === 'ghost' && !filtering ? items?.filter((i) => isReturned(i, now)) : [];
-  const back = new Set(returned?.map((i) => i.key));
-  const rest = items?.filter((i) => !back.has(i.key));
-
-  const move = (item: GhostItem, state: ItemState) => void setState(item.key, state);
+  const topActions = settings?.actions.list ?? DEFAULT_SETTINGS.actions.list;
+  const run = async (item: GhostItem, action: TopAction) => {
+    try {
+      const r = await sendMessage('runAction', { key: item.key, actionId: action.id });
+      toast.show(r.item ? `${action.label}: done` : `${action.label}: removed`, {
+        label: 'Undo',
+        run: () => void sendMessage('undoAction', { key: item.key }),
+      });
+    } catch (e) {
+      toast.show(`${action.label} failed: ${(e as Error).message}`);
+    }
+  };
   const actions = (item: GhostItem) => (
     <>
       {item.auto && (
@@ -284,24 +271,25 @@ function Feed() {
           <Undo2 className="size-4" />
         </IconButton>
       )}
-      {item.state !== 'later' && (
-        <IconButton label="Read later" onClick={() => move(item, 'later')}>
-          <Bookmark className="size-4" />
-        </IconButton>
-      )}
+      <ActionMenu item={item} actions={topActions} onRun={(i, a) => void run(i, a)} />
       <SnoozeMenu onSnooze={(until) => void setState(item.key, 'snoozed', until)} />
       {item.url && (
         <IconButton label="Open original" onClick={() => openUrl(item.url as string, 'tab')}>
           <ExternalLink className="size-4" />
         </IconButton>
       )}
-      {item.state !== 'ghost' && (
-        <IconButton label="Back to Ghostified" onClick={() => move(item, 'ghost')}>
-          <GhostIcon className="size-4" />
-        </IconButton>
-      )}
     </>
   );
+  const note = (i: GhostItem) =>
+    i.state === 'snoozed' && i.snoozeUntil
+      ? `Shows again ${timeAgo(i.snoozeUntil, now)}`
+      : i.auto
+        ? `Auto-ghostified: ${i.auto.criteria}`
+        : i.state === 'bookmark'
+          ? i.pin
+            ? 'Shown on the site'
+            : 'Hidden on the site'
+          : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-ghost-50/60 to-transparent dark:from-ghost-900/20">
@@ -317,6 +305,7 @@ function Feed() {
               onChange={setTab}
               tabs={[
                 { key: 'ghost', label: 'Ghostified', count: counts?.ghost },
+                { key: 'bookmark', label: 'Bookmarks', count: counts?.bookmark },
                 { key: 'later', label: 'Later', count: counts?.later },
                 { key: 'snoozed', label: 'Snoozed', count: counts?.snoozed },
               ]}
@@ -354,50 +343,15 @@ function Feed() {
         {semanticOn && !semantic && (
           <p className="px-2 py-6 text-center text-sm text-zinc-500">Searching…</p>
         )}
-        {!!returned?.length && (
-          <Section
-            title="Back from snooze"
-            action={
-              <button
-                type="button"
-                className="text-ghost-600 text-xs hover:underline dark:text-ghost-300"
-                onClick={() =>
-                  returned.forEach((i) => void updateItem(i.key, { returnedAt: undefined }))
-                }
-              >
-                Dismiss
-              </button>
-            }
-          >
-            <ItemList
-              items={returned}
-              empty={EMPTY.ghost}
-              actions={actions}
-              note={(i) => `Back ${timeAgo(i.returnedAt ?? now, now)}`}
-              onUnghost={(i) => void remove(i)}
-              onOpen={(i) => setOpenKey(i.key)}
-              onTag={onTag}
-              activeTag={filters.tag}
-            />
-          </Section>
-        )}
         <ItemList
-          items={returned?.length && !rest?.length ? [] : rest}
+          items={items}
           empty={
             filtering
               ? { title: 'No matches', hint: 'Try other words or another site.' }
-              : returned?.length
-                ? { title: 'That’s all', hint: '' }
-                : EMPTY[tab]
+              : EMPTY[tab]
           }
           actions={actions}
-          note={(i) =>
-            i.state === 'snoozed' && i.snoozeUntil
-              ? `Back ${timeAgo(i.snoozeUntil, now)}`
-              : i.auto
-                ? `Auto-ghostified: ${i.auto.criteria}`
-                : null
-          }
+          note={note}
           onUnghost={(i) => void remove(i)}
           onOpen={(i) => setOpenKey(i.key)}
           onTag={onTag}
