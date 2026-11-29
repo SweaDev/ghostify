@@ -3,7 +3,7 @@
 Browser extension (Chrome MV3 + Firefox) that hides feed items you "ghostify" on approved sites and keeps them in its own UI to view later, snooze, filter and search (optionally with local Ollama or BYOK AI). Feed detection and feed semantics come from [feedgrab](https://github.com/SweaDev/feedgrab).
 
 ## Working with the user
-- **Start of every plan or session:** ask 2–5 questions until the intent is clear and you can then work in auto mode without interrupting. The last question is always "Should I ask more questions?" with three options: **Yes**, **No**, **Yes (with custom direction)**. Keep asking rounds while the answer is Yes. Skip the questions if the instructions are already clear.
+- **Start of every plan or session:** ask 2–4 questions until the intent is clear and you can then work in auto mode without interrupting. The last question is always "Should I ask more questions?" with three options: **Yes**, **No**, **Yes (with custom direction)**. Keep asking rounds while the answer is Yes. Skip the questions if the instructions are already clear.
 - **Every session, ask where to push:** straight to `main`, or to another branch. Don't assume an answer from an earlier session.
 - **Mid-session:** decide with your best judgment and log the choice in the plan's `## Decisions`. Interrupt and ask only when judgment isn't enough, such as a product choice the spec doesn't settle, credentials, or a refused push.
 
