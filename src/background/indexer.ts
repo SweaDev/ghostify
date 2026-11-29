@@ -47,7 +47,7 @@ async function run(): Promise<void> {
         if (!backlog.length) break;
         if (t !== tag) {
           tag = t;
-          const total = await db.items.count();
+          const total = await db.items.where('index').equals(1).count();
           await indexStatus.setValue({
             running: true,
             startedAt: Date.now(),
