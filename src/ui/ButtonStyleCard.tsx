@@ -1,9 +1,19 @@
 import { RotateCcw } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useId } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import type { Site } from '../sites/model';
-import { type ButtonStyle, DEFAULT_BUTTON_STYLE, LIMITS, type Shadow } from '../store/button-style';
+import {
+  type ButtonStyle,
+  CLICK_MOTIONS,
+  type ClickMotion,
+  DEFAULT_BUTTON_STYLE,
+  HOVER_MOTIONS,
+  type HoverMotion,
+  LIMITS,
+  type Shadow,
+} from '../store/button-style';
 import type { Settings } from '../store/settings';
-import { BUTTON_CSS, glyphSvg, styleVars } from './button-look';
+import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
+import { CLICK, clickMs, HOVER } from './button-motion';
 import { hasLook, PRESETS } from './button-presets';
 import { ColorField } from './ColorField';
 import { btnQuiet, card, field } from './kit';
@@ -35,28 +45,80 @@ const BACKDROPS: { label: string; className: string; line: string; text: string 
   },
 ];
 
+/** Previews on three backdrops; hovering one replays the hover animation, clicking plays a click. */
 function Preview({ style }: { style: ButtonStyle }) {
+  const [run, setRun] = useState(0);
+  const [out, setOut] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const play = () => {
+    clearTimeout(timer.current);
+    setOut(true);
+    timer.current = setTimeout(() => {
+      setOut(false);
+      setRun((r) => r + 1);
+    }, clickMs(style.click) + 500);
+  };
+  const live = `on ${motionClasses(style)}${out ? ' out' : ''}`;
+  const mist = style.aura
+    ? 'has-[.gb:hover]:ring-2 has-[.gb:hover]:ring-ghost-400/70 has-[.gb:hover]:ring-inset'
+    : '';
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       {BACKDROPS.map((b) => (
         <figure
           key={b.label}
           aria-label={b.label}
-          className={`relative h-28 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 ${b.className}`}
+          onMouseEnter={() => setRun((r) => r + 1)}
+          className={`relative h-28 overflow-hidden rounded-xl border border-zinc-200 transition dark:border-zinc-800 ${b.className} ${mist}`}
         >
           <div aria-hidden="true" className="flex flex-col gap-2 p-3 pr-16">
             <div className={`h-2 w-11/12 rounded-full ${b.line}`} />
             <div className={`h-2 w-3/4 rounded-full ${b.line}`} />
             <div className={`h-2 w-5/6 rounded-full ${b.line}`} />
           </div>
-          <div className="absolute top-2 right-2">
-            <ButtonPreview style={style} />
-          </div>
+          <button
+            type="button"
+            aria-label={`Play on the ${b.label.toLowerCase()}`}
+            onClick={play}
+            className="absolute top-2 right-2 rounded-full outline-none"
+          >
+            <ButtonPreview key={run} style={style} className={live} />
+          </button>
           <figcaption className={`absolute bottom-1.5 left-3 text-[11px] ${b.text}`}>
             {b.label}
           </figcaption>
         </figure>
       ))}
+    </div>
+  );
+}
+
+function MotionSelect<K extends string>(props: {
+  label: string;
+  keys: readonly K[];
+  labels: Record<Exclude<K, 'none'>, { label: string }>;
+  value: K;
+  onChange(k: K): void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <label htmlFor={id} className="text-zinc-600 dark:text-zinc-300">
+        {props.label}
+      </label>
+      <select
+        id={id}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value as K)}
+        className={field}
+      >
+        {props.keys.map((k) => (
+          <option key={k} value={k}>
+            {k === 'none' ? 'None' : props.labels[k as Exclude<K, 'none'>].label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -163,7 +225,7 @@ export function ButtonStyleCard(props: {
           <h3 className="font-medium">Look</h3>
           <p className="text-sm text-zinc-500">
             Make the ghost button stand out on the site's theme and thumbnails. Start from a preset,
-            then fine-tune it; hover a preview to see its glow.
+            then fine-tune it. Hover a preview to see its glow, click it to see it ghostify.
           </p>
         </div>
         {!isDefault && (!site || override) && (
@@ -321,6 +383,31 @@ export function ButtonStyleCard(props: {
               onChange={(inner) => set({ inner })}
             />
             <ColorField label="Hover glow" value={value.glow} onChange={(glow) => set({ glow })} />
+          </Group>
+          <Group title="Motion">
+            <MotionSelect<HoverMotion>
+              label="Hover animation"
+              keys={HOVER_MOTIONS}
+              labels={HOVER}
+              value={value.hover}
+              onChange={(hover) => set({ hover })}
+            />
+            <MotionSelect<ClickMotion>
+              label="Click animation"
+              keys={CLICK_MOTIONS}
+              labels={CLICK}
+              value={value.click}
+              onChange={(click) => set({ click })}
+            />
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                <span className="block text-zinc-600 dark:text-zinc-300">Item mist</span>
+                <span className="text-xs text-zinc-500">
+                  The item glows while you hover the button and fades when ghostified.
+                </span>
+              </span>
+              <Switch checked={value.aura} label="Item mist" onChange={(aura) => set({ aura })} />
+            </div>
           </Group>
         </div>
       </fieldset>
