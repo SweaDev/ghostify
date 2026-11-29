@@ -1,13 +1,15 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import type { ButtonPlacement } from '@/src/store/settings';
 
-function setup(placement?: ButtonPlacement) {
+function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
   document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul><footer>x</footer>';
   const onGhost = vi.fn();
   const gb = mountGhostButton(document, {
     resolve: (el) => el.closest('.item') ?? undefined,
     onGhost,
     placement,
+    style,
   });
   const btn = gb.host.shadowRoot?.querySelector('button') as HTMLButtonElement;
   const aura = gb.host.shadowRoot?.querySelector('.aura') as HTMLElement;
@@ -29,6 +31,26 @@ describe('ghost button', () => {
     over(item);
     expect(btn.style.top).toBe(`${top}px`);
     expect(btn.style.left).toBe(`${left}px`);
+    gb.destroy();
+  });
+
+  it('takes its look and size from the style', () => {
+    const style = { ...DEFAULT_BUTTON_STYLE, size: 48, gradient: false, fill: '#112233' };
+    const { gb, btn } = setup(undefined, style);
+    const item = document.querySelector('.item') as Element;
+    item.getBoundingClientRect = () => new DOMRect(10, 20, 200, 100);
+    over(item);
+    expect(btn.style.left).toBe('154px');
+    expect(btn.style.getPropertyValue('--gb-size')).toBe('48px');
+    expect(btn.style.getPropertyValue('--gb-bg')).toBe('#112233');
+    expect(btn.querySelector('.g-body')).toBeTruthy();
+    gb.destroy();
+  });
+
+  it('can show the emoji glyph', () => {
+    const { gb, btn } = setup(undefined, { ...DEFAULT_BUTTON_STYLE, glyph: 'emoji' });
+    expect(btn.querySelector('text')?.textContent).toBe('👻');
+    expect(btn.querySelector('.g-body')).toBeNull();
     gb.destroy();
   });
 
