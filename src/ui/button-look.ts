@@ -1,0 +1,49 @@
+import type { ButtonStyle, Glyph } from '../store/button-style';
+import { EMOJI_GLYPH_SVG, GHOST_GLYPH_SVG } from './ghost-art';
+
+/**
+ * The ghost button's look, for an element with class `gb` holding a glyph. Every customizable
+ * value comes from a `--gb-*` custom property (see `styleVars`), so the page button and the
+ * Settings preview share these rules.
+ */
+export const BUTTON_CSS = `
+.gb {
+  box-sizing: border-box; width: var(--gb-size); height: var(--gb-size); padding: var(--gb-pad);
+  margin: 0; border: var(--gb-border); border-radius: var(--gb-radius); background: var(--gb-bg);
+  box-shadow: var(--gb-shadow); opacity: var(--gb-opacity); cursor: pointer;
+  transition: scale .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.gb:hover, .gb:focus-visible {
+  opacity: 1; scale: 1.12;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gb-glow) 30%, transparent),
+    0 6px 24px color-mix(in srgb, var(--gb-glow) 65%, transparent), var(--gb-shadow);
+}
+.gb:focus-visible { outline: 2px solid var(--gb-glow); outline-offset: 2px; }
+.gb svg {
+  width: 100%; height: 100%; display: block; overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(30, 27, 75, .35));
+}
+.gb .g-body { fill: var(--gb-icon); }
+.gb .g-face { fill: var(--gb-face); }
+`;
+
+/** The `--gb-*` custom properties for a (normalized) style. */
+export function styleVars(s: ButtonStyle): Record<`--gb-${string}`, string> {
+  const shadow = (inset: string, x: ButtonStyle['outer']) =>
+    `${inset}0 ${x.y}px ${x.blur}px ${x.color}`;
+  return {
+    '--gb-size': `${s.size}px`,
+    '--gb-pad': `${Math.round(s.size * 0.16)}px`,
+    '--gb-radius': `${s.radius}%`,
+    '--gb-bg': s.gradient ? `linear-gradient(${s.angle}deg, ${s.fill}, ${s.fill2})` : s.fill,
+    '--gb-border': s.borderWidth ? `${s.borderWidth}px solid ${s.border}` : 'none',
+    '--gb-shadow': `${shadow('', s.outer)}, ${shadow('inset ', s.inner)}`,
+    '--gb-opacity': `${s.opacity}`,
+    '--gb-icon': s.icon,
+    '--gb-face': s.face,
+    '--gb-glow': s.glow,
+  };
+}
+
+/** The glyph's SVG markup (a constant, never user input). */
+export const glyphSvg = (g: Glyph) => (g === 'emoji' ? EMOJI_GLYPH_SVG : GHOST_GLYPH_SVG);
