@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { IconButton } from './ItemCard';
 import { snoozePresets, toLocalInput } from './snooze';
@@ -38,8 +38,8 @@ export function SnoozeMenu({ onSnooze }: { onSnooze(until: number): void }) {
 
   return (
     <div ref={ref} className="relative">
-      <IconButton label="Snooze" onClick={() => setOpen((o) => !o)}>
-        <Clock className="size-4" />
+      <IconButton label="Snooze until…" onClick={() => setOpen((o) => !o)}>
+        <CalendarClock className="size-4" />
       </IconButton>
       {open && (
         <div
