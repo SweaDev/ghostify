@@ -195,5 +195,11 @@ export function trayFor(a: ActionSettings, siteId?: string): TopAction[] {
   return ids.map((id) => actionById(a, id)).filter((x): x is TopAction => !!x?.enabled);
 }
 
+/**
+ * Whether an action hides the item, as feeds guess it before the background answers (the `hide`
+ * step); the background's result decides.
+ */
+export const hidesItem = (a: TopAction) => a.steps.some((s) => s.atomic === 'hide');
+
 /** A built-in action as Ghostify ships it. */
 export const builtinAction = (id: string) => BUILTIN_ACTIONS.find((b) => b.id === id);
