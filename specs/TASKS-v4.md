@@ -34,7 +34,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T72
   Done: steps run in order (background steps not awaited); hiding, pins, the toggle and Undo work; Ghostify and auto rules start no AI work; the backfill embeds only indexed items; content scripts may `act` only with Ghostify or their site's tray actions; tests pass.
 
-- [ ] T74: The ghost button runs Ghostify
+- [x] T74: The ghost button runs Ghostify
   Refs: specs/SPEC-v4.md L7, L9; specs/PLAN-v4.md L44
   Files: src/feed/api.ts, src/feed/runtime.ts, tests/runtime.test.ts, tests/content.test.ts
   Depends: T73
