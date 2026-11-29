@@ -1,6 +1,5 @@
-const GHOST_SVG = `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><text x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif'>👻</text></svg>`;
-
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
+import { GHOST_GLYPH_SVG } from '../ui/ghost-art';
 
 /** Button size and the minimum gap it keeps from the viewport edge while an item scrolls. */
 const SIZE = 36;
@@ -22,7 +21,9 @@ const CSS = `
 .btn.on { display: block; animation: appear .55s cubic-bezier(.2,.8,.3,1.25) both, float 2.4s ease-in-out .55s infinite; }
 .btn:hover { scale: 1.12; box-shadow: 0 0 0 4px rgba(183,164,255,.25), 0 8px 26px rgba(124,92,255,.6); }
 .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.btn svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(30,27,75,.35)); }
+.btn svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 1px 1px rgba(30,27,75,.35)); }
+.g-body { fill: #fff; }
+.g-face { fill: #1e1b4b; }
 .btn.poof { animation: depart .45s ease-in forwards; pointer-events: none; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
@@ -103,7 +104,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   btn.type = 'button';
   btn.title = 'Ghostify';
   btn.setAttribute('aria-label', 'Ghostify this item');
-  btn.innerHTML = GHOST_SVG;
+  btn.innerHTML = GHOST_GLYPH_SVG;
   const aura = doc.createElement('div');
   aura.className = 'aura';
   root.append(style, aura, btn);
