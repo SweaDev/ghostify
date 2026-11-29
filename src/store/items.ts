@@ -6,6 +6,7 @@ import {
   type Embedding,
   type GhostDraft,
   type GhostItem,
+  ITEM_STATES,
   type ItemState,
 } from './db';
 
@@ -86,6 +87,32 @@ export async function updateItem(key: string, patch: Partial<GhostItem>): Promis
   await db.items.update(key, { ...patch, updatedAt: Date.now() });
 }
 
+/** Patches an item and returns it (undefined values remove a field). Throws for an unknown item. */
+export async function patchItem(
+  key: string,
+  patch: Partial<GhostItem>,
+  now = Date.now(),
+): Promise<GhostItem> {
+  return db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(key);
+    if (!item) throw new Error(`Unknown item ${key}`);
+    const next = { ...item, ...patch, updatedAt: now } as GhostItem;
+    for (const k of Object.keys(patch) as (keyof GhostItem)[])
+      if (patch[k] === undefined) delete next[k];
+    await db.items.put(next);
+    return next;
+  });
+}
+
+/** The `order` that puts an item at the end of Later. */
+export async function laterEnd(): Promise<number> {
+  const last = await db.items
+    .where('[state+order]')
+    .between(['later', Dexie.minKey], ['later', Dexie.maxKey])
+    .last();
+  return (last?.order ?? 0) + 1;
+}
+
 /** Moves an item between tabs. `snoozed` needs `snoozeUntil`. */
 export async function setState(
   key: string,
@@ -99,7 +126,7 @@ export async function setState(
   const n = await db.items.update(key, {
     state,
     snoozeUntil: state === 'snoozed' ? snoozeUntil : undefined,
-    returnedAt: undefined,
+    snoozeEnd: undefined,
     updatedAt: now,
   });
   const item = n ? await db.items.get(key) : undefined;
@@ -107,24 +134,43 @@ export async function setState(
   return item;
 }
 
-/** Brings expired snoozes back to the Ghosted tab. Returns how many came back. */
+/**
+ * Ends due snoozes: the item is unghostified (it shows on the site again), or, when snoozed before
+ * v4, becomes a hidden bookmark. Returns how many ended.
+ */
 export async function expireSnoozes(now = Date.now()): Promise<number> {
-  return db.items
+  const due = await db.items
     .where('snoozeUntil')
     .belowOrEqual(now)
     .and((i) => i.state === 'snoozed')
-    .modify((i) => {
-      i.state = 'ghost';
-      i.returnedAt = now;
-      i.updatedAt = now;
-      delete i.snoozeUntil;
-    });
+    .toArray();
+  for (const i of due) {
+    if (i.snoozeEnd === 'bookmark') {
+      await patchItem(
+        i.key,
+        { state: 'bookmark', snoozeUntil: undefined, snoozeEnd: undefined, pin: undefined },
+        now,
+      );
+    } else await unghost(i.key);
+  }
+  return due.length;
 }
 
-/** The ids (of `ids`) that are ghostified on `host`, in any state. */
-export async function ghostedIds(host: string, ids: string[]): Promise<string[]> {
+/** What the feed shows of `ids` on `host`: the ids to hide, and the pinned action of the others. */
+export async function feedState(
+  host: string,
+  ids: string[],
+): Promise<{ hidden: string[]; pins: Record<string, string> }> {
   const found = await db.items.bulkGet(ids.map((id) => itemKey(host, id)));
-  return ids.filter((_, i) => found[i]);
+  const hidden: string[] = [];
+  const pins: Record<string, string> = {};
+  ids.forEach((id, n) => {
+    const i = found[n];
+    if (!i) return;
+    if (i.pin) pins[id] = i.pin;
+    else hidden.push(id);
+  });
+  return { hidden, pins };
 }
 
 function matchesText(item: GhostItem, text: string): boolean {
@@ -159,13 +205,10 @@ export async function listItems(q: ListQuery = {}): Promise<GhostItem[]> {
 }
 
 export async function countByState(): Promise<Record<ItemState, number>> {
-  const count = (s: ItemState) => db.items.where('state').equals(s).count();
-  const [ghost, later, snoozed] = await Promise.all([
-    count('ghost'),
-    count('later'),
-    count('snoozed'),
-  ]);
-  return { ghost, later, snoozed };
+  const counts = await Promise.all(
+    ITEM_STATES.map((s) => db.items.where('state').equals(s).count()),
+  );
+  return Object.fromEntries(ITEM_STATES.map((s, n) => [s, counts[n]])) as Record<ItemState, number>;
 }
 
 /** Distinct hosts that have items, sorted. */
