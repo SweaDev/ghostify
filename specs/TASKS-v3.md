@@ -56,7 +56,7 @@ Spec: `specs/SPEC-v3.md`. Plan: `specs/PLAN-v3.md`.
   Depends: T65
   Done: Pulse glow and Spin-in (hover), Poof and Squash (click) come from a registry; all are off by default; with the mist off the item is neither highlighted nor faded; reduced motion turns every animation off; tests pass.
 
-- [ ] T67: Motion controls in the editor
+- [x] T67: Motion controls in the editor
   Refs: specs/SPEC-v3.md L18; specs/PLAN-v3.md L32
   Files: src/ui/ButtonStyleCard.tsx, tests/appearance-settings.test.tsx
   Depends: T66
