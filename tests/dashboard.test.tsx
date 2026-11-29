@@ -90,6 +90,53 @@ describe('dashboard', () => {
   });
 });
 
+describe('dashboard Inbox and Later', () => {
+  const later = async (n: number) => {
+    const { setState } = await import('@/src/store/items');
+    for (let i = 0; i < n; i++) {
+      await ghostify(draft(`l${i}`), i);
+      await setState(`dev.to:l${i}`, 'later');
+    }
+  };
+  const titles = () =>
+    screen
+      .getAllByRole('article')
+      .map((a) => a.querySelector('.min-w-0 > :first-child')?.textContent);
+
+  it('shows the first Later items in Inbox and the next one after acting', async () => {
+    await later(6);
+    render(<Dashboard />);
+    await click(tab(/Inbox/));
+    await screen.findByText('Post l4');
+    expect(tab(/Inbox/).textContent).toContain('5');
+    expect(screen.queryByText('Post l5')).toBeNull();
+    const card = screen.getByText('Post l0').closest('article') as HTMLElement;
+    // Later is offered in Inbox: it sends the item to the end of Later.
+    await click(within(card).getByLabelText('Later'));
+    await screen.findByText('Post l5');
+    expect(screen.queryByText('Post l0')).toBeNull();
+    const next = screen.getByText('Post l1').closest('article') as HTMLElement;
+    await click(within(next).getByLabelText('Bookmark'));
+    await vi.waitFor(() => expect(screen.getByText('Post l0')).toBeTruthy());
+  });
+
+  it('keeps Later in its own order and moves items to the top or bottom', async () => {
+    await later(3);
+    render(<Dashboard />);
+    await click(tab(/Later/));
+    await screen.findByText('Post l2');
+    expect(titles()).toEqual(['Post l0', 'Post l1', 'Post l2']);
+    const last = screen.getByText('Post l2').closest('article') as HTMLElement;
+    await click(within(last).getByLabelText('Move to top'));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post l2', 'Post l0', 'Post l1']));
+    const first = screen.getByText('Post l2').closest('article') as HTMLElement;
+    expect(within(first).queryByLabelText('Move to top')).toBeNull();
+    await click(within(first).getByLabelText('Move to bottom'));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post l0', 'Post l1', 'Post l2']));
+    expect(screen.getAllByLabelText(/^Move Post/)).toHaveLength(3);
+  });
+});
+
 describe('dashboard snooze', () => {
   it('snoozes an item until a chosen time', async () => {
     await ghostify(draft('a'));
