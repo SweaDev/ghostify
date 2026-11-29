@@ -83,7 +83,7 @@ const HEX = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
 export const color = (v: unknown, fallback: string) =>
   typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : fallback;
 
-const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
+export const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 
 const oneOf = <T extends string>(v: unknown, list: readonly T[], fallback: T): T =>
