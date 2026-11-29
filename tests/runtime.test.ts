@@ -6,25 +6,53 @@ import { DEVTO_SITE } from '@/src/sites/defaults';
 import type { GhostDraft, GhostItem } from '@/src/store/db';
 import { devtoDoc } from './devto-fixture';
 
+/** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
+const PINNING = new Set(['bookmark-only']);
+
 function fakeApi(initial: string[] = []) {
   const ghosted = new Set(initial);
+  const pins = new Map<string, string>();
   const state = { ghostAll: false };
   const drafts: GhostDraft[] = [];
+  const acts: string[] = [];
   const autos: GhostDraft[] = [];
   const kept = new Set<string>();
+  const stored = (d: GhostDraft, extra: Partial<GhostItem> = {}) =>
+    ({
+      ...d,
+      key: `${d.host}:${d.id}`,
+      state: 'ghost',
+      createdAt: 0,
+      updatedAt: 0,
+      ...extra,
+    }) as GhostItem;
   const api: RuntimeApi = {
-    isGhosted: async (_host, ids) => ids.filter((id) => state.ghostAll || ghosted.has(id)),
-    ghostify: async (d) => {
-      ghosted.add(d.id);
+    isGhosted: async (_host, ids) => ({
+      hidden: ids.filter((id) => state.ghostAll || ghosted.has(id)),
+      pins: Object.fromEntries(
+        ids.filter((id) => pins.has(id)).map((id) => [id, pins.get(id) as string]),
+      ),
+    }),
+    act: async (d, actionId) => {
       drafts.push(d);
-      return {
-        ...d,
-        key: `${d.host}:${d.id}`,
-        state: 'ghost',
-        createdAt: 0,
-        updatedAt: 0,
-      } as GhostItem;
+      acts.push(actionId);
+      const key = `${d.host}:${d.id}`;
+      if (PINNING.has(actionId)) {
+        if (pins.get(d.id) === actionId) {
+          pins.delete(d.id);
+          return { key, item: null, created: false };
+        }
+        pins.set(d.id, actionId);
+        return { key, item: stored(d, { pin: actionId }), created: true };
+      }
+      pins.delete(d.id);
+      ghosted.add(d.id);
+      return { key, item: stored(d), created: true };
     },
+    undoAction: vi.fn(async (key: string) => {
+      ghosted.delete(key.split(':')[1] as string);
+      return true;
+    }),
     unghost: vi.fn(async (key: string) => {
       ghosted.delete(key.split(':')[1] as string);
     }),
@@ -32,16 +60,10 @@ function fakeApi(initial: string[] = []) {
       if (kept.has(d.id)) return null;
       autos.push(d);
       ghosted.add(d.id);
-      return {
-        ...d,
-        key: `${d.host}:${d.id}`,
-        state: 'ghost',
-        createdAt: 0,
-        updatedAt: 0,
-      } as GhostItem;
+      return stored(d);
     },
   };
-  return { api, ghosted, drafts, state, autos, kept };
+  return { api, ghosted, pins, drafts, acts, state, autos, kept };
 }
 
 const stories = () => [...document.querySelectorAll<HTMLElement>('#substories > .crayons-story')];
@@ -68,7 +90,7 @@ describe('feed runtime', () => {
   });
 
   it('ghostifies via the button, hides the item and undoes', async () => {
-    const { api, drafts } = fakeApi();
+    const { api, drafts, acts } = fakeApi();
     const rt = start(api);
     expect(rt.active).toBe(true);
     await vi.waitFor(() => expect(stories().length).toBe(3));
@@ -78,6 +100,7 @@ describe('feed runtime', () => {
       expect(drafts).toHaveLength(1);
     });
     expect(drafts[0]).toMatchObject({ host: 'dev.to', siteId: 'devto', view: 'loggedOut' });
+    expect(acts).toEqual(['ghostify']);
     expect(drafts[0]?.url).toMatch(/^https:\/\/dev\.to\//);
     await vi.waitFor(() => expect(isHidden(first)).toBe(true));
     const undo = document
@@ -85,7 +108,7 @@ describe('feed runtime', () => {
       ?.shadowRoot?.querySelector('.toast button') as HTMLButtonElement;
     undo.click();
     expect(isHidden(first)).toBe(false);
-    expect(api.unghost).toHaveBeenCalledWith(`dev.to:${drafts[0]?.id}`);
+    expect(api.undoAction).toHaveBeenCalledWith(`dev.to:${drafts[0]?.id}`);
     rt.dispose();
     expect(document.querySelector('[data-ghostify]')).toBeNull();
   });
@@ -217,7 +240,7 @@ describe('feed runtime', () => {
 
   it('asks for a reload when the extension context is invalidated', async () => {
     const { api } = fakeApi();
-    api.ghostify = async () => {
+    api.act = async () => {
       throw new Error('Extension context invalidated.');
     };
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
