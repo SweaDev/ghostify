@@ -40,7 +40,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T73
   Done: a click sends `act` with Ghostify, Undo sends `undoAction`; `flush` hides only hidden ids; tests pass.
 
-- [ ] T75: Ghostify page tabs and action buttons
+- [x] T75: Ghostify page tabs and action buttons
   Refs: specs/SPEC-v4.md L8-13; specs/PLAN-v4.md L19, L54
   Files: src/ui/ActionMenu.tsx, src/ui/ItemCard.tsx, src/ui/Dashboard.tsx, src/ui/useItems.ts, tests/dashboard.test.tsx
   Depends: T74
