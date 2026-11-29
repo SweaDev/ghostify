@@ -1,10 +1,21 @@
+import { DEFAULT_ACTIONS, type LabelStyle } from '../store/actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
-import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from '../ui/button-look';
+import {
+  BUTTON_CSS,
+  glyphSvg,
+  LABEL_CSS,
+  labelVars,
+  motionClasses,
+  styleVars,
+} from '../ui/button-look';
 import { clickMs } from '../ui/button-motion';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
 const EDGE = 8;
+
+/** The gap between the ghost button and its tray, and between tray buttons. */
+const GAP = 6;
 
 /** Item mist thickens before removal, then lifts off the reflowed feed. */
 const VANISH_MS = 320;
@@ -13,8 +24,15 @@ const LIFT_MS = 420;
 const CSS = `
 :host { all: initial; }
 ${BUTTON_CSS}
+${LABEL_CSS}
 .btn { position: fixed; z-index: 2147483646; display: none; }
 .btn.on { display: block; }
+.tray {
+  position: fixed; z-index: 2147483646; display: none; gap: ${GAP}px; align-items: flex-end;
+}
+.tray.open { display: flex; }
+.tray.left { flex-direction: row-reverse; }
+.tray .gb { animation: none; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
   background: linear-gradient(180deg, rgba(244,242,255,.22), rgba(183,164,255,.14));
@@ -55,10 +73,25 @@ ${BUTTON_CSS}
 }
 `;
 
+/** One button of the long-press tray. */
+export interface TrayAction {
+  id: string;
+  label: string;
+  /** It hides the item (the item mists away); else the item stays. */
+  hides: boolean;
+}
+
 export interface GhostButtonOptions {
   /** The feed item element for an element under the pointer, if any. */
   resolve(el: Element): Element | undefined;
   onGhost(target: Element): void | Promise<void>;
+  /** The long-press tray (none: a long press does nothing). */
+  tray?: TrayAction[];
+  onAction?(target: Element, actionId: string): void | Promise<void>;
+  /** Tray label look (default: the built-in one). */
+  label?: LabelStyle;
+  /** How long a press opens the tray, in ms. */
+  longPressMs?: number;
   /** Corner and margins of the button on the item (default: top-right, 8px). */
   placement?: ButtonPlacement;
   /** How the button looks (default: the Classic style). */
@@ -69,6 +102,8 @@ export interface GhostButton {
   host: HTMLElement;
   /** Currently targeted item element. */
   readonly target: Element | undefined;
+  /** The tray is open. */
+  readonly trayOpen: boolean;
   hide(): void;
   toast(message: string, action?: { label: string; run(): void }, ms?: number): void;
   destroy(): void;
@@ -95,12 +130,47 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   for (const [k, v] of Object.entries(styleVars(look))) btn.style.setProperty(k, v);
   const aura = doc.createElement('div');
   aura.className = 'aura';
-  root.append(style, aura, btn);
+  const trayActions = opts.tray ?? [];
+  const label = opts.label ?? DEFAULT_ACTIONS.label;
+  const tray = doc.createElement('div');
+  tray.className = `tray${label.show ? '' : ' nolabels'}`;
+  tray.setAttribute('role', 'menu');
+  tray.setAttribute('aria-label', 'Ghostify actions');
+  const trayVars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
+  for (const [k, v] of Object.entries(trayVars)) tray.style.setProperty(k, v);
+  const items = trayActions.map((a) => {
+    const slot = doc.createElement('div');
+    slot.className = 'slot';
+    const lbl = doc.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = a.label;
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'gb tb';
+    b.title = a.label;
+    b.dataset.action = a.id;
+    b.setAttribute('role', 'menuitem');
+    b.setAttribute('aria-label', a.label);
+    b.innerHTML = glyphSvg(look.glyph);
+    slot.append(lbl, b);
+    tray.append(slot);
+    return b;
+  });
+  if (items.length) {
+    btn.setAttribute('aria-haspopup', 'menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.title = 'Ghostify (long-press for more)';
+  }
+  root.append(style, aura, btn, tray);
   doc.documentElement.append(host);
 
   let target: Element | undefined;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let busy = false;
+  let trayOpen = false;
+  let pressTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The click that ends a long press only opens the tray. */
+  let swallowClick = false;
   const reduced = () => !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduced() ? 0 : ms));
 
@@ -113,14 +183,45 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const top = corner.startsWith('top')
       ? Math.max(r.top + vertical, EDGE)
       : Math.min(r.bottom - vertical - size, vh - size - EDGE);
+    const left = corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size;
     btn.style.top = `${top}px`;
-    btn.style.left = `${corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size}px`;
+    btn.style.left = `${left}px`;
+    if (trayOpen) placeTray(top, left, corner.endsWith('right'));
     Object.assign(aura.style, {
       top: `${r.top}px`,
       left: `${r.left}px`,
       width: `${r.width}px`,
       height: `${r.height}px`,
     });
+  };
+  /** Beside the button, away from the item's edge (flipped when it would leave the viewport). */
+  const placeTray = (top: number, left: number, toLeft: boolean) => {
+    const vw = doc.defaultView?.innerWidth ?? doc.documentElement.clientWidth;
+    const w = tray.getBoundingClientRect().width;
+    const fitsRight = left + size + GAP + w <= vw - EDGE;
+    const fitsLeft = left - GAP - w >= EDGE;
+    const goLeft = toLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
+    tray.classList.toggle('left', goLeft);
+    tray.style.left = `${goLeft ? left - GAP - w : left + size + GAP}px`;
+    // Labels sit above the tray buttons; the buttons line up with the ghost button.
+    tray.style.top = `${top}px`;
+    const first = items[0]?.getBoundingClientRect();
+    const box = tray.getBoundingClientRect();
+    if (first && box.height) tray.style.top = `${top - (first.top - box.top)}px`;
+  };
+  const openTray = (focus = false) => {
+    if (!items.length || !target || busy) return;
+    trayOpen = true;
+    tray.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    place();
+    if (focus) items[0]?.focus();
+  };
+  const closeTray = () => {
+    if (!trayOpen) return;
+    trayOpen = false;
+    tray.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
   };
   const show = (el: Element) => {
     if (el === target && btn.classList.contains('on')) return place();
@@ -133,6 +234,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     place();
   };
   function hide() {
+    closeTray();
     target = undefined;
     btn.classList.remove('on', 'out');
     aura.classList.remove('haunt', 'vanish', 'lift');
@@ -142,7 +244,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   };
 
   const onOver = (e: Event) => {
-    if (busy || e.composedPath().includes(host)) return;
+    if (busy || trayOpen || e.composedPath().includes(host)) return;
     const el = e.target instanceof Element ? opts.resolve(e.target) : undefined;
     if (el) show(el);
     else if (!overTarget(e)) hide();
@@ -164,32 +266,103 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
       place();
     });
   };
-  const onClick = async (e: Event) => {
-    e.preventDefault();
-    e.stopPropagation();
+  /** Plays the click out, then runs `act` on the item (the mist only when it hides the item). */
+  const fire = async (act: (el: Element) => void | Promise<void>, hides: boolean) => {
     const el = target;
     if (!el || busy) return;
+    closeTray();
     busy = true;
+    const mist = look.aura && hides;
     btn.classList.add('out');
     aura.classList.remove('haunt');
-    if (look.aura) aura.classList.add('vanish');
+    if (mist) aura.classList.add('vanish');
     // Without the mist, the item goes once the click animation (if any) has played.
-    await wait(look.aura ? VANISH_MS : clickMs(look.click));
+    await wait(mist ? VANISH_MS : clickMs(look.click));
     try {
-      // onGhost removes the item synchronously; the mist then lifts off whatever reflows in.
-      const done = opts.onGhost(el);
-      if (look.aura) aura.classList.replace('vanish', 'lift');
-      await Promise.all([done, wait(look.aura ? LIFT_MS : 0)]);
+      // The action removes the item synchronously; the mist then lifts off whatever reflows in.
+      const done = act(el);
+      if (mist) aura.classList.replace('vanish', 'lift');
+      await Promise.all([done, wait(mist ? LIFT_MS : 0)]);
     } finally {
       busy = false;
       hide();
     }
+  };
+  const onClick = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (swallowClick) {
+      swallowClick = false;
+      return;
+    }
+    if (trayOpen) return closeTray();
+    void fire(opts.onGhost, true);
+  };
+  const onTrayClick = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = (e.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action;
+    const a = trayActions.find((x) => x.id === id);
+    if (a) void fire((el) => opts.onAction?.(el, a.id), a.hides);
+  };
+  const cancelPress = () => {
+    clearTimeout(pressTimer);
+    pressTimer = undefined;
+  };
+  const onPressStart = (e: PointerEvent) => {
+    if (e.button !== 0 || !items.length) return;
+    swallowClick = false;
+    cancelPress();
+    pressTimer = setTimeout(() => {
+      pressTimer = undefined;
+      swallowClick = true;
+      openTray();
+    }, opts.longPressMs ?? DEFAULT_ACTIONS.longPressMs);
+  };
+  const onContextMenu = (e: Event) => {
+    if (!items.length) return;
+    e.preventDefault();
+    openTray(true);
+  };
+  const OPEN_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ContextMenu']);
+  const onButtonKey = (e: KeyboardEvent) => {
+    if (!OPEN_KEYS.has(e.key) || !items.length) return;
+    e.preventDefault();
+    openTray(true);
+  };
+  const onTrayKey = (e: KeyboardEvent) => {
+    const i = items.indexOf(e.target as HTMLButtonElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeTray();
+      btn.focus();
+    } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && i >= 0) {
+      e.preventDefault();
+      // Arrows follow the screen: the tray runs right to left when it opens on the left.
+      const step = (e.key === 'ArrowRight') !== tray.classList.contains('left') ? 1 : -1;
+      items[(i + step + items.length) % items.length]?.focus();
+    }
+  };
+  const onDocDown = (e: Event) => {
+    if (trayOpen && !e.composedPath().includes(host)) closeTray();
+  };
+  const onDocKey = (e: KeyboardEvent) => {
+    if (trayOpen && e.key === 'Escape') closeTray();
   };
 
   doc.addEventListener('pointerover', onOver, { passive: true });
   doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
   doc.defaultView?.addEventListener('resize', onScroll, { passive: true });
   btn.addEventListener('click', onClick);
+  btn.addEventListener('pointerdown', onPressStart);
+  for (const t of ['pointerup', 'pointerleave', 'pointercancel'])
+    btn.addEventListener(t, cancelPress);
+  btn.addEventListener('contextmenu', onContextMenu);
+  btn.addEventListener('keydown', onButtonKey);
+  tray.addEventListener('click', onTrayClick);
+  tray.addEventListener('keydown', onTrayKey);
+  doc.addEventListener('pointerdown', onDocDown, true);
+  doc.addEventListener('keydown', onDocKey);
   btn.addEventListener('pointerenter', () => haunt(true));
   btn.addEventListener('pointerleave', () => haunt(false));
   btn.addEventListener('focus', () => haunt(true));
@@ -199,6 +372,9 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     host,
     get target() {
       return target;
+    },
+    get trayOpen() {
+      return trayOpen;
     },
     hide,
     toast(message, action, ms = 5000) {
@@ -223,6 +399,9 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     },
     destroy() {
       clearTimeout(toastTimer);
+      cancelPress();
+      doc.removeEventListener('pointerdown', onDocDown, true);
+      doc.removeEventListener('keydown', onDocKey);
       cancelAnimationFrame(frame);
       doc.removeEventListener('pointerover', onOver);
       doc.removeEventListener('scroll', onScroll, { capture: true });
