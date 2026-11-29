@@ -57,10 +57,11 @@ describe('runtime samples', () => {
     document.body.innerHTML = doc.body.innerHTML;
     const saved: { feedId: string; html: string }[] = [];
     const api: RuntimeApi = {
-      isGhosted: async () => [],
-      ghostify: async () => {
+      isGhosted: async () => ({ hidden: [], pins: {} }),
+      act: async () => {
         throw new Error('unused');
       },
+      undoAction: async () => false,
       unghost: async () => {},
       autoGhostify: async () => null,
       samplesNeeded: vi.fn(async (_s: string, ids: string[]) => ids),
