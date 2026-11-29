@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v3.3.0**](https://github.com/SweaDev/ghostify/tree/v3.3.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.3.0))
+Latest: [**v4.0.0**](https://github.com/SweaDev/ghostify/tree/v4.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v4.0.0))
 
+- Ghostify 4: make the ghost button yours in Settings → Actions: edit, create, turn off and order actions and their steps, pick the tray per site, and style its labels (v4.0).
 - An Inbox of the next items from Later, Later in your own order, and actions on many items at once (v3.3).
 - Long-press the ghost button for labeled Bookmark, Bookmark only, Later and Snooze buttons; Bookmark only pins its button on the post (v3.2).
 - Actions: Ghostify, Bookmark, Bookmark only, Later and Snooze, each made of small steps; a Bookmarks tab; Ghostified items get no AI work, and your earlier ghosts are Bookmarks now (v3.1).
@@ -44,6 +45,11 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
   Each item's buttons run the actions it isn't in yet (Ghostify, Bookmark, Bookmark only, Later, Snooze), with **Undo**. Tick items (or **Select all**) to run an action, or Unghostify, on all of them at once. Items you ghostified before v3.1 are in Bookmarks; items hidden by an auto rule stay in Ghostified.
 - **Actions** are made of small steps (hide, add to a tab, snooze, AI summary and tags, add to semantic search). Ghostify hides the item into Ghostified; Bookmark hides it into Bookmarks; Bookmark only keeps it on the site; Later adds it to the end of Later; Snooze hides it for 3 days.
+- **Settings → Actions** makes them yours:
+  - rename any action, turn it off, change its steps (add, order, remove, set their options such as Snooze's days, and whether the next step waits for one or it runs in the background), duplicate it, reset a built-in one, or create your own;
+  - choose the tray's buttons and their order (up to 8), for all sites or one site;
+  - style the labels (text and background color, size, weight, corner radius, or no labels) with a preview;
+  - set how many items Inbox shows and how long a long press is.
 - **Snooze** a post for 3 days, or until later today, tomorrow, the weekend, next week, or a date you choose (**Snooze until…**). The post stays hidden on the site, and when the time is up it is unghostified: it shows on the site again and leaves Ghostify.
 - **Every ghost knows what it is**: a post, image, video, audio or PDF, recognized by [feedgrab](https://github.com/SweaDev/feedgrab). Cards show the kind and a video's or episode's length, and Ghostify keeps what's needed to play or view it later (the player link, poster and duration), never the media itself.
 - **Thumbnails**: in **Settings → Sites**, allow Ghostify to fetch a site's images once and it keeps a small copy (up to 64 KB) of each item's image, so cards still show when the site's image links expire. Videos, audio and PDFs are never downloaded.
@@ -213,7 +219,12 @@ git push origin v1.0.0
 ```
 
 ## Project docs
-- **v3 (current)**: the spec is `specs/SPEC-v3.md`, the plan is `specs/PLAN-v3.md`, and the tasks are `specs/TASKS-v3.md`. v3.0.0 covers every task, **T59–T68** (Phases 11–13):
+- **v4 (current)**: the spec is `specs/SPEC-v4.md`, the plan is `specs/PLAN-v4.md`, and the tasks are `specs/TASKS-v4.md`. v4.0.0 covers every task, **T69–T85** (Phases 14–17):
+  - actions made of atomic actions (`src/actions/atomic/`, one file each; see its `README.md`), the Bookmarks tab, AI only for Bookmarks and Later, and earlier ghosts moved to Bookmarks (Phase 14, v3.1.0);
+  - the long-press tray with labels, and pinned Bookmark only buttons (Phase 15, v3.2.0);
+  - Inbox, Later in your own order, and bulk actions (Phase 16, v3.3.0);
+  - Settings → Actions (Phase 17, v4.0.0).
+- **v3 (done)**: the spec is `specs/SPEC-v3.md`, the plan is `specs/PLAN-v3.md`, and the tasks are `specs/TASKS-v3.md`. v3.0.0 covers every task, **T59–T68** (Phases 11–13):
   - a friendly ghost mark as the extension icon and app logo, and the ghost glyph on the button (Phase 11, v2.1.0);
   - the ghost button's look, for all sites or per site, with presets and previews (Phase 12, v2.2.0);
   - hover and click animations (off by default) and the item mist switch (Phase 13, v3.0.0).
