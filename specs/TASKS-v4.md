@@ -28,7 +28,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T71
   Done: the five built-ins, the default tray, label style, inbox size and long press are defaults; stored values are normalized; `trayFor` resolves a site's own tray; tests pass.
 
-- [ ] T73: Runner, messages and AI through actions
+- [x] T73: Runner, messages and AI through actions
   Refs: specs/SPEC-v4.md L8-13; specs/PLAN-v4.md L42-44
   Files: src/actions/run.ts, src/messaging.ts, src/background/jobs.ts, src/store/index-status.ts, src/background/guard.ts, src/background/handlers.ts, tests/action-run.test.ts, tests/guard.test.ts, tests/handlers.test.ts
   Depends: T72
