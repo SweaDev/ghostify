@@ -194,3 +194,135 @@ describe('ghost button', () => {
     gb.destroy();
   });
 });
+
+describe('action tray', () => {
+  const TRAY = [
+    { id: 'bookmark-hide', label: 'Bookmark', hides: true },
+    { id: 'bookmark-only', label: 'Bookmark only', hides: false },
+  ];
+  function trayed(placement?: ButtonPlacement) {
+    document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul>';
+    const onGhost = vi.fn();
+    const onAction = vi.fn();
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      onGhost,
+      onAction,
+      placement,
+      tray: TRAY,
+      longPressMs: 20,
+      label: {
+        show: true,
+        color: '#ffffff',
+        background: '#000000',
+        size: 12,
+        weight: 600,
+        radius: 4,
+      },
+    });
+    const root = gb.host.shadowRoot as ShadowRoot;
+    const btn = root.querySelector('.btn') as HTMLButtonElement;
+    const tray = root.querySelector('.tray') as HTMLElement;
+    const items = [...root.querySelectorAll<HTMLButtonElement>('.tray .gb')];
+    const item = document.querySelector('.item') as Element;
+    item.getBoundingClientRect = () => new DOMRect(10, 20, 200, 100);
+    over(item);
+    return { gb, btn, tray, items, item, onGhost, onAction };
+  }
+  const press = (el: Element) =>
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+  const release = (el: Element) =>
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
+
+  it('renders labeled tray buttons in the button look', () => {
+    const { gb, btn, tray, items } = trayed();
+    expect(items.map((b) => b.getAttribute('aria-label'))).toEqual(['Bookmark', 'Bookmark only']);
+    expect([...tray.querySelectorAll('.lbl')].map((l) => l.textContent)).toEqual([
+      'Bookmark',
+      'Bookmark only',
+    ]);
+    expect(tray.getAttribute('role')).toBe('menu');
+    expect(tray.style.getPropertyValue('--lb-size')).toBe('12px');
+    expect(tray.style.getPropertyValue('--gb-size')).toBe('36px');
+    expect(btn.getAttribute('aria-haspopup')).toBe('menu');
+    gb.destroy();
+  });
+
+  it('opens on a long press, swallows the click that ends it, and runs an action', async () => {
+    const { gb, btn, tray, items, item, onGhost, onAction } = trayed();
+    press(btn);
+    await vi.waitFor(() => expect(gb.trayOpen).toBe(true));
+    expect(tray.classList.contains('open')).toBe(true);
+    release(btn);
+    btn.click();
+    expect(gb.trayOpen).toBe(true);
+    expect(onGhost).not.toHaveBeenCalled();
+    // Moving over the page keeps the tray and its target.
+    over(document.body);
+    expect(gb.target).toBe(item);
+    items[1]?.click();
+    await vi.waitFor(() => expect(onAction).toHaveBeenCalledWith(item, 'bookmark-only'));
+    await vi.waitFor(() => expect(gb.trayOpen).toBe(false));
+    expect(onGhost).not.toHaveBeenCalled();
+    gb.destroy();
+  });
+
+  it('a short press still ghostifies', async () => {
+    const { gb, btn, onGhost } = trayed();
+    press(btn);
+    release(btn);
+    btn.click();
+    await vi.waitFor(() => expect(onGhost).toHaveBeenCalled());
+    expect(gb.trayOpen).toBe(false);
+    gb.destroy();
+  });
+
+  it('opens left of a right-corner button and right of a left-corner one', () => {
+    const right = trayed();
+    right.btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(right.tray.classList.contains('left')).toBe(true);
+    right.gb.destroy();
+    const left = trayed({ corner: 'top-left', vertical: 8, horizontal: 8 });
+    left.btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(left.tray.classList.contains('left')).toBe(false);
+    expect(left.tray.style.left).toBe(`${18 + 36 + 6}px`);
+    left.gb.destroy();
+  });
+
+  it('flips when the tray would leave the viewport', () => {
+    const { gb, btn, tray, item } = trayed({ corner: 'top-left', vertical: 8, horizontal: 8 });
+    item.getBoundingClientRect = () => new DOMRect(900, 20, 100, 100);
+    over(item);
+    tray.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40);
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(tray.classList.contains('left')).toBe(true);
+    expect(tray.style.left).toBe(`${908 - 6 - 200}px`);
+    gb.destroy();
+  });
+
+  it('opens with the keyboard, moves with arrows and closes with Escape or a press outside', () => {
+    const { gb, btn, items } = trayed({ corner: 'top-left', vertical: 8, horizontal: 8 });
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(gb.trayOpen).toBe(true);
+    expect(gb.host.shadowRoot?.activeElement).toBe(items[0]);
+    items[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(gb.host.shadowRoot?.activeElement).toBe(items[1]);
+    items[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(gb.trayOpen).toBe(false);
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(gb.trayOpen).toBe(true);
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(gb.trayOpen).toBe(false);
+    gb.destroy();
+  });
+
+  it('does nothing on a long press without a tray', async () => {
+    const { gb, btn } = setup();
+    over(document.querySelector('.item') as Element);
+    const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    btn.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(gb.trayOpen).toBe(false);
+    gb.destroy();
+  });
+});
