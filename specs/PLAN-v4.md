@@ -46,7 +46,7 @@ interface ActionSettings { list: TopAction[]; tray: string[]; siteTrays: Record<
 ## Modules
 | Module | Change |
 |---|---|
-| `src/store/db.ts`, `items.ts`, `backup.ts`, `rekey.ts` | v11, `feedState`, `upsert`, Later order helpers, snooze end, backup mapping, merge rank `later > bookmark > snoozed > ghost` |
+| `src/store/db.ts`, `items.ts`, `backup.ts`, `rekey.ts` | v11, `feedState`, `upsert`, Later order helpers, snooze end, backup mapping, merge rank `snoozed > later > bookmark > ghost` |
 | `src/actions/define.ts`, `registry.ts`, `atomic/*.ts`, `atomic/README.md` | Atomic contract, registry, the five atomics, how to add one |
 | `src/store/actions.ts`, `settings.ts` | Top-level actions, tray, label style, inbox size, long press |
 | `src/actions/run.ts`, `src/background/handlers.ts`, `guard.ts`, `jobs.ts`, `src/store/index-status.ts`, `src/messaging.ts` | Runner, messages, guard, AI only via actions |
