@@ -46,7 +46,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T74
   Done: tabs Ghostified, Bookmarks, Later and Snoozed; each card runs the enabled actions it isn't in, plus snooze times, open and Unghostify; Bookmarks cards say whether the item is shown on the site; Back from snooze is gone; tests pass.
 
-- [ ] T76: Docs and version 3.1.0
+- [x] T76: Docs and version 3.1.0
   Refs: specs/PLAN-v4.md L60
   Files: AGENTS.md, CHANGELOG.md, README.md, package.json
   Depends: T75
