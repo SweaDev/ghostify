@@ -1,10 +1,12 @@
-import { db, type GhostDraft } from '@/src/store/db';
+import { db, type GhostDraft, type GhostItem, upgradeItem } from '@/src/store/db';
 import {
   countByState,
   expireSnoozes,
-  ghostedIds,
+  feedState,
   ghostify,
+  laterEnd,
   listItems,
+  patchItem,
   setState,
   unghost,
 } from '@/src/store/items';
@@ -41,13 +43,50 @@ describe('items repository', () => {
     expect(a).toMatchObject({ key: 'dev.to:a', state: 'ghost', createdAt: 1 });
   });
 
-  it('unghosts and reports ghosted ids', async () => {
+  it('unghosts and reports hidden ids and pins', async () => {
     await ghostify(draft('a'));
     await ghostify(draft('b'));
-    expect(await ghostedIds('dev.to', ['a', 'b', 'c'])).toEqual(['a', 'b']);
+    await ghostify(draft('c'));
+    await patchItem('dev.to:c', { state: 'bookmark', pin: 'bookmark-only' });
+    expect(await feedState('dev.to', ['a', 'b', 'c', 'd'])).toEqual({
+      hidden: ['a', 'b'],
+      pins: { c: 'bookmark-only' },
+    });
     await unghost('dev.to:a');
-    expect(await ghostedIds('dev.to', ['a', 'b'])).toEqual(['b']);
-    expect(await ghostedIds('other.test', ['b'])).toEqual([]);
+    expect((await feedState('dev.to', ['a', 'b'])).hidden).toEqual(['b']);
+    expect(await feedState('other.test', ['b'])).toEqual({ hidden: [], pins: {} });
+  });
+
+  it('patches items, removing undefined fields', async () => {
+    await ghostify(draft('a'), 1);
+    await patchItem('dev.to:a', { pin: 'x', order: 3 }, 2);
+    const p = await patchItem('dev.to:a', { pin: undefined }, 3);
+    expect(p).toMatchObject({ order: 3, updatedAt: 3 });
+    expect('pin' in p).toBe(false);
+    expect((await db.items.get('dev.to:a'))?.pin).toBeUndefined();
+    await expect(patchItem('dev.to:x', {})).rejects.toThrow();
+  });
+
+  it('puts new Later items at the end', async () => {
+    expect(await laterEnd()).toBe(1);
+    await ghostify(draft('a'));
+    await ghostify(draft('b'));
+    await patchItem('dev.to:a', { state: 'later', order: 5 });
+    await patchItem('dev.to:b', { state: 'bookmark', order: 9 });
+    expect(await laterEnd()).toBe(6);
+  });
+
+  it('maps pre-v4 items to v4 states', () => {
+    const base = { key: 'k', createdAt: 7 } as GhostItem;
+    expect(upgradeItem({ ...base, state: 'ghost', returnedAt: 3 })).toEqual({
+      ...base,
+      state: 'bookmark',
+      index: 1,
+    });
+    const auto = { ruleId: 'r', criteria: 'c', confidence: 1 };
+    expect(upgradeItem({ ...base, state: 'ghost', auto })).toMatchObject({ state: 'ghost' });
+    expect(upgradeItem({ ...base, state: 'snoozed' })).toMatchObject({ snoozeEnd: 'bookmark' });
+    expect(upgradeItem({ ...base, state: 'later' })).toMatchObject({ order: 7, index: 1 });
   });
 
   it('moves between states and validates snooze', async () => {
@@ -60,17 +99,20 @@ describe('items repository', () => {
     await expect(setState('dev.to:x', 'later')).rejects.toThrow();
   });
 
-  it('expires snoozes into the ghost state with returnedAt', async () => {
-    await ghostify(draft('a'));
-    await ghostify(draft('b'));
+  it('ends snoozes: unghostified, or a hidden bookmark when snoozed before v4', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
     await setState('dev.to:a', 'snoozed', 100, 10);
     await setState('dev.to:b', 'snoozed', 300, 10);
-    expect(await expireSnoozes(200)).toBe(1);
-    const [a, b] = await db.items.bulkGet(['dev.to:a', 'dev.to:b']);
-    expect(a).toMatchObject({ state: 'ghost', returnedAt: 200 });
-    expect(a?.snoozeUntil).toBeUndefined();
+    await setState('dev.to:c', 'snoozed', 150, 10);
+    await patchItem('dev.to:c', { snoozeEnd: 'bookmark' });
+    expect(await expireSnoozes(200)).toBe(2);
+    const [a, b, c] = await db.items.bulkGet(['dev.to:a', 'dev.to:b', 'dev.to:c']);
+    expect(a).toBeUndefined();
     expect(b?.state).toBe('snoozed');
-    expect(await countByState()).toEqual({ ghost: 1, later: 0, snoozed: 1 });
+    expect(c).toMatchObject({ state: 'bookmark' });
+    expect(c?.snoozeUntil).toBeUndefined();
+    expect(c?.snoozeEnd).toBeUndefined();
+    expect(await countByState()).toEqual({ ghost: 0, bookmark: 1, later: 0, snoozed: 1 });
   });
 
   it('lists newest first with filters', async () => {
