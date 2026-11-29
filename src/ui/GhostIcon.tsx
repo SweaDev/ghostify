@@ -1,23 +1,17 @@
-import type { SVGProps } from 'react';
+import type { ImgHTMLAttributes } from 'react';
+import { MARK_SVG, STICKER_SVG, svgUrl } from './ghost-art';
 
-/** Color-emoji fonts in platform order, so 👻 renders the same as elsewhere on the OS. */
-export const EMOJI_FONT =
-  '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>;
 
-/** The Ghostify mark: the 👻 emoji, scaled to the element's box (size it with `size-*`). */
-export function GhostIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true" {...props}>
-      <text
-        x="12"
-        y="12"
-        fontSize="20"
-        fontFamily={EMOJI_FONT}
-        textAnchor="middle"
-        dominantBaseline="central"
-      >
-        👻
-      </text>
-    </svg>
-  );
+const STICKER = svgUrl(STICKER_SVG);
+const MARK = svgUrl(MARK_SVG);
+
+/** A small decorative ghost (size it with `size-*`); readable on light and dark backgrounds. */
+export function GhostIcon(props: Props) {
+  return <img src={STICKER} alt="" aria-hidden="true" draggable={false} {...props} />;
+}
+
+/** The Ghostify logo: the same mark as the extension icon. */
+export function GhostMark(props: Props) {
+  return <img src={MARK} alt="" aria-hidden="true" draggable={false} {...props} />;
 }
