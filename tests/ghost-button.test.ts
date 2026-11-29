@@ -97,7 +97,7 @@ describe('ghost button', () => {
       over(item);
       btn.dispatchEvent(new Event('pointerenter'));
       btn.click();
-      expect(btn.classList.contains('poof')).toBe(true);
+      expect(btn.classList.contains('out')).toBe(true);
       expect(aura.classList.contains('vanish')).toBe(true);
       expect(onGhost).not.toHaveBeenCalled();
       over(document.querySelector('footer') as Element);
@@ -108,6 +108,47 @@ describe('ghost button', () => {
       await vi.advanceTimersByTimeAsync(420);
       expect(gb.target).toBeUndefined();
       expect(aura.className).toBe('aura');
+      gb.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('has no animation by default and plays the chosen ones', () => {
+    const plain = setup();
+    expect(plain.btn.className).toBe('btn gb hv-none ck-none');
+    plain.gb.destroy();
+    const { gb, btn } = setup(undefined, {
+      ...DEFAULT_BUTTON_STYLE,
+      hover: 'pulse',
+      click: 'squash',
+    });
+    expect(btn.classList.contains('hv-pulse')).toBe(true);
+    expect(btn.classList.contains('ck-squash')).toBe(true);
+    const css = gb.host.shadowRoot?.querySelector('style')?.textContent ?? '';
+    for (const k of ['gb-pulse', 'gb-spin', 'gb-poof', 'gb-squash'])
+      expect(css).toContain(`@keyframes ${k}`);
+    gb.destroy();
+  });
+
+  it('skips the mist when it is off and ghostifies after the click animation', async () => {
+    vi.useFakeTimers();
+    try {
+      const style = { ...DEFAULT_BUTTON_STYLE, aura: false, click: 'poof' as const };
+      const { gb, btn, aura, onGhost } = setup(undefined, style);
+      const item = document.querySelector('.item') as Element;
+      over(item);
+      btn.dispatchEvent(new Event('pointerenter'));
+      expect(aura.classList.contains('haunt')).toBe(false);
+      btn.click();
+      expect(aura.className).toBe('aura');
+      await vi.advanceTimersByTimeAsync(449);
+      expect(onGhost).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(onGhost).toHaveBeenCalledWith(item);
+      expect(aura.className).toBe('aura');
+      await vi.advanceTimersByTimeAsync(10);
+      expect(gb.target).toBeUndefined();
       gb.destroy();
     } finally {
       vi.useRealTimers();
