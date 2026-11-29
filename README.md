@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v3.0.0**](https://github.com/SweaDev/ghostify/tree/v3.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.0.0))
+Latest: [**v3.1.0**](https://github.com/SweaDev/ghostify/tree/v3.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v3.1.0))
 
+- Actions: Ghostify, Bookmark, Bookmark only, Later and Snooze, each made of small steps; a Bookmarks tab; Ghostified items get no AI work, and your earlier ghosts are Bookmarks now (v3.1).
 - Ghostify 3: a friendly new ghost, a ghost button styled your way, and optional hover and click animations (v3.0).
 - Style the ghost button so it stands out on any theme or thumbnail: colors, gradient, border, shadows, glow, size and presets, for all sites or per site (v2.2).
 - A new face: a friendly waving ghost is Ghostify's icon and its ghost button (v2.1).
@@ -29,14 +30,18 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 ## Features
 - **The dev.to home feeds, logged in or out** (Relevant `/`, Latest `/latest`, Top `/top/*`, and when logged in also `/discover`, `/following`, `/following/latest`, `/curated` and `/latest_less_filtered`) are recognized automatically, through [feedgrab](https://github.com/SweaDev/feedgrab).
-- **The ghost button** shows on the post under your pointer. Clicking it hides the post and saves it, and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo. Animations are off until you pick one: Pulse glow or Spin-in while it's shown, Poof or Squash on click; **Item mist** (the item's glow and fade) can be turned off too.
+- **The ghost button** shows on the post under your pointer. Clicking it ghostifies the post (hides it and keeps it in Ghostified), and an **Undo** toast lets you take it back. If it covers something on a site, move it in **Settings → Appearance** to any corner of the post, with its distance from the edges in px, for all sites or just one. Its look is yours too: start from a preset (Classic, High contrast, Light glass, Midnight, Neon) and tune its colors, gradient, border, shadows, glow, size and opacity while previews show it on a light page, a dark page and a photo. Animations are off until you pick one: Pulse glow or Spin-in while it's shown, Poof or Squash on click; **Item mist** (the item's glow and fade) can be turned off too.
 - **Ghostified posts stay hidden** when you reload, and also when they come back later through infinite scroll.
 - **The popup** lists your recent ghosts. From there you can open one, **unghostify** it so it shows on the site again, or open the full Ghostify page.
-- **The Ghostify page** has three tabs:
-  - **Ghostified** is everything you hid.
-  - **Later** is what you want to read.
-  - **Snoozed** holds posts that come back later.
-- **Snooze** a post until later today, tomorrow, the weekend, next week, or a date you choose. The post stays hidden on the site, and when the time is up it shows in **Back from snooze** at the top of Ghostified.
+- **The Ghostify page** has four tabs:
+  - **Ghostified** is what you hid with the ghost button. It gets no AI work: it waits for you to decide what to do with each item.
+  - **Bookmarks** is what you keep, hidden on the site or still shown there (**Bookmark only**), with AI summaries, tags and semantic search.
+  - **Later** is what you want to read, with AI work too.
+  - **Snoozed** holds posts that show on the site again when the time is up.
+
+  Each item's buttons run the actions it isn't in yet (Ghostify, Bookmark, Bookmark only, Later, Snooze), with **Undo**. Items you ghostified before v3.1 are in Bookmarks; items hidden by an auto rule stay in Ghostified.
+- **Actions** are made of small steps (hide, add to a tab, snooze, AI summary and tags, add to semantic search). Ghostify hides the item into Ghostified; Bookmark hides it into Bookmarks; Bookmark only keeps it on the site; Later adds it to the end of Later; Snooze hides it for 3 days.
+- **Snooze** a post for 3 days, or until later today, tomorrow, the weekend, next week, or a date you choose (**Snooze until…**). The post stays hidden on the site, and when the time is up it is unghostified: it shows on the site again and leaves Ghostify.
 - **Every ghost knows what it is**: a post, image, video, audio or PDF, recognized by [feedgrab](https://github.com/SweaDev/feedgrab). Cards show the kind and a video's or episode's length, and Ghostify keeps what's needed to play or view it later (the player link, poster and duration), never the media itself.
 - **Thumbnails**: in **Settings → Sites**, allow Ghostify to fetch a site's images once and it keeps a small copy (up to 64 KB) of each item's image, so cards still show when the site's image links expire. Videos, audio and PDFs are never downloaded.
 - **Search** your ghosts by keyword and **filter** them by site or kind. **Sort** them by date ghostified or relevance (to the search; by date without one), descending, ascending or random (**Shuffle again** reshuffles); the choice is remembered. Long lists load 50 at a time (**Show more**), and **Unghostify** on the Ghostify page has an **Undo**.
