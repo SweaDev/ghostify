@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-11-30
+### Fixed
+- The toolbar icon is clear at small sizes: the same ghost and tile, redrawn for 16 and 32 px.
+
 ## [4.0.1] - 2026-11-30
 ### Fixed
 - With the action tray open, hovering another feed item moves the ghost button and the tray to that item.
@@ -270,7 +274,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.0.2...HEAD
+[4.0.2]: https://github.com/SweaDev/ghostify/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/SweaDev/ghostify/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/SweaDev/ghostify/compare/v3.3.0...v4.0.0
 [3.3.0]: https://github.com/SweaDev/ghostify/compare/v3.2.0...v3.3.0
