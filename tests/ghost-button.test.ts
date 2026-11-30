@@ -358,6 +358,31 @@ describe('action tray', () => {
     gb.destroy();
   });
 
+  it('tray buttons haunt the item on hover, and while a tap keeps one selected', () => {
+    const { gb, btn, items } = trayed();
+    const aura = gb.host.shadowRoot?.querySelector('.aura') as HTMLElement;
+    const haunted = () => aura.classList.contains('haunt');
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    const [a, b] = items as [HTMLButtonElement, HTMLButtonElement];
+    const ptr = (el: Element, type: string, pointerType: string) =>
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType }));
+    ptr(a, 'pointerenter', 'mouse');
+    expect(haunted()).toBe(true);
+    ptr(a, 'pointerleave', 'mouse');
+    expect(haunted()).toBe(false);
+    // A first tap selects b; the item stays haunted once the finger lifts.
+    ptr(b, 'pointerenter', 'touch');
+    ptr(b, 'pointerdown', 'touch');
+    b.click();
+    ptr(b, 'pointerleave', 'touch');
+    expect(gb.trayOpen).toBe(true);
+    expect(haunted()).toBe(true);
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(gb.trayOpen).toBe(false);
+    expect(haunted()).toBe(false);
+    gb.destroy();
+  });
+
   it('a mouse press on a hovered tray button runs it at once', async () => {
     const { gb, btn, items, item, onAction } = trayed();
     btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
