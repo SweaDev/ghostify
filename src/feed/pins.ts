@@ -1,8 +1,16 @@
 import { DEFAULT_ACTIONS, type LabelStyle } from '../store/actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
-import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from '../ui/button-look';
+import {
+  BUTTON_CSS,
+  glyphSvg,
+  LABEL_CSS,
+  labelRoom,
+  labelVars,
+  styleVars,
+} from '../ui/button-look';
 import { buttonSpot, EDGE, GAP } from './ghost-button';
+import { labelReveal } from './label-reveal';
 
 const CSS = `
 :host { all: initial; }
@@ -47,6 +55,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
   const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
   const vars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
   const pins = new Map<string, { el: Element; slot: HTMLElement }>();
+  const reveal = labelReveal(label.show);
 
   const place = (el: Element, slot: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -55,19 +64,18 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     slot.classList.toggle('off', off);
     if (off) return;
     const { top, left } = buttonSpot(doc, r, placement, look.size);
-    const btn = slot.querySelector('.gb') as HTMLElement;
     const toLeft = placement.corner.endsWith('right');
-    const w = slot.getBoundingClientRect().width || look.size;
-    slot.style.left = `${toLeft ? left - GAP - w : left + look.size + GAP}px`;
+    slot.style.left = `${toLeft ? left - GAP - look.size : left + look.size + GAP}px`;
     slot.style.top = `${top}px`;
-    // The label sits above (below when there's no room); the button lines up with the ghost button.
-    slot.classList.remove('below');
-    const b = btn.getBoundingClientRect();
-    const s = slot.getBoundingClientRect();
-    const above = s.height ? b.top - s.top : 0;
-    if (top - above < EDGE) slot.classList.add('below');
-    else slot.style.top = `${top - above}px`;
+    // The label floats above the button (below when there's no room).
+    slot.classList.toggle('below', top - labelRoom(label) < EDGE);
   };
+
+  // A press outside the pins hides a label a tap revealed.
+  const onDocDown = (e: Event) => {
+    if (!e.composedPath().includes(host)) reveal.reset();
+  };
+  doc.addEventListener('pointerdown', onDocDown, true);
 
   let frame = 0;
   const onScroll = () => {
@@ -104,10 +112,12 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
       b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        opts.onClick(id, action.id);
+        // A tap on a pin whose label wasn't showing only reveals it; the next tap undoes.
+        if (!reveal.swallow(b)) opts.onClick(id, action.id);
       });
       slot.append(lbl, b);
       root.append(slot);
+      reveal.add(slot, b);
       pins.set(id, { el, slot });
       place(el, slot);
     },
@@ -119,6 +129,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     },
     destroy() {
       cancelAnimationFrame(frame);
+      doc.removeEventListener('pointerdown', onDocDown, true);
       doc.removeEventListener('scroll', onScroll, { capture: true });
       doc.defaultView?.removeEventListener('resize', onScroll);
       host.remove();
