@@ -11,7 +11,7 @@ import {
   styleVars,
 } from '../ui/button-look';
 import { clickMs } from '../ui/button-motion';
-import { labelReveal } from './label-reveal';
+import { focusVisible, labelReveal } from './label-reveal';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
 export const EDGE = 8;
@@ -190,6 +190,9 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let busy = false;
   let trayOpen = false;
+  /** The ghost button is hovered or focused; the tray button hovered, focused or tapped. */
+  let overBtn = false;
+  let overTray: Element | undefined;
   let pressTimer: ReturnType<typeof setTimeout> | undefined;
   /** The click that ends a long press only opens the tray. */
   let swallowClick = false;
@@ -237,6 +240,8 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     if (!trayOpen) return;
     trayOpen = false;
     reveal.reset();
+    overTray = undefined;
+    haunt();
     tray.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
   };
@@ -256,8 +261,18 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     btn.classList.remove('on', 'out');
     aura.classList.remove('haunt', 'vanish', 'lift');
   }
-  const haunt = (on: boolean) => {
-    if (look.aura && !busy && target) aura.classList.toggle('haunt', on);
+  const haunt = () => {
+    if (look.aura && !busy && target) aura.classList.toggle('haunt', overBtn || !!overTray);
+  };
+  const hauntBtn = (on: boolean) => {
+    overBtn = on;
+    haunt();
+  };
+  const hauntTray = (b: HTMLElement, on: boolean) => {
+    if (on) overTray = b;
+    // A tapped (selected) tray button keeps the item haunted after the finger lifts.
+    else if (overTray === b && !b.parentElement?.classList.contains('sel')) overTray = undefined;
+    haunt();
   };
 
   const onOver = (e: Event) => {
@@ -387,10 +402,17 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   tray.addEventListener('keydown', onTrayKey);
   doc.addEventListener('pointerdown', onDocDown, true);
   doc.addEventListener('keydown', onDocKey);
-  btn.addEventListener('pointerenter', () => haunt(true));
-  btn.addEventListener('pointerleave', () => haunt(false));
-  btn.addEventListener('focus', () => haunt(true));
-  btn.addEventListener('blur', () => haunt(false));
+  btn.addEventListener('pointerenter', () => hauntBtn(true));
+  btn.addEventListener('pointerleave', () => hauntBtn(false));
+  btn.addEventListener('focus', () => hauntBtn(true));
+  btn.addEventListener('blur', () => hauntBtn(false));
+  for (const b of items) {
+    for (const t of ['pointerenter', 'pointerdown'])
+      b.addEventListener(t, () => hauntTray(b, true));
+    // Only keyboard focus haunts: the tray focuses its first button when it opens.
+    b.addEventListener('focus', () => focusVisible(b) && hauntTray(b, true));
+    for (const t of ['pointerleave', 'blur']) b.addEventListener(t, () => hauntTray(b, false));
+  }
 
   return {
     host,
