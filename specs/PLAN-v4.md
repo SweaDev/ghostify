@@ -82,3 +82,4 @@ interface ActionSettings { list: TopAction[]; tray: string[]; siteTrays: Record<
 - F17: Bulk actions run one item at a time through the background, and their Undo undoes each item's last action.
 - F18: dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, MIT) reorders Later, with its keyboard sensor for keyboard users.
 - F19: An open tray follows the pointer: hovering another feed item moves the ghost button and its open tray there (its actions then act on that item); off the items, it stays where it is (v4.0.1).
+- F20: The toolbar icon (16 and 32 px) is the same mark redrawn to read at that size (full-bleed deeper tile, larger outlined ghost, bigger eyes, no gloss or sparkles); 48 and 128 px keep the full mark. A WXT `build:done` hook replaces auto-icons' 16 and 32 px output, since auto-icons scales one image to every size (v4.0.2).
