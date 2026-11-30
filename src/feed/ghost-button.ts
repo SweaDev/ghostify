@@ -262,8 +262,13 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   };
 
   const onOver = (e: Event) => {
-    if (busy || trayOpen || e.composedPath().includes(host)) return;
+    if (busy || e.composedPath().includes(host)) return;
     const el = e.target instanceof Element ? opts.resolve(e.target) : undefined;
+    // An open tray follows the pointer to another item, and stays put elsewhere on the page.
+    if (trayOpen) {
+      if (el && el !== target) show(el);
+      return;
+    }
     if (el) show(el);
     else if (!overTarget(e)) hide();
   };
