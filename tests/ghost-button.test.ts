@@ -267,6 +267,29 @@ describe('action tray', () => {
     gb.destroy();
   });
 
+  it('moves the open tray to another hovered item, which its actions then act on', async () => {
+    const { gb, btn, tray, items, item, onAction } = trayed();
+    const next = document.createElement('li');
+    next.className = 'item';
+    next.innerHTML = '<p>next</p>';
+    next.getBoundingClientRect = () => new DOMRect(10, 200, 200, 100);
+    item.after(next);
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(gb.trayOpen).toBe(true);
+    over(next.querySelector('p') as Element);
+    expect(gb.target).toBe(next);
+    expect(gb.trayOpen).toBe(true);
+    expect(tray.classList.contains('open')).toBe(true);
+    expect(btn.style.top).toBe('208px');
+    expect(tray.style.top).toBe('208px');
+    // Off the items, the tray stays on the last one.
+    over(document.body);
+    expect(gb.target).toBe(next);
+    items[0]?.click();
+    await vi.waitFor(() => expect(onAction).toHaveBeenCalledWith(next, 'bookmark-hide'));
+    gb.destroy();
+  });
+
   it('a short press still ghostifies', async () => {
     const { gb, btn, onGhost } = trayed();
     press(btn);
