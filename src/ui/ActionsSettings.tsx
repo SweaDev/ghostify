@@ -254,7 +254,7 @@ function ActionCard(props: {
   );
 }
 
-/** The tray as it shows on a page: labeled ghost buttons. */
+/** The tray as it shows on a page; the first label stays shown so its look can be seen. */
 function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CSSProperties }) {
   if (!props.actions.length)
     return <p className="text-sm text-zinc-500">The tray is empty: a long press does nothing.</p>;
@@ -262,14 +262,14 @@ function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CS
     <div
       role="img"
       aria-label="Tray preview"
-      className={`flex flex-wrap items-end gap-1.5 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-900 ${
+      className={`flex flex-wrap items-end gap-1.5 rounded-xl bg-zinc-100 p-3 pt-9 dark:bg-zinc-900 ${
         props.label.show ? '' : 'nolabels'
       }`}
       style={{ ...props.style, ...(labelVars(props.label) as CSSProperties) }}
     >
       <style>{BUTTON_CSS + LABEL_CSS}</style>
-      {props.actions.map((a) => (
-        <span key={a.id} className="slot">
+      {props.actions.map((a, i) => (
+        <span key={a.id} className={i ? 'slot' : 'slot show'}>
           <span className="lbl">{a.label}</span>
           <span
             className="gb inline-block"
@@ -456,7 +456,10 @@ export function ActionsSettings() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Labels</h2>
-            <p className="text-sm text-zinc-500">Above each tray button, on every site.</p>
+            <p className="text-sm text-zinc-500">
+              Above a tray button while you hover it; on touch, the first tap shows it and the next
+              runs the action. On every site.
+            </p>
           </div>
           <span className="flex items-center gap-2 text-sm">
             <Switch
