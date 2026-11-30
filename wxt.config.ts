@@ -1,4 +1,6 @@
+import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
+import sharp from 'sharp';
 import { defineConfig } from 'wxt';
 import { feedgrabProxyOnly } from './build/feedgrab-proxy-only';
 
@@ -53,6 +55,14 @@ export default defineConfig({
     name: newtab ? 'ghostify-newtab' : 'ghostify',
   },
   hooks: {
+    // Runs after auto-icons: the toolbar sizes get their own art, tuned to read at 16 and 32 px.
+    'build:done': async (wxt) => {
+      for (const size of [16, 32]) {
+        const icon = sharp(resolve(wxt.config.root, `assets/icon-${size}.png`));
+        if (wxt.config.mode === 'development') icon.grayscale();
+        await icon.toFile(resolve(wxt.config.outDir, `icons/${size}.png`));
+      }
+    },
     'entrypoints:resolved': (_wxt, entrypoints) => {
       if (newtab) return;
       const i = entrypoints.findIndex((e) => e.name === 'newtab');
