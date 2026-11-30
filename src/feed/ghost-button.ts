@@ -5,11 +5,13 @@ import {
   BUTTON_CSS,
   glyphSvg,
   LABEL_CSS,
+  labelRoom,
   labelVars,
   motionClasses,
   styleVars,
 } from '../ui/button-look';
 import { clickMs } from '../ui/button-motion';
+import { labelReveal } from './label-reveal';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
 export const EDGE = 8;
@@ -46,11 +48,10 @@ ${LABEL_CSS}
 .btn { position: fixed; z-index: 2147483646; display: none; }
 .btn.on { display: block; }
 .tray {
-  position: fixed; z-index: 2147483646; display: none; gap: ${GAP}px; align-items: flex-end;
+  position: fixed; z-index: 2147483646; display: none; gap: ${GAP}px;
 }
 .tray.open { display: flex; }
 .tray.left { flex-direction: row-reverse; }
-.tray.below { align-items: flex-start; }
 .tray .gb { animation: none; }
 .aura {
   position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
@@ -157,6 +158,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   tray.setAttribute('aria-label', 'Ghostify actions');
   const trayVars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
   for (const [k, v] of Object.entries(trayVars)) tray.style.setProperty(k, v);
+  const reveal = labelReveal(label.show);
   const items = trayActions.map((a) => {
     const slot = doc.createElement('div');
     slot.className = 'slot';
@@ -173,6 +175,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     b.innerHTML = glyphSvg(look.glyph);
     slot.append(lbl, b);
     tray.append(slot);
+    reveal.add(slot, b);
     return b;
   });
   if (items.length) {
@@ -217,15 +220,10 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const goLeft = toLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
     tray.classList.toggle('left', goLeft);
     tray.style.left = `${goLeft ? left - GAP - w : left + size + GAP}px`;
-    // Labels sit above the tray buttons (below when there's no room); the buttons line up with
-    // the ghost button.
-    tray.classList.remove('below');
+    // The buttons line up with the ghost button; labels float above them (below when there's no
+    // room), so they never change the buttons' spacing.
     tray.style.top = `${top}px`;
-    const first = items[0]?.getBoundingClientRect();
-    const box = tray.getBoundingClientRect();
-    const above = first && box.height ? first.top - box.top : 0;
-    if (top - above < EDGE) tray.classList.add('below');
-    else tray.style.top = `${top - above}px`;
+    tray.classList.toggle('below', top - labelRoom(label) < EDGE);
   };
   const openTray = (focus = false) => {
     if (!items.length || !target || busy) return;
@@ -238,6 +236,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const closeTray = () => {
     if (!trayOpen) return;
     trayOpen = false;
+    reveal.reset();
     tray.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
   };
@@ -324,8 +323,10 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const onTrayClick = (e: Event) => {
     e.preventDefault();
     e.stopPropagation();
-    const id = (e.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action;
-    const a = trayActions.find((x) => x.id === id);
+    const b = (e.target as Element).closest<HTMLElement>('[data-action]');
+    // A tap on a button whose label wasn't showing only reveals it; the next tap runs it.
+    if (!b || reveal.swallow(b)) return;
+    const a = trayActions.find((x) => x.id === b.dataset.action);
     if (a) void fire((el) => opts.onAction?.(el, a.id), a.hides);
   };
   const cancelPress = () => {
