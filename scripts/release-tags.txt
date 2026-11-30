@@ -15,3 +15,4 @@ v4.0.0 508742288357c1ed817e0485b1d6b96498437a11 v4.0.0: Ghostify 4: actions made
 v4.0.1 7f2d1f5fb134db1e28ee339f8e9feead66867202 v4.0.1: an open action tray follows the pointer to the hovered feed item
 v4.0.2 bd58311c7bdacf61c56d8cd5e1e8439183dadec9 v4.0.2: a toolbar icon that is clear at 16 and 32 px
 v4.0.3 558a235f7fb30e9165196797d22c55ff13776043 v4.0.3: evenly spaced tray buttons; labels on hover or a first tap
+v4.0.4 dfb9ff9c49767ba39925c1547d8c15e8623e5d96 v4.0.4: tray buttons highlight the feed item like the ghost button
