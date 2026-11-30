@@ -60,7 +60,7 @@ export function labelReveal(enabled: boolean): LabelReveal {
 }
 
 /** Focus from the keyboard (not a click); engines without `:focus-visible` count none. */
-function focusVisible(el: Element) {
+export function focusVisible(el: Element) {
   try {
     return el.matches(':focus-visible');
   } catch {
