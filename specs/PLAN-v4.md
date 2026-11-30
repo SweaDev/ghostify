@@ -81,3 +81,4 @@ interface ActionSettings { list: TopAction[]; tray: string[]; siteTrays: Record<
 - F16: Tray and pin labels move below their buttons when the button sits at the top edge of the window, so they're never cut off.
 - F17: Bulk actions run one item at a time through the background, and their Undo undoes each item's last action.
 - F18: dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, MIT) reorders Later, with its keyboard sensor for keyboard users.
+- F19: An open tray follows the pointer: hovering another feed item moves the ghost button and its open tray there (its actions then act on that item); off the items, it stays where it is (v4.0.1).
