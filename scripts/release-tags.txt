@@ -12,3 +12,4 @@ v3.1.0 8ac7afbd5f007763446c6e5bc30dd6f72573366d v3.1.0: actions made of atomic s
 v3.2.0 ef72400a276507a9265cfd99fd78e8e157396542 v3.2.0: long-press action tray with labels (Bookmark, Bookmark only, Later, Snooze), pinned Bookmark only buttons, Undo
 v3.3.0 0e3f0ba297f814e302b563ab2c1bf06e2ba19726 v3.3.0: Inbox of the next Later items, Later in your own order (drag, keyboard, top/bottom), bulk actions with Undo
 v4.0.0 508742288357c1ed817e0485b1d6b96498437a11 v4.0.0: Ghostify 4: actions made of atomic actions, long-press tray with labels, Bookmarks, Inbox and Later order, bulk actions, Settings → Actions
+v4.0.1 7f2d1f5fb134db1e28ee339f8e9feead66867202 v4.0.1: an open action tray follows the pointer to the hovered feed item
