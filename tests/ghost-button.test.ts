@@ -323,13 +323,50 @@ describe('action tray', () => {
     gb.destroy();
   });
 
-  it('puts labels below the buttons when there is no room above', () => {
-    const { gb, btn, tray, items } = trayed();
-    tray.getBoundingClientRect = () => new DOMRect(0, 0, 100, 60);
-    (items[0] as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 30, 36, 36);
+  it('keeps labels out of the layout, below the buttons when there is no room above', () => {
+    const { gb, btn, tray, item } = trayed();
     btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    // Button top 28: a 12px label needs 21.2px above it, more than the 20px left above the edge.
     expect(tray.classList.contains('below')).toBe(true);
     expect(tray.style.top).toBe('28px');
+    item.getBoundingClientRect = () => new DOMRect(10, 200, 200, 100);
+    window.dispatchEvent(new Event('resize'));
+    return vi.waitFor(() => {
+      expect(tray.classList.contains('below')).toBe(false);
+      expect(tray.style.top).toBe('208px');
+      gb.destroy();
+    });
+  });
+
+  it('on touch, a first tap shows the label and selects; the next tap runs the action', async () => {
+    const { gb, btn, items, item, onAction } = trayed();
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    const tap = (b: HTMLElement) => {
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+      b.click();
+    };
+    const [a, b] = items as [HTMLButtonElement, HTMLButtonElement];
+    tap(a);
+    expect(a.parentElement?.className).toBe('slot show sel');
+    tap(b);
+    expect(a.parentElement?.className).toBe('slot');
+    expect(b.parentElement?.className).toBe('slot show sel');
+    expect(onAction).not.toHaveBeenCalled();
+    expect(gb.trayOpen).toBe(true);
+    tap(b);
+    await vi.waitFor(() => expect(onAction).toHaveBeenCalledWith(item, 'bookmark-only'));
+    gb.destroy();
+  });
+
+  it('a mouse press on a hovered tray button runs it at once', async () => {
+    const { gb, btn, items, item, onAction } = trayed();
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    const a = items[0] as HTMLButtonElement;
+    a.parentElement?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    expect(a.parentElement?.classList.contains('show')).toBe(true);
+    a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    a.click();
+    await vi.waitFor(() => expect(onAction).toHaveBeenCalledWith(item, 'bookmark-hide'));
     gb.destroy();
   });
 
