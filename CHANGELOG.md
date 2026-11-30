@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-11-30
+### Fixed
+- Tray buttons highlight the feed item they act on, like the ghost button.
+
 ## [4.0.3] - 2026-11-30
 ### Changed
 - Tray buttons keep an even gap: their labels float above them and show only on hover or keyboard focus.
@@ -279,7 +283,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.0.3...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.0.4...HEAD
+[4.0.4]: https://github.com/SweaDev/ghostify/compare/v4.0.3...v4.0.4
 [4.0.3]: https://github.com/SweaDev/ghostify/compare/v4.0.2...v4.0.3
 [4.0.2]: https://github.com/SweaDev/ghostify/compare/v4.0.1...v4.0.2
 [4.0.1]: https://github.com/SweaDev/ghostify/compare/v4.0.0...v4.0.1
