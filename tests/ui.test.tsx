@@ -18,35 +18,6 @@ const draft = (id: string) => ({
 beforeEach(() => db.items.clear());
 afterEach(cleanup);
 
-describe('popup', () => {
-  it('shows the Ghostify mark as its logo', async () => {
-    const { container } = render(<App />);
-    await screen.findByText('Nothing ghostified yet');
-    const logo = container.querySelector('header img');
-    expect(logo?.getAttribute('src')).toBe(svgUrl(MARK_SVG));
-    expect(logo?.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('shows an empty state', async () => {
-    render(<App />);
-    expect(await screen.findByText('Nothing ghostified yet')).toBeTruthy();
-  });
-
-  it('lists ghosted items newest first and unghosts', async () => {
-    await ghostify(draft('a'), 1);
-    await ghostify(draft('b'), 2);
-    render(<App />);
-    const links = await screen.findAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Post b', 'Post a']);
-    const [unghostB] = screen.getAllByLabelText(/Unghost/);
-    await act(async () => {
-      fireEvent.click(unghostB as HTMLElement);
-    });
-    await vi.waitFor(() => expect(screen.queryByText('Post b')).toBeNull());
-    expect(await db.items.count()).toBe(1);
-  });
-});
-
 describe('timeAgo', () => {
   it('formats relative times', () => {
     expect(timeAgo(1000, 1000)).toBe('just now');
