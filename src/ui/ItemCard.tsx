@@ -61,7 +61,7 @@ export function ItemCard(props: ItemCardProps) {
     <article
       className={`group flex gap-3 rounded-xl transition ${
         compact
-          ? 'p-2 hover:bg-zinc-50 dark:hover:bg-zinc-900'
+          ? 'flex-wrap gap-y-1 p-2 hover:bg-zinc-50 dark:hover:bg-zinc-900'
           : 'flex-wrap border border-transparent p-2.5 hover:border-zinc-200 sm:flex-nowrap hover:bg-white hover:shadow-sm dark:hover:border-zinc-800 dark:hover:bg-zinc-900/60'
       }`}
     >
@@ -116,7 +116,9 @@ export function ItemCard(props: ItemCardProps) {
         {!compact && <Tags tags={item.tags} active={props.activeTag} onTag={props.onTag} />}
       </div>
       <div
-        className={`flex shrink-0 items-start gap-0.5 ${compact ? '' : 'max-sm:w-full max-sm:justify-end sm:opacity-60 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'}`}
+        // Compact (popup) cards show their actions on hover or focus, in a row of their own under
+        // the text, so titles keep their width.
+        className={`shrink-0 items-start gap-0.5 ${compact ? 'hidden w-full flex-wrap justify-end group-focus-within:flex group-hover:flex' : 'flex max-sm:w-full max-sm:justify-end sm:opacity-60 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100'}`}
       >
         {actions}
         {onUnghost && (
