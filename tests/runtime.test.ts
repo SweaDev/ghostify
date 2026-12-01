@@ -4,7 +4,7 @@ import { setPicking } from '@/src/feed/reveal';
 import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
-import type { GhostDraft, GhostItem } from '@/src/store/db';
+import type { GhostDraft, GhostItem, ItemState } from '@/src/store/db';
 import { devtoDoc } from './devto-fixture';
 
 /** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
@@ -13,7 +13,7 @@ const PINNING = new Set(['bookmark-only']);
 function fakeApi(initial: string[] = []) {
   const ghosted = new Set(initial);
   const pins = new Map<string, string>();
-  const state = { ghostAll: false };
+  const state = { ghostAll: false, lists: {} as Record<string, ItemState> };
   const drafts: GhostDraft[] = [];
   const acts: string[] = [];
   const autos: GhostDraft[] = [];
@@ -32,6 +32,9 @@ function fakeApi(initial: string[] = []) {
       hidden: ids.filter((id) => state.ghostAll || ghosted.has(id)),
       pins: Object.fromEntries(
         ids.filter((id) => pins.has(id)).map((id) => [id, pins.get(id) as string]),
+      ),
+      states: Object.fromEntries(
+        ids.flatMap((id) => (state.lists[id] ? [[id, state.lists[id]]] : [])),
       ),
     }),
     act: async (d, actionId) => {
@@ -219,6 +222,27 @@ describe('feed runtime', () => {
     setPicking(document, false);
     expect(stories().every(isHidden)).toBe(true);
     expect(document.querySelector('[data-ghostify-veil]')).toBeNull();
+    rt.dispose();
+  });
+
+  it('labels each veiled item with its list', async () => {
+    const { api, state } = fakeApi();
+    state.ghostAll = true;
+    // The first story seen is in Later; the rest are Ghostified.
+    const rt = start({
+      ...api,
+      isGhosted: async (host, ids) => {
+        if (ids[0] && !Object.keys(state.lists).length) state.lists[ids[0]] = 'later';
+        return api.isGhosted(host, ids);
+      },
+    });
+    await vi.waitFor(() => expect(stories().every(isHidden)).toBe(true));
+    setPicking(document, true);
+    const root = document.querySelector('[data-ghostify-veil]')?.shadowRoot;
+    const labels = [...(root?.querySelectorAll('.hl-label') ?? [])].map((l) => l.textContent);
+    expect(labels.filter((l) => l === 'Later')).toHaveLength(1);
+    expect(labels.filter((l) => l === 'Ghostified')).toHaveLength(labels.length - 1);
+    setPicking(document, false);
     rt.dispose();
   });
 
