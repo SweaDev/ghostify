@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-01
+### Changed
+- The Ghostify page's tabs follow the popup: Inbox, Bookmarked, Ghostified, Later, Snoozed; it opens on Inbox.
+- "Bookmarks" is now "Bookmarked" wherever the list is named.
+
 ## [4.1.0] - 2026-12-01
 ### Added
 - Popup tabs: Inbox, Bookmarked and Ghostified, with Later and Snoozed under More, each with counts and card actions with Undo.
@@ -292,7 +297,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/SweaDev/ghostify/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/SweaDev/ghostify/compare/v4.0.4...v4.1.0
 [4.0.4]: https://github.com/SweaDev/ghostify/compare/v4.0.3...v4.0.4
 [4.0.3]: https://github.com/SweaDev/ghostify/compare/v4.0.2...v4.0.3
