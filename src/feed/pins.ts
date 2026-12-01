@@ -5,11 +5,11 @@ import {
   BUTTON_CSS,
   glyphSvg,
   LABEL_CSS,
-  labelRoom,
+  labelBelow,
   labelVars,
   styleVars,
 } from '../ui/button-look';
-import { buttonSpot, EDGE, GAP } from './ghost-button';
+import { buttonSpot, GAP } from './ghost-button';
 import { labelReveal } from './label-reveal';
 
 const CSS = `
@@ -67,8 +67,8 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     const toLeft = placement.corner.endsWith('right');
     slot.style.left = `${toLeft ? left - GAP - look.size : left + look.size + GAP}px`;
     slot.style.top = `${top}px`;
-    // The label floats above the button (below when there's no room).
-    slot.classList.toggle('below', top - labelRoom(label) < EDGE);
+    // The label floats on its side of the button (flipped when the window edge leaves no room).
+    slot.classList.toggle('below', labelBelow(label, top, look.size, vh));
   };
 
   // A press outside the pins hides a label a tap revealed.
