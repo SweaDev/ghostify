@@ -1,67 +1,31 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Activity, ExternalLink, Pause, Settings, Undo2, X } from 'lucide-react';
+import { Activity, Pause, Settings, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { sendMessage } from '../messaging';
 import type { TopAction } from '../store/actions';
 import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
-import {
-  expireSnoozes,
-  listLater,
-  rescue,
-  restore,
-  setState,
-  snapshot,
-  unghost,
-} from '../store/items';
+import { expireSnoozes, listLater, restore, snapshot, unghost } from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
-import { ActionMenu } from './ActionMenu';
 import { AiActivity } from './AiActivity';
 import { BulkBar } from './BulkBar';
+import { EMPTY, type View } from './empty-states';
 import { FilterBar, type Filters } from './FilterBar';
-import { timeAgo } from './format';
 import { GhostIcon, GhostMark } from './GhostIcon';
-import { IconButton } from './ItemCard';
 import { ItemDetail, type ViewerTab } from './ItemDetail';
 import { ItemList } from './ItemList';
 import { LaterList } from './LaterList';
-import { openUrl, viewerHash } from './open';
+import { viewerHash } from './open';
 import { RekeyBanner } from './RekeyBanner';
-import { SnoozeMenu } from './SnoozeMenu';
 import { sortItems } from './sort';
 import { Tabs } from './Tabs';
 import { useToast } from './Toast';
 import { useActiveCount, useAiPaused } from './useAi';
 import { useDialogFocus } from './useDialogFocus';
+import { useItemActions } from './useItemActions';
 import { useCounts, useHosts, useItems } from './useItems';
 import { useSettings } from './useSettings';
-
-/** A tab of the Ghostify page: a state, or Inbox (the first Later items). */
-type View = ItemState | 'inbox';
-
-const EMPTY: Record<View, { title: string; hint: string }> = {
-  inbox: {
-    title: 'Inbox zero',
-    hint: 'The first items of Later wait here. Deal with one and the next comes in.',
-  },
-  ghost: {
-    title: 'No ghosts here',
-    hint: 'Hover a post on a supported site and click the ghost to hide it.',
-  },
-  bookmark: {
-    title: 'No bookmarks yet',
-    hint: 'Long-press the ghost on a post and pick Bookmark.',
-  },
-  later: {
-    title: 'Nothing saved for later',
-    hint: 'Long-press the ghost on a post and pick Later.',
-  },
-  snoozed: {
-    title: 'Nothing snoozed',
-    hint: 'Snoozed posts show on the site again when time is up.',
-  },
-};
 
 function HeaderButton(props: {
   label: string;
@@ -270,16 +234,6 @@ function Feed() {
   const opened = openKey && live?.key === openKey ? live : listed;
   const closeDetail = useCallback(() => setOpenKey(undefined), []);
   const toast = useToast();
-  const remove = async (item: GhostItem) => {
-    const snap = await snapshot(item.key);
-    await unghost(item.key);
-    if (snap)
-      toast.show('Unghostified. It shows on the site again.', {
-        label: 'Undo',
-        run: () => void restore(snap),
-      });
-  };
-
   // Snoozes also expire while this page is open (the background checks every few minutes).
   useEffect(() => {
     void expireSnoozes();
@@ -289,17 +243,9 @@ function Feed() {
 
   const now = Date.now();
   const topActions = settings?.actions.list ?? DEFAULT_SETTINGS.actions.list;
-  const run = async (item: GhostItem, action: TopAction) => {
-    try {
-      const r = await sendMessage('runAction', { key: item.key, actionId: action.id });
-      toast.show(r.item ? `${action.label}: done` : `${action.label}: removed`, {
-        label: 'Undo',
-        run: () => void sendMessage('undoAction', { key: item.key }),
-      });
-    } catch (e) {
-      toast.show(`${action.label} failed: ${(e as Error).message}`);
-    }
-  };
+  const { remove, actions: cardActions, note: cardNote } = useItemActions(toast, topActions);
+  const actions = (item: GhostItem) => cardActions(item, inbox);
+  const note = (item: GhostItem) => cardNote(item, now);
   /** The shown items that are selected (items that left the list drop out). */
   const shownItems = (inbox ? inboxItems : items) ?? [];
   const picked = shownItems.filter((i) => selected.has(i.key));
@@ -326,33 +272,6 @@ function Feed() {
       run: () => snaps.forEach((x) => void restore(x)),
     });
   };
-  const actions = (item: GhostItem) => (
-    <>
-      {item.auto && (
-        <IconButton label="Not this (keep it on the site)" onClick={() => void rescue(item.key)}>
-          <Undo2 className="size-4" />
-        </IconButton>
-      )}
-      <ActionMenu item={item} actions={topActions} all={inbox} onRun={(i, a) => void run(i, a)} />
-      <SnoozeMenu onSnooze={(until) => void setState(item.key, 'snoozed', until)} />
-      {item.url && (
-        <IconButton label="Open original" onClick={() => openUrl(item.url as string, 'tab')}>
-          <ExternalLink className="size-4" />
-        </IconButton>
-      )}
-    </>
-  );
-  const note = (i: GhostItem) =>
-    i.state === 'snoozed' && i.snoozeUntil
-      ? `Shows again ${timeAgo(i.snoozeUntil, now)}`
-      : i.auto
-        ? `Auto-ghostified: ${i.auto.criteria}`
-        : i.state === 'bookmark'
-          ? i.pin
-            ? 'Shown on the site'
-            : 'Hidden on the site'
-          : null;
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-ghost-50/60 to-transparent dark:from-ghost-900/20">
       <header className="sticky top-0 z-10 border-zinc-200/70 border-b bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
