@@ -1,5 +1,5 @@
-import { DEFAULT_ACTIONS, type LabelStyle } from '../store/actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
   BUTTON_CSS,
@@ -51,7 +51,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
   root.append(style);
   doc.documentElement.append(host);
   const look = opts.style ?? DEFAULT_BUTTON_STYLE;
-  const label = opts.label ?? DEFAULT_ACTIONS.label;
+  const label = opts.label ?? DEFAULT_LABEL_STYLE;
   const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
   const vars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
   const pins = new Map<string, { el: Element; slot: HTMLElement }>();
