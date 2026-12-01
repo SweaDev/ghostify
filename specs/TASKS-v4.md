@@ -158,7 +158,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T91
   Done: Appearance edits the label look from presets and fields, with previews, for all sites or one; Actions points there; tests pass.
 
-- [ ] T93: Docs and version 4.2.0
+- [x] T93: Docs and version 4.2.0
   Refs: specs/PLAN-v4.md L95
   Files: CHANGELOG.md, README.md, package.json
   Depends: T92
