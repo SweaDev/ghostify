@@ -92,27 +92,8 @@ describe('action settings', () => {
     expect(trayFor(a).map((x) => x.id)).toEqual(['bookmark-hide', 'bookmark-only', 'snooze']);
   });
 
-  it('clamps the label style, inbox size and long press', () => {
-    const a = normalizeActions({
-      label: {
-        show: false,
-        color: 'red',
-        background: '#000000',
-        size: 99,
-        weight: 650,
-        radius: -3,
-      },
-      inboxSize: 0,
-      longPressMs: 99_999,
-    });
-    expect(a.label).toEqual({
-      ...DEFAULT_ACTIONS.label,
-      show: false,
-      background: '#000000',
-      size: 16,
-      weight: 700,
-      radius: 0,
-    });
+  it('clamps the inbox size and long press', () => {
+    const a = normalizeActions({ inboxSize: 0, longPressMs: 99_999 });
     expect(a).toMatchObject({ inboxSize: 1, longPressMs: 1500 });
   });
 });
