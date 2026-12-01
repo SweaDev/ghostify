@@ -166,7 +166,7 @@ export function Dashboard() {
 function Feed() {
   const [activity, setActivity] = useState(false);
   const closeActivity = useCallback(() => setActivity(false), []);
-  const [tab, setTabState] = useState<View>('ghost');
+  const [tab, setTabState] = useState<View>('inbox');
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const setTab = (t: View) => {
     setTabState(t);
@@ -290,8 +290,8 @@ function Feed() {
                   label: 'Inbox',
                   count: counts && Math.min(counts.later, inboxSize),
                 },
+                { key: 'bookmark', label: 'Bookmarked', count: counts?.bookmark },
                 { key: 'ghost', label: 'Ghostified', count: counts?.ghost },
-                { key: 'bookmark', label: 'Bookmarks', count: counts?.bookmark },
                 { key: 'later', label: 'Later', count: counts?.later },
                 { key: 'snoozed', label: 'Snoozed', count: counts?.snoozed },
               ]}
