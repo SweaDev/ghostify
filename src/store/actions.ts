@@ -1,5 +1,5 @@
 import type { Params } from '../actions/define';
-import { color, num } from './button-style';
+import { num } from './button-style';
 
 /** One atomic action in a top-level action; `wait: false` starts it without waiting for it. */
 export interface ActionStep {
@@ -17,16 +17,6 @@ export interface TopAction {
   steps: ActionStep[];
 }
 
-/** The label above each tray button. */
-export interface LabelStyle {
-  show: boolean;
-  color: string;
-  background: string;
-  size: number;
-  weight: number;
-  radius: number;
-}
-
 export interface ActionSettings {
   /** Every top-level action; `ghostify` is the ghost button's own. */
   list: TopAction[];
@@ -34,7 +24,6 @@ export interface ActionSettings {
   tray: string[];
   /** Per-site trays (by site id) that replace `tray` on that site. */
   siteTrays: Record<string, string[]>;
-  label: LabelStyle;
   /** How many Later items show in Inbox. */
   inboxSize: number;
   /** How long a press opens the tray, in ms. */
@@ -45,9 +34,6 @@ export const GHOSTIFY = 'ghostify';
 export const MAX_TRAY = 8;
 export const MAX_LABEL = 24;
 export const ACTION_LIMITS = {
-  size: [9, 16],
-  weight: [400, 800],
-  radius: [0, 12],
   inboxSize: [1, 50],
   longPressMs: [250, 1500],
 } as const;
@@ -101,14 +87,6 @@ export const DEFAULT_ACTIONS: ActionSettings = {
   list: BUILTIN_ACTIONS,
   tray: ['bookmark-hide', 'bookmark-only', 'later', 'snooze'],
   siteTrays: {},
-  label: {
-    show: true,
-    color: '#ffffff',
-    background: '#1e1b4bdd',
-    size: 11,
-    weight: 600,
-    radius: 6,
-  },
   inboxSize: 5,
   longPressMs: 500,
 };
@@ -165,7 +143,6 @@ export function normalizeActions(v: unknown): ActionSettings {
     .filter((a): a is TopAction => !!a && !seen.has(a.id) && !!seen.add(a.id));
   for (const b of BUILTIN_ACTIONS) if (!seen.has(b.id)) list.push(b);
   const ids = new Set(list.map((a) => a.id));
-  const l = isObj(s.label) ? s.label : {};
   const L = ACTION_LIMITS;
   return {
     list,
@@ -175,14 +152,6 @@ export function normalizeActions(v: unknown): ActionSettings {
         .filter(([, t]) => Array.isArray(t))
         .map(([site, t]) => [site, normalizeTray(t, ids)]),
     ),
-    label: {
-      show: l.show !== false,
-      color: color(l.color, d.label.color),
-      background: color(l.background, d.label.background),
-      size: num(l.size, L.size, d.label.size),
-      weight: Math.round(num(l.weight, L.weight, d.label.weight) / 100) * 100,
-      radius: num(l.radius, L.radius, d.label.radius),
-    },
     inboxSize: Math.round(num(s.inboxSize, L.inboxSize, d.inboxSize)),
     longPressMs: Math.round(num(s.longPressMs, L.longPressMs, d.longPressMs)),
   };
