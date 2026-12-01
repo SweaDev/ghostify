@@ -1,19 +1,6 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { App } from '@/entrypoints/popup/App';
+import { cleanup } from '@testing-library/react';
 import { db } from '@/src/store/db';
-import { ghostify } from '@/src/store/items';
 import { duration, timeAgo } from '@/src/ui/format';
-import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
-
-const draft = (id: string) => ({
-  id,
-  host: 'dev.to',
-  siteId: 'devto',
-  view: 'loggedOut' as const,
-  title: `Post ${id}`,
-  excerpt: '',
-  url: `https://dev.to/x/${id}`,
-});
 
 beforeEach(() => db.items.clear());
 afterEach(cleanup);
