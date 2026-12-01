@@ -180,17 +180,25 @@ export async function expireSnoozes(now = Date.now()): Promise<number> {
 export async function feedState(
   host: string,
   ids: string[],
-): Promise<{ hidden: string[]; pins: Record<string, string> }> {
+): Promise<{
+  hidden: string[];
+  pins: Record<string, string>;
+  states: Record<string, ItemState>;
+}> {
   const found = await db.items.bulkGet(ids.map((id) => itemKey(host, id)));
   const hidden: string[] = [];
   const pins: Record<string, string> = {};
+  const states: Record<string, ItemState> = {};
   ids.forEach((id, n) => {
     const i = found[n];
     if (!i) return;
     if (i.pin) pins[id] = i.pin;
-    else hidden.push(id);
+    else {
+      hidden.push(id);
+      states[id] = i.state;
+    }
   });
-  return { hidden, pins };
+  return { hidden, pins, states };
 }
 
 function matchesText(item: GhostItem, text: string): boolean {
