@@ -132,7 +132,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T87
   Done: the popup shows Inbox, Bookmarked and Ghostified tabs and Later/Snoozed from More, with counts, empty states and card actions with Undo; tests pass.
 
-- [ ] T89: Docs and version 4.1.0
+- [x] T89: Docs and version 4.1.0
   Refs: specs/PLAN-v4.md L91
   Files: CHANGELOG.md, README.md, package.json
   Depends: T88
