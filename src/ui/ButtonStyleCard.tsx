@@ -33,7 +33,7 @@ export function ButtonPreview(props: { style: ButtonStyle; className?: string })
 }
 
 /** Backgrounds the button has to stand out on: a light page, a dark page and a photo. */
-const BACKDROPS: { label: string; className: string; line: string; text: string }[] = [
+export const BACKDROPS: { label: string; className: string; line: string; text: string }[] = [
   { label: 'Light page', className: 'bg-white', line: 'bg-zinc-200', text: 'text-zinc-400' },
   { label: 'Dark page', className: 'bg-zinc-900', line: 'bg-zinc-700', text: 'text-zinc-500' },
   {
@@ -123,17 +123,20 @@ function MotionSelect<K extends string>(props: {
   );
 }
 
-function Range(props: {
+export function Range(props: {
   label: string;
   value: number;
   range: readonly [number, number];
   unit: string;
   scale?: number;
+  /** Finer steps than 1 (e.g. 0.5 px); shown with one decimal. */
+  step?: number;
   disabled?: boolean;
   onChange(n: number): void;
 }) {
   const id = useId();
   const k = props.scale ?? 1;
+  const shown = props.step ? Math.round(props.value * k * 10) / 10 : Math.round(props.value * k);
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
       <label htmlFor={id} className="text-zinc-600 dark:text-zinc-300">
@@ -145,13 +148,14 @@ function Range(props: {
           type="range"
           min={props.range[0] * k}
           max={props.range[1] * k}
-          value={Math.round(props.value * k)}
+          step={props.step}
+          value={shown}
           disabled={props.disabled}
           onChange={(e) => props.onChange(e.target.valueAsNumber / k)}
           className="w-28 accent-ghost-500"
         />
         <span className="w-11 text-right text-xs text-zinc-500 tabular-nums">
-          {Math.round(props.value * k)}
+          {shown}
           {props.unit}
         </span>
       </span>
@@ -159,7 +163,7 @@ function Range(props: {
   );
 }
 
-function Group(props: { title: string; children: ReactNode }) {
+export function Group(props: { title: string; children: ReactNode }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-800">
       <legend className="px-1 font-medium text-xs text-zinc-500 uppercase tracking-wide">
