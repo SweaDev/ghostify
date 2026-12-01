@@ -50,13 +50,15 @@ describe('items repository', () => {
     await ghostify(draft('b'));
     await ghostify(draft('c'));
     await patchItem('dev.to:c', { state: 'bookmark', pin: 'bookmark-only' });
+    await patchItem('dev.to:b', { state: 'later' });
     expect(await feedState('dev.to', ['a', 'b', 'c', 'd'])).toEqual({
       hidden: ['a', 'b'],
       pins: { c: 'bookmark-only' },
+      states: { a: 'ghost', b: 'later' },
     });
     await unghost('dev.to:a');
     expect((await feedState('dev.to', ['a', 'b'])).hidden).toEqual(['b']);
-    expect(await feedState('other.test', ['b'])).toEqual({ hidden: [], pins: {} });
+    expect(await feedState('other.test', ['b'])).toEqual({ hidden: [], pins: {}, states: {} });
   });
 
   it('patches items, removing undefined fields', async () => {
