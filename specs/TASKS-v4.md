@@ -137,3 +137,29 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T88
   Done: CHANGELOG 4.1.0 and links; README Updates, Latest and Features; version 4.1.0; build rule 5 from a clean state; tag v4.1.0.
+
+## Phase 19: Readable labels, global and per site (v4.2.0)
+
+- [ ] T90: Label style model
+  Refs: specs/PLAN-v4.md L94
+  Files: src/store/label-style.ts, src/store/settings.ts, src/store/actions.ts, tests/label-style.test.ts, tests/actions-settings.test.ts
+  Depends: T89
+  Done: label styles are normalized with outline, shadow and backdrop, stored globally and per site, and carried over from Actions; tests pass.
+
+- [ ] T91: Render the label look
+  Refs: specs/PLAN-v4.md L94
+  Files: src/ui/button-look.ts, src/feed/content.ts, src/feed/ghost-button.ts, src/feed/pins.ts, src/feed/runtime.ts, tests/ghost-button.test.ts
+  Depends: T90
+  Done: tray and pin labels draw the site's outline, shadow and backdrop; tests pass.
+
+- [ ] T92: Appearance → Labels
+  Refs: specs/PLAN-v4.md L93-95
+  Files: src/ui/ButtonStyleCard.tsx, src/ui/label-presets.ts, src/ui/LabelStyleCard.tsx, src/ui/AppearanceSettings.tsx, src/ui/ActionsSettings.tsx, tests/appearance-settings.test.tsx, tests/actions-settings-ui.test.tsx, tests/ui.test.tsx
+  Depends: T91
+  Done: Appearance edits the label look from presets and fields, with previews, for all sites or one; Actions points there; tests pass.
+
+- [ ] T93: Docs and version 4.2.0
+  Refs: specs/PLAN-v4.md L95
+  Files: CHANGELOG.md, README.md, package.json
+  Depends: T92
+  Done: CHANGELOG 4.2.0 and links; README Updates, Latest and Features; version 4.2.0; build rule 5 from a clean state; tag v4.2.0.
