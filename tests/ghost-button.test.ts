@@ -1,5 +1,6 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
+import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import type { ButtonPlacement } from '@/src/store/settings';
 
 function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
@@ -212,6 +213,7 @@ describe('action tray', () => {
       tray: TRAY,
       longPressMs: 20,
       label: {
+        ...DEFAULT_LABEL_STYLE,
         show: true,
         color: '#ffffff',
         background: '#000000',
