@@ -23,6 +23,11 @@ const draft = {
   url: 'https://dev.to/x/a',
 };
 const click = (el: HTMLElement) => act(async () => void fireEvent.click(el));
+/** The page opens on Inbox; these items are in Ghostified. */
+const openGhostified = async () => {
+  render(<Dashboard />);
+  await click(await screen.findByRole('tab', { name: /Ghostified/ }));
+};
 const aiOn = async () =>
   saveSettings(withDefaults({ ai: { ...(await getSettings()).ai, ...OLLAMA_AI, enabled: true } }));
 
@@ -53,7 +58,7 @@ describe('viewer', () => {
       text: 'Every value has an owner.',
       fetchedAt: Date.now(),
     });
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: 'Rust ownership' }));
     const dialog = await screen.findByRole('dialog');
     await click(within(dialog).getByRole('tab', { name: /Reader/ }));
@@ -63,7 +68,7 @@ describe('viewer', () => {
 
   it('asks to turn on AI, then summarizes and answers questions', async () => {
     await ghostify({ ...draft, url: undefined });
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: 'Rust ownership' }));
     await click(screen.getByRole('tab', { name: /Ask AI/ }));
     expect(screen.getByRole('button', { name: 'Open AI settings' })).toBeTruthy();
@@ -71,7 +76,7 @@ describe('viewer', () => {
 
     await aiOn();
     vi.spyOn(models, 'languageModel').mockReturnValue(streamModel(['Owners ', 'free memory.']));
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: 'Rust ownership' }));
     await click(screen.getByRole('tab', { name: /Ask AI/ }));
     await click(screen.getByRole('button', { name: 'Summarize' }));
@@ -96,7 +101,7 @@ describe('viewer', () => {
   it('opens the original in a new window', async () => {
     const create = vi.spyOn(fakeBrowser.windows, 'create').mockResolvedValue({} as never);
     await ghostify(draft);
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: 'Rust ownership' }));
     await click(screen.getByLabelText('Open original in a new window'));
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ url: draft.url }));
