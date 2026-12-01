@@ -5,7 +5,9 @@ import type { ButtonStyle } from '../store/button-style';
 import {
   DEFAULT_LABEL_STYLE,
   LABEL_LIMITS,
+  LABEL_POSITIONS,
   LABEL_SHADOWS,
+  type LabelPosition,
   type LabelShadow,
   type LabelStyle,
 } from '../store/label-style';
@@ -33,7 +35,12 @@ function Tray(props: { label: LabelStyle; button: ButtonStyle; text: string; siz
   const button = { ...props.button, size: props.size ?? 30, opacity: 1 };
   const vars = { ...styleVars(button), ...labelVars(props.label) } as CSSProperties;
   return (
-    <span className={`inline-flex gap-1.5 ${props.label.show ? '' : 'nolabels'}`} style={vars}>
+    <span
+      className={`inline-flex gap-1.5 ${props.label.show ? '' : 'nolabels'} ${
+        props.label.position === 'below' ? 'below' : ''
+      }`}
+      style={vars}
+    >
       {['first', 'second', 'third'].map((slot) => (
         <span key={slot} className={`slot${slot === 'first' ? ' show' : ''}`}>
           {slot === 'first' && <span className="lbl">{props.text}</span>}
@@ -62,7 +69,9 @@ function Preview(props: { label: LabelStyle; button: ButtonStyle }) {
             <div className={`h-2 w-11/12 rounded-full ${b.line}`} />
             <div className={`h-2 w-3/4 rounded-full ${b.line}`} />
           </div>
-          <div className="absolute top-9 right-3">
+          <div
+            className={`absolute right-3 ${props.label.position === 'below' ? 'top-3' : 'top-9'}`}
+          >
             <Tray label={props.label} button={props.button} text="Bookmark only" />
           </div>
           <figcaption className={`absolute bottom-1.5 left-3 text-[11px] ${b.text}`}>
@@ -83,7 +92,7 @@ export function LabelStyleCard(props: {
   button: ButtonStyle;
 }) {
   const { ui, setUi, site } = props;
-  const ids = { weight: useId(), shadow: useId() };
+  const ids = { weight: useId(), shadow: useId(), position: useId() };
   const override = site && ui.siteLabelStyles[site.id];
   const value = override || ui.labelStyle;
   const setOverride = (s?: LabelStyle) => {
@@ -252,6 +261,45 @@ export function LabelStyleCard(props: {
                 checked={value.blur}
                 label="Frosted backdrop"
                 onChange={(blur) => set({ blur })}
+              />
+            </div>
+          </Group>
+          <Group title="Position">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <label htmlFor={ids.position} className="text-zinc-600 dark:text-zinc-300">
+                Side
+              </label>
+              <select
+                id={ids.position}
+                value={value.position}
+                onChange={(e) => set({ position: e.target.value as LabelPosition })}
+                className={field}
+              >
+                {LABEL_POSITIONS.map((k) => (
+                  <option key={k} value={k}>
+                    {k === 'above' ? 'Above the button' : 'Below the button'}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Range
+              label="Distance"
+              unit="px"
+              range={LABEL_LIMITS.gap}
+              value={value.gap}
+              onChange={(gap) => set({ gap })}
+            />
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                <span className="block text-zinc-600 dark:text-zinc-300">Flip at the edge</span>
+                <span className="text-xs text-zinc-500">
+                  Moves the label to the other side when the window edge leaves no room.
+                </span>
+              </span>
+              <Switch
+                checked={value.flip}
+                label="Flip at the edge"
+                onChange={(flip) => set({ flip })}
               />
             </div>
           </Group>
