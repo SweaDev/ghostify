@@ -163,3 +163,17 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T92
   Done: CHANGELOG 4.2.0 and links; README Updates, Latest and Features; version 4.2.0; build rule 5 from a clean state; tag v4.2.0.
+
+## Phase 20: Label position (v4.3.0)
+
+- [x] T94: Label side, distance and edge flip
+  Refs: specs/PLAN-v4.md L96
+  Files: src/store/label-style.ts, src/ui/button-look.ts, src/feed/ghost-button.ts, src/feed/pins.ts, src/ui/LabelStyleCard.tsx, tests/label-style.test.ts, tests/ghost-button.test.ts, tests/appearance-settings.test.tsx
+  Depends: T93
+  Done: labels sit above or below at the set distance, flipping at the window edge when on; Appearance → Labels sets them for all sites or one; tests pass.
+
+- [ ] T95: Docs and version 4.3.0
+  Refs: specs/PLAN-v4.md L96
+  Files: CHANGELOG.md, README.md, package.json
+  Depends: T94
+  Done: CHANGELOG 4.3.0 and links; README Updates, Latest and Features; version 4.3.0; build rule 5 from a clean state; tag v4.3.0.
