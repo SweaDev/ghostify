@@ -1,8 +1,8 @@
 import {
+  coloredGlyphSvg,
   GHOST_BODY,
   GHOST_GLYPH_SVG,
   MARK_SVG,
-  coloredGlyphSvg,
   STICKER_SVG,
   smallMarkSvg,
   svgUrl,
