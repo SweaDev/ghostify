@@ -6,7 +6,7 @@ import { defineAtomic } from '../define';
 export default defineAtomic({
   id: 'add-to-tab',
   label: 'Add to a tab',
-  description: 'Moves the item to Ghostified, Bookmarks or the end of Later.',
+  description: 'Moves the item to Ghostified, Bookmarked or the end of Later.',
   params: {
     tab: {
       type: 'select',
@@ -14,7 +14,7 @@ export default defineAtomic({
       default: 'ghost',
       options: [
         { value: 'ghost', label: 'Ghostified' },
-        { value: 'bookmark', label: 'Bookmarks' },
+        { value: 'bookmark', label: 'Bookmarked' },
         { value: 'later', label: 'Later' },
       ],
     },
