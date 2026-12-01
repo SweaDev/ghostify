@@ -114,7 +114,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
 
 ## Phase 18: Popup tabs and show hidden (v4.1.0)
 
-- [ ] T86: Veil labels by list
+- [x] T86: Veil labels by list
   Refs: specs/PLAN-v4.md L88
   Files: src/store/items.ts, src/messaging.ts, src/feed/api.ts, src/ui/ghost-art.ts, src/sites/highlight.ts, src/feed/reveal.ts, src/feed/runtime.ts, tests/items.test.ts, tests/handlers.test.ts, tests/ghost-art.test.ts, tests/runtime.test.ts
   Depends: T85
