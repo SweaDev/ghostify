@@ -24,6 +24,7 @@ describe('background handlers', () => {
     expect(await handlers.isGhosted({ host: 'dev.to', ids: ['a', 'b'] })).toEqual({
       hidden: ['a'],
       pins: {},
+      states: { a: 'ghost' },
     });
     expect((await handlers.setState({ key: item.key, state: 'later' })).state).toBe('later');
     expect((await handlers.listItems({ state: 'later' })).map((i) => i.key)).toEqual([item.key]);
@@ -37,6 +38,7 @@ describe('background handlers', () => {
     expect(await handlers.isGhosted({ host: 'dev.to', ids: ['a'] })).toEqual({
       hidden: [],
       pins: { a: 'bookmark-only' },
+      states: {},
     });
     const later = await handlers.runAction({ key: r.key, actionId: 'later' });
     expect(later.item).toMatchObject({ state: 'later' });
