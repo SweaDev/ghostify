@@ -26,6 +26,10 @@ const BLUSH =
  */
 export const GHOST_GLYPH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="g-body">${SHAPE}</g><g class="g-face">${FACE}</g></svg>`;
 
+/** The glyph in fixed colors, as a standalone SVG (e.g. for a CSS background). */
+export const coloredGlyphSvg = (body: string, face: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${body}">${SHAPE}</g><g fill="${face}">${FACE}</g></svg>`;
+
 /** Color-emoji fonts in platform order, so 👻 renders the same as elsewhere on the OS. */
 export const EMOJI_FONT =
   '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
