@@ -3,7 +3,7 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v4.1.0**](https://github.com/SweaDev/ghostify/tree/v4.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v4.1.0))
+Latest: [**v4.1.1**](https://github.com/SweaDev/ghostify/tree/v4.1.1) ([release](https://github.com/SweaDev/ghostify/releases/tag/v4.1.1))
 
 - The popup has tabs for Inbox, Bookmarked and Ghostified (Later and Snoozed under More), and a **Show hidden** button that shows hidden posts on the page under a labelled veil (v4.1).
 - Evenly spaced tray buttons whose labels show on hover, or on the first tap on touch screens (v4.0.3).
@@ -41,13 +41,13 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 - **Show hidden**: the eye button in the popup shows every post Ghostify hid, on every open page, blurred under a label with its list (Ghostified, Bookmarked, Later or Snoozed), until you click **Showing hidden** to hide them again. The ghost button keeps working on the other posts.
 - **The Ghostify page** has five tabs:
   - **Inbox** shows the first 5 items of Later. Bookmark, ghostify, snooze, send back to Later or unghostify each one, and the next comes in.
+  - **Bookmarked** is what you keep, hidden on the site or still shown there (**Bookmark only**), with AI summaries, tags and semantic search.
   - **Ghostified** is what you hid with the ghost button. It gets no AI work: it waits for you to decide what to do with each item.
-  - **Bookmarks** is what you keep, hidden on the site or still shown there (**Bookmark only**), with AI summaries, tags and semantic search.
   - **Later** is what you want to read, with AI work too, in your own order: drag an item's handle (or focus it and use the arrow keys), or **Move to top** / **Move to bottom**. New items go to the end.
   - **Snoozed** holds posts that show on the site again when the time is up.
 
-  Each item's buttons run the actions it isn't in yet (Ghostify, Bookmark, Bookmark only, Later, Snooze), with **Undo**. Tick items (or **Select all**) to run an action, or Unghostify, on all of them at once. Items you ghostified before v3.1 are in Bookmarks; items hidden by an auto rule stay in Ghostified.
-- **Actions** are made of small steps (hide, add to a tab, snooze, AI summary and tags, add to semantic search). Ghostify hides the item into Ghostified; Bookmark hides it into Bookmarks; Bookmark only keeps it on the site; Later adds it to the end of Later; Snooze hides it for 3 days.
+  Each item's buttons run the actions it isn't in yet (Ghostify, Bookmark, Bookmark only, Later, Snooze), with **Undo**. Tick items (or **Select all**) to run an action, or Unghostify, on all of them at once. Items you ghostified before v3.1 are in Bookmarked; items hidden by an auto rule stay in Ghostified.
+- **Actions** are made of small steps (hide, add to a tab, snooze, AI summary and tags, add to semantic search). Ghostify hides the item into Ghostified; Bookmark hides it into Bookmarked; Bookmark only keeps it on the site; Later adds it to the end of Later; Snooze hides it for 3 days.
 - **Settings → Actions** makes them yours:
   - rename any action, turn it off, change its steps (add, order, remove, set their options such as Snooze's days, and whether the next step waits for one or it runs in the background), duplicate it, reset a built-in one, or create your own;
   - choose the tray's buttons and their order (up to 8), for all sites or one site;
