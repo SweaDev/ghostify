@@ -246,6 +246,65 @@ describe('feed runtime', () => {
     rt.dispose();
   });
 
+  it('shows hidden items under the veil while show hidden is on, and hides them again', async () => {
+    const { api, drafts } = fakeApi();
+    // The first story seen is hidden (Ghostified); the rest stay.
+    let first: string | undefined;
+    const rt = start({
+      ...api,
+      isGhosted: async (host, ids) => {
+        first ??= ids[0];
+        const s = await api.isGhosted(host, ids);
+        return { ...s, hidden: ids.filter((id) => id === first || s.hidden.includes(id)) };
+      },
+    });
+    const [a, b] = stories() as [HTMLElement, HTMLElement];
+    await vi.waitFor(() => expect(isHidden(a)).toBe(true));
+    const veils = () =>
+      document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost') ??
+      [];
+
+    rt.setShowHidden(true);
+    expect(isHidden(a)).toBe(false);
+    expect(veils()).toHaveLength(1);
+    // The button skips the veiled item but works on the others.
+    a.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(button().classList.contains('on')).toBe(false);
+    b.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(button().classList.contains('on')).toBe(true);
+    button().click();
+    // Ghostified while showing: it stays on the page, veiled.
+    await vi.waitFor(() => expect(drafts).toHaveLength(1));
+    await vi.waitFor(() => expect(veils()).toHaveLength(2));
+    expect(isHidden(b)).toBe(false);
+
+    rt.setShowHidden(false);
+    expect(isHidden(a)).toBe(true);
+    expect(isHidden(b)).toBe(true);
+    expect(document.querySelector('[data-ghostify-veil]')).toBeNull();
+    rt.dispose();
+  });
+
+  it('starts with hidden items shown when show hidden is on', async () => {
+    const { api, state } = fakeApi();
+    state.ghostAll = true;
+    const rt = startFeedRuntime({
+      doc: document,
+      url: 'https://dev.to/',
+      sites: [DEVTO_SITE],
+      api,
+      showHidden: true,
+    });
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost')
+          .length,
+      ).toBeGreaterThanOrEqual(stories().length),
+    );
+    expect(stories().some(isHidden)).toBe(false);
+    rt.dispose();
+  });
+
   it('starts veiled when the picker is already open', async () => {
     const { api, state } = fakeApi();
     state.ghostAll = true;
