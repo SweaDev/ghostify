@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-01
+### Added
+- Popup tabs: Inbox, Bookmarked and Ghostified, with Later and Snoozed under More, each with counts and card actions with Undo.
+- Show hidden: a popup button that shows every hidden post on every open page under the Ghostify veil until clicked again.
+
+### Changed
+- The veil labels each hidden post with its list (Ghostified, Bookmarked, Later, Snoozed), after the Ghostify icon.
+- Popup cards show their actions on hover, in a row under the title.
+
 ## [4.0.4] - 2026-11-30
 ### Fixed
 - Tray buttons highlight the feed item they act on, like the ghost button.
@@ -283,7 +292,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.0.4...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/SweaDev/ghostify/compare/v4.0.4...v4.1.0
 [4.0.4]: https://github.com/SweaDev/ghostify/compare/v4.0.3...v4.0.4
 [4.0.3]: https://github.com/SweaDev/ghostify/compare/v4.0.2...v4.0.3
 [4.0.2]: https://github.com/SweaDev/ghostify/compare/v4.0.1...v4.0.2
