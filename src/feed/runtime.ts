@@ -9,9 +9,10 @@ import {
 import { withSiteParams } from '../sites/links';
 import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
 import { hasRequired, offStructure } from '../sites/structure';
-import { GHOSTIFY, hidesItem, type LabelStyle, type TopAction } from '../store/actions';
+import { GHOSTIFY, hidesItem, type TopAction } from '../store/actions';
 import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
+import type { LabelStyle } from '../store/label-style';
 import type { ButtonPlacement } from '../store/settings';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
