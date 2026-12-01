@@ -4,6 +4,10 @@ import { color, num } from './button-style';
 export const LABEL_SHADOWS = ['none', 'soft', 'strong'] as const;
 export type LabelShadow = (typeof LABEL_SHADOWS)[number];
 
+/** Which side of its button the label sits on. */
+export const LABEL_POSITIONS = ['above', 'below'] as const;
+export type LabelPosition = (typeof LABEL_POSITIONS)[number];
+
 /** How the label above a tray or pinned button looks. */
 export interface LabelStyle {
   show: boolean;
@@ -18,6 +22,11 @@ export interface LabelStyle {
   shadow: LabelShadow;
   /** Blurs what's behind the label (a frosted backdrop). */
   blur: boolean;
+  position: LabelPosition;
+  /** Distance from the button, in px. */
+  gap: number;
+  /** Moves the label to the other side when the window edge leaves no room. */
+  flip: boolean;
 }
 
 export const LABEL_LIMITS = {
@@ -25,6 +34,7 @@ export const LABEL_LIMITS = {
   weight: [400, 800],
   radius: [0, 12],
   outlineWidth: [0, 4],
+  gap: [0, 16],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /** Midnight ring: a dark pill with a light outline and a soft shadow, readable on any page. */
@@ -39,6 +49,9 @@ export const DEFAULT_LABEL_STYLE: LabelStyle = {
   outlineWidth: 1.5,
   shadow: 'soft',
   blur: false,
+  position: 'above',
+  gap: 3,
+  flip: true,
 };
 
 /** A stored (possibly old, partial or hand-edited) label style made safe to write into CSS. */
@@ -57,6 +70,9 @@ export function normalizeLabel(v: unknown): LabelStyle {
     outlineWidth: num(s.outlineWidth, L.outlineWidth, d.outlineWidth),
     shadow: LABEL_SHADOWS.includes(s.shadow as LabelShadow) ? (s.shadow as LabelShadow) : d.shadow,
     blur: typeof s.blur === 'boolean' ? s.blur : d.blur,
+    position: s.position === 'below' ? 'below' : 'above',
+    gap: num(s.gap, L.gap, d.gap),
+    flip: typeof s.flip === 'boolean' ? s.flip : d.flip,
   };
 }
 
