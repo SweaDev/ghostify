@@ -111,3 +111,29 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T84
   Done: CHANGELOG 4.0.0 and links; README Updates, Latest, Features (actions, tray, tabs, Inbox) and Project docs (v4 current, v3 done); version 4.0.0; build rule 5 from a clean state; tag v4.0.0.
+
+## Phase 18: Popup tabs and show hidden (v4.1.0)
+
+- [ ] T86: Veil labels by list
+  Refs: specs/PLAN-v4.md L88
+  Files: src/store/items.ts, src/messaging.ts, src/feed/api.ts, src/ui/ghost-art.ts, src/sites/highlight.ts, src/feed/reveal.ts, src/feed/runtime.ts, tests/items.test.ts, tests/handlers.test.ts, tests/ghost-art.test.ts, tests/runtime.test.ts
+  Depends: T85
+  Done: veiled items show their list after the Ghostify glyph; tests pass.
+
+- [ ] T87: Show hidden
+  Refs: specs/PLAN-v4.md L89
+  Files: src/store/show-hidden.ts, src/feed/runtime.ts, src/feed/content.ts, entrypoints/popup/App.tsx, tests/show-hidden.test.ts, tests/runtime.test.ts
+  Depends: T86
+  Done: the popup's eye button shows every hidden item under the veil on every open page until clicked again; the button and pins still work on other items; tests pass.
+
+- [ ] T88: Popup tabs
+  Refs: specs/PLAN-v4.md L90-91
+  Files: src/ui/empty-states.ts, src/ui/useItemActions.ts, src/ui/Dashboard.tsx, src/ui/PopupTabs.tsx, entrypoints/popup/App.tsx, tests/popup.test.tsx
+  Depends: T87
+  Done: the popup shows Inbox, Bookmarked and Ghostified tabs and Later/Snoozed from More, with counts, empty states and card actions with Undo; tests pass.
+
+- [ ] T89: Docs and version 4.1.0
+  Refs: specs/PLAN-v4.md L91
+  Files: CHANGELOG.md, README.md, package.json
+  Depends: T88
+  Done: CHANGELOG 4.1.0 and links; README Updates, Latest and Features; version 4.1.0; build rule 5 from a clean state; tag v4.1.0.
