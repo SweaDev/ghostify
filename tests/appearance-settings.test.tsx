@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
+import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { GeneralSettings } from '@/src/ui/GeneralSettings';
@@ -19,6 +20,8 @@ describe('appearance settings', () => {
       siteGhostButtons: {},
       buttonStyle: DEFAULT_SETTINGS.ui.buttonStyle,
       siteButtonStyles: {},
+      labelStyle: DEFAULT_LABEL_STYLE,
+      siteLabelStyles: {},
       sort: DEFAULT_SETTINGS.ui.sort,
       semantic: false,
     });
@@ -181,6 +184,87 @@ describe('appearance settings', () => {
       expect(ui.buttonStyle).toEqual(DEFAULT_BUTTON_STYLE);
     });
     expect(screen.getByRole('option', { name: 'DEV (own look)' })).toBeTruthy();
+  });
+
+  it('styles labels from a preset and its fields, previews them, and resets them', async () => {
+    render(<AppearanceSettings />);
+    const midnight = await screen.findByRole('button', { name: 'Midnight ring labels' });
+    expect(midnight.getAttribute('aria-pressed')).toBe('true');
+    for (const page of ['light page', 'dark page', 'photo'])
+      expect(screen.getByRole('figure', { name: `Labels on the ${page}` }).textContent).toContain(
+        'Bookmark only',
+      );
+    await act(
+      async () =>
+        void fireEvent.click(screen.getByRole('button', { name: 'High contrast labels' })),
+    );
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.labelStyle).toMatchObject({
+        background: '#000000',
+        outlineWidth: 2,
+        shadow: 'strong',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('Text size'), { target: { value: '14' } });
+    fireEvent.change(screen.getByLabelText('Text weight'), { target: { value: '800' } });
+    fireEvent.change(screen.getByLabelText('Outline width'), { target: { value: '3.5' } });
+    fireEvent.change(screen.getByLabelText('Shadow'), { target: { value: 'none' } });
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Frosted backdrop' })),
+    );
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Show labels' })),
+    );
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.labelStyle).toMatchObject({
+        size: 14,
+        weight: 800,
+        outlineWidth: 3.5,
+        shadow: 'none',
+        blur: true,
+        show: false,
+      }),
+    );
+    await act(
+      async () => void fireEvent.click(screen.getByRole('button', { name: 'Reset labels' })),
+    );
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.labelStyle).toEqual(DEFAULT_LABEL_STYLE),
+    );
+  });
+
+  it('gives a site its own labels', async () => {
+    await sitesItem.setValue([
+      {
+        id: 'devto',
+        hostname: 'dev.to',
+        label: 'DEV',
+        enabled: true,
+        builtin: false,
+        profiles: [],
+        rules: [],
+      },
+    ]);
+    render(<AppearanceSettings />);
+    const scope = await screen.findByLabelText('Applies to');
+    await vi.waitFor(() => expect(screen.getByRole('option', { name: 'DEV' })).toBeTruthy());
+    fireEvent.change(scope, { target: { value: 'devto' } });
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Own labels on DEV' })),
+    );
+    await act(
+      async () => void fireEvent.click(screen.getByRole('button', { name: 'Light glass labels' })),
+    );
+    await vi.waitFor(async () => {
+      const { ui } = await getSettings();
+      expect(ui.siteLabelStyles.devto).toMatchObject({ color: '#1e1b4b', blur: true });
+      expect(ui.labelStyle).toEqual(DEFAULT_LABEL_STYLE);
+    });
+    expect(screen.getByRole('option', { name: 'DEV (own labels)' })).toBeTruthy();
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Own labels on DEV' })),
+    );
+    await vi.waitFor(async () => expect((await getSettings()).ui.siteLabelStyles).toEqual({}));
   });
 
   it('keeps the button placement when the theme changes', async () => {
