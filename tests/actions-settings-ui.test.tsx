@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { sitesItem } from '@/src/sites/registry';
-import { BUILTIN_ACTIONS, DEFAULT_ACTIONS } from '@/src/store/actions';
+import { BUILTIN_ACTIONS } from '@/src/store/actions';
 import { getSettings } from '@/src/store/settings';
 import { ActionsSettings } from '@/src/ui/ActionsSettings';
 
@@ -125,21 +125,18 @@ describe('Settings → Actions', () => {
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
   });
 
-  it('edits the label look, inbox size and long press', async () => {
+  it('edits the inbox size and long press, and points to Appearance for labels', async () => {
     render(<ActionsSettings />);
-    await screen.findByText('Labels');
-    fireEvent.change(screen.getByLabelText('Size (px)'), { target: { value: '14' } });
-    await click(screen.getByRole('switch', { name: 'Show labels' }));
+    const link = await screen.findByRole('link', { name: 'Appearance → Labels' });
+    expect(link.getAttribute('href')).toBe('#appearance');
+    expect(screen.queryByRole('switch', { name: 'Show labels' })).toBeNull();
     fireEvent.change(screen.getByLabelText('Items in Inbox (the first of Later)'), {
       target: { value: '8' },
     });
     fireEvent.change(screen.getByLabelText('Long press (ms)'), { target: { value: '9999' } });
     await vi.waitFor(async () => {
       const a = await saved();
-      expect(a.label).toMatchObject({ size: 14, show: false });
       expect(a).toMatchObject({ inboxSize: 8, longPressMs: 1500 });
     });
-    await click(screen.getByRole('button', { name: /Reset labels/ }));
-    await vi.waitFor(async () => expect((await saved()).label).toEqual(DEFAULT_ACTIONS.label));
   });
 });
