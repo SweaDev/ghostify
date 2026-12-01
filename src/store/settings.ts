@@ -2,6 +2,7 @@ import { storage } from 'wxt/utils/storage';
 import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
 import { type ActionSettings, DEFAULT_ACTIONS, normalizeActions } from './actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
+import { DEFAULT_LABEL_STYLE, type LabelStyle, migrateLabel, normalizeLabel } from './label-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
 export type Provider = 'browser' | 'ollama' | 'openai' | 'openrouter' | 'gemini';
@@ -72,6 +73,10 @@ export interface Settings {
     buttonStyle: ButtonStyle;
     /** Per-site styles (by site id) that replace `buttonStyle` on that site. */
     siteButtonStyles: Record<string, ButtonStyle>;
+    /** How tray and pin labels look. */
+    labelStyle: LabelStyle;
+    /** Per-site label styles (by site id) that replace `labelStyle` on that site. */
+    siteLabelStyles: Record<string, LabelStyle>;
     sort: Sort;
     /** Ghostify page search uses semantic (AI) search. */
     semantic: boolean;
@@ -96,6 +101,8 @@ export const DEFAULT_SETTINGS: Settings = {
     siteGhostButtons: {},
     buttonStyle: DEFAULT_BUTTON_STYLE,
     siteButtonStyles: {},
+    labelStyle: DEFAULT_LABEL_STYLE,
+    siteLabelStyles: {},
     sort: { by: 'date', order: 'desc', seed: 0 },
     semantic: false,
   },
@@ -121,6 +128,14 @@ export function withDefaults(s: Partial<Settings>): Settings {
       siteButtonStyles: Object.fromEntries(
         Object.entries(s.ui?.siteButtonStyles ?? {}).map(([id, v]) => [id, normalizeStyle(v)]),
       ),
+      // Before v4.2 the label was set in Settings → Actions (`actions.label`).
+      labelStyle: migrateLabel(
+        s.ui?.labelStyle,
+        (s.actions as { label?: unknown } | undefined)?.label,
+      ),
+      siteLabelStyles: Object.fromEntries(
+        Object.entries(s.ui?.siteLabelStyles ?? {}).map(([id, v]) => [id, normalizeLabel(v)]),
+      ),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
@@ -134,6 +149,10 @@ export const placementFor = (s: Settings, siteId?: string): ButtonPlacement =>
 /** The ghost button style on a site: its override, else the global one. */
 export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
   (siteId && s.ui.siteButtonStyles[siteId]) || s.ui.buttonStyle;
+
+/** The tray and pin label style on a site: its override, else the global one. */
+export const labelFor = (s: Settings, siteId?: string): LabelStyle =>
+  (siteId && s.ui.siteLabelStyles[siteId]) || s.ui.labelStyle;
 
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
