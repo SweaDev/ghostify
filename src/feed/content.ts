@@ -5,6 +5,7 @@ import { hostMatches } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { trayFor } from '../store/actions';
 import { getSettings, placementFor, styleFor, watchSettings } from '../store/settings';
+import { getShowHidden, watchShowHidden } from '../store/show-hidden';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
 
@@ -29,7 +30,11 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     });
   const start = async (force: boolean) => {
     const n = ++seq;
-    const [sites, settings] = await Promise.all([getSites(), getSettings()]);
+    const [sites, settings, showHidden] = await Promise.all([
+      getSites(),
+      getSettings(),
+      getShowHidden(),
+    ]);
     const site = sites.find((s) => hostMatches(s.hostname, location.hostname));
     const placement = placementFor(settings, site?.id);
     const style = styleFor(settings, site?.id);
@@ -62,11 +67,14 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       tray,
       label,
       longPressMs,
+      showHidden,
     });
   };
   ctx.addEventListener(window, 'wxt:locationchange', () => void restart());
   ctx.onInvalidated(sitesItem.watch(() => void restart(false)));
   ctx.onInvalidated(watchSettings(() => void restart(false)));
+  // Show hidden flips the veil in place, without a restart.
+  ctx.onInvalidated(watchShowHidden((on) => runtime?.setShowHidden(on)));
   ctx.onInvalidated(() => runtime?.dispose());
   await restart();
 }
