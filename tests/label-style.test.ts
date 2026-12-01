@@ -1,6 +1,6 @@
 import { DEFAULT_LABEL_STYLE, migrateLabel, normalizeLabel } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, labelFor, withDefaults } from '@/src/store/settings';
-import { labelRoom, labelVars } from '@/src/ui/button-look';
+import { labelBelow, labelRoom, labelVars } from '@/src/ui/button-look';
 
 describe('label style', () => {
   it('clamps and falls back to the default', () => {
@@ -62,6 +62,36 @@ describe('label style', () => {
     expect(labelFor(s, 'devto')).toBe(own);
     expect(labelFor(s, 'other')).toBe(s.ui.labelStyle);
     expect(labelFor(s)).toBe(s.ui.labelStyle);
+  });
+
+  it('places the label on its side, flipping at the window edge when allowed', () => {
+    const above = DEFAULT_LABEL_STYLE;
+    const below = { ...DEFAULT_LABEL_STYLE, position: 'below' as const };
+    // Plenty of room: each stays on its side.
+    expect(labelBelow(above, 300, 36, 800)).toBe(false);
+    expect(labelBelow(below, 300, 36, 800)).toBe(true);
+    // At the top edge above flips below; at the bottom edge below flips above.
+    expect(labelBelow(above, 10, 36, 800)).toBe(true);
+    expect(labelBelow(below, 750, 36, 800)).toBe(false);
+    // Flip off: they stay where they are set.
+    expect(labelBelow({ ...above, flip: false }, 10, 36, 800)).toBe(false);
+    expect(labelBelow({ ...below, flip: false }, 750, 36, 800)).toBe(true);
+    // A bigger distance needs more room.
+    expect(labelBelow({ ...above, gap: 0 }, 32, 36, 800)).toBe(false);
+    expect(labelBelow({ ...above, gap: 16 }, 32, 36, 800)).toBe(true);
+  });
+
+  it('clamps the position, distance and flip', () => {
+    expect(normalizeLabel({ position: 'left', gap: 40, flip: 'no' })).toMatchObject({
+      position: 'above',
+      gap: 16,
+      flip: true,
+    });
+    expect(normalizeLabel({ position: 'below', gap: -2, flip: false })).toMatchObject({
+      position: 'below',
+      gap: 0,
+      flip: false,
+    });
   });
 
   it('writes the outline, shadow and backdrop into CSS properties', () => {
