@@ -13,6 +13,7 @@ import {
 import { ButtonPreview, ButtonStyleCard } from './ButtonStyleCard';
 import { GhostIcon } from './GhostIcon';
 import { btnQuiet, card, field } from './kit';
+import { LabelStyleCard } from './LabelStyleCard';
 import { OwnSwitch, SiteScopePicker } from './SiteScope';
 import { useSites } from './SitesSettings';
 import { useSettings } from './useSettings';
@@ -59,7 +60,8 @@ export function AppearanceSettings() {
         <div>
           <h2 className="font-semibold">Ghost button</h2>
           <p className="text-sm text-zinc-500">
-            Shown on a feed item you hover. Pick a site to give it its own position or look.
+            Shown on a feed item you hover, with its tray's labels. Pick a site to give it its own
+            position, look or labels.
           </p>
         </div>
         <SiteScopePicker
@@ -70,8 +72,11 @@ export function AppearanceSettings() {
             const own = [
               settings.ui.siteGhostButtons[id] && 'position',
               settings.ui.siteButtonStyles[id] && 'look',
+              settings.ui.siteLabelStyles[id] && 'labels',
             ].filter(Boolean);
-            return own.length ? `own ${own.join(' and ')}` : undefined;
+            if (!own.length) return undefined;
+            const last = own.pop();
+            return `own ${own.length ? `${own.join(', ')} and ${last}` : last}`;
           }}
         />
       </div>
@@ -82,6 +87,12 @@ export function AppearanceSettings() {
         style={styleFor(settings, site?.id)}
       />
       <ButtonStyleCard ui={settings.ui} setUi={setUi} site={site} />
+      <LabelStyleCard
+        ui={settings.ui}
+        setUi={setUi}
+        site={site}
+        button={styleFor(settings, site?.id)}
+      />
     </section>
   );
 }
