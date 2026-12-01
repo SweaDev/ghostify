@@ -2,6 +2,7 @@ import {
   GHOST_BODY,
   GHOST_GLYPH_SVG,
   MARK_SVG,
+  coloredGlyphSvg,
   STICKER_SVG,
   smallMarkSvg,
   svgUrl,
@@ -16,6 +17,7 @@ describe('ghost art', () => {
     ['mark', MARK_SVG],
     ['16 px mark', smallMarkSvg(false)],
     ['32 px mark', smallMarkSvg(true)],
+    ['colored glyph', coloredGlyphSvg('#fff', '#7c5cff')],
   ])('draws the %s with the shared silhouette', (_, svg) => {
     const doc = parse(svg);
     expect(doc.querySelector('parsererror')).toBeNull();
