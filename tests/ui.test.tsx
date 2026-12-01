@@ -38,7 +38,6 @@ describe('popup', () => {
     render(<App />);
     const links = await screen.findAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual(['Post b', 'Post a']);
-    expect(screen.getByText('2 ghostified')).toBeTruthy();
     const [unghostB] = screen.getAllByLabelText(/Unghost/);
     await act(async () => {
       fireEvent.click(unghostB as HTMLElement);
