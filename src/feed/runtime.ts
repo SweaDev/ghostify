@@ -11,6 +11,7 @@ import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from
 import { hasRequired, offStructure } from '../sites/structure';
 import { GHOSTIFY, hidesItem, type LabelStyle, type TopAction } from '../store/actions';
 import type { ButtonStyle } from '../store/button-style';
+import type { ItemState } from '../store/db';
 import type { ButtonPlacement } from '../store/settings';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
@@ -143,7 +144,10 @@ function startFeed({
   let picking = false;
   let veiled: Veil | undefined;
   const shown = new Map<string, FeedItem>();
-  const drawVeil = () => veiled?.set([...shown.values()].map((i) => i.element));
+  /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
+  const states = new Map<string, ItemState>();
+  const drawVeil = () =>
+    veiled?.set([...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })));
 
   const hide = (item: FeedItem) => {
     if (picking) {
@@ -188,6 +192,8 @@ function startFeed({
     if (disposed) return;
     const ghosted = new Set(state.hidden);
     for (const item of batch) {
+      const st = state.states?.[item.id];
+      if (st) states.set(item.id, st);
       if (ghosted.has(item.id)) hide(item);
       const pin = state.pins[item.id];
       if (pin) pinOn(item, pin);
@@ -270,6 +276,7 @@ function startFeed({
     if (!action || hidesItem(action)) hide(item);
     try {
       const r = await api.act(draft, actionId);
+      if (r.item) states.set(item.id, r.item.state);
       show(item, { hidden: !!r.item && !r.item.pin, pin: r.item?.pin });
       const done = !r.item
         ? `${name}: undone`
@@ -285,7 +292,11 @@ function startFeed({
           api
             .undoAction(r.key)
             .then(() => api.isGhosted(host, [item.id]))
-            .then((s) => show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] }))
+            .then((s) => {
+              const st = s.states?.[item.id];
+              if (st) states.set(item.id, st);
+              show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] });
+            })
             .catch(warn);
         },
       });
