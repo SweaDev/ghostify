@@ -11,10 +11,11 @@ export type LlmReply =
   | { ok: false; error: { code: string; message: string } };
 
 export interface ProtocolMap {
-  /** Of `ids` on `host`: the ones to hide, and the pinned action of the ones that stay. */
+  /** Of `ids` on `host`: the ones to hide (with their list), and the pinned action of the rest. */
   isGhosted(data: { host: string; ids: string[] }): {
     hidden: string[];
     pins: Record<string, string>;
+    states: Record<string, ItemState>;
   };
   /** Runs the Ghostify action on a feed item. */
   ghostify(data: GhostDraft): GhostItem;
