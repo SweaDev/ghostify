@@ -18,3 +18,4 @@ v4.0.3 558a235f7fb30e9165196797d22c55ff13776043 v4.0.3: evenly spaced tray butto
 v4.0.4 dfb9ff9c49767ba39925c1547d8c15e8623e5d96 v4.0.4: tray buttons highlight the feed item like the ghost button
 v4.1.0 c8846d5a38ccf1642ace7e5ef1e2a3e8df2f6458 v4.1.0: popup tabs (Inbox, Bookmarked, Ghostified, More), show hidden, veil labels by list
 v4.1.1 1c3fe990b2ef345b052bd885cc3814964ca42df2 v4.1.1: the Ghostify page's tabs follow the popup's order and names, opening on Inbox
+v4.2.0 492203bdefcd852540fd87f0936148123d5742f9 v4.2.0: readable tray labels (Midnight ring default, presets, outline, shadow, frosted backdrop), styled globally and per site in Appearance
