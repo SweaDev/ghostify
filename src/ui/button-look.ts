@@ -1,5 +1,5 @@
-import type { LabelStyle } from '../store/actions';
 import type { ButtonStyle, Glyph } from '../store/button-style';
+import type { LabelShadow, LabelStyle } from '../store/label-style';
 import { MOTION_CSS } from './button-motion';
 import { EMOJI_GLYPH_SVG, GHOST_GLYPH_SVG } from './ghost-art';
 
@@ -72,6 +72,8 @@ export const LABEL_CSS = `
   padding: 1px 6px; border-radius: var(--lb-radius); color: var(--lb-color);
   background: var(--lb-bg); font: var(--lb-weight) var(--lb-size)/1.35 system-ui, -apple-system,
     "Segoe UI", sans-serif; pointer-events: none;
+  box-shadow: 0 0 0 var(--lb-outline-w, 0) var(--lb-outline, transparent), var(--lb-shadow, 0 0 #0000);
+  -webkit-backdrop-filter: var(--lb-blur, none); backdrop-filter: var(--lb-blur, none);
 }
 .slot.show .lbl, .slot:hover .lbl { visibility: visible; opacity: 1; }
 .slot.sel .gb { outline: 2px solid var(--gb-glow); outline-offset: 2px; }
@@ -80,7 +82,14 @@ export const LABEL_CSS = `
 @media (prefers-reduced-motion: reduce) { .lbl { transition: none; } }`;
 
 /** Room a label takes above its button, in px, to tell when it must go below instead. */
-export const labelRoom = (l: LabelStyle) => l.size * 1.35 + 2 + LABEL_GAP;
+export const labelRoom = (l: LabelStyle) => l.size * 1.35 + 2 + l.outlineWidth + LABEL_GAP;
+
+/** The label's drop shadows (an empty shadow for none, so it can follow the outline ring). */
+const LABEL_SHADOW: Record<LabelShadow, string> = {
+  none: '0 0 #0000',
+  soft: '0 2px 6px rgba(0, 0, 0, 0.28)',
+  strong: '0 3px 12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25)',
+};
 
 /** The `--lb-*` custom properties for a (normalized) label style. */
 export function labelVars(l: LabelStyle): Record<`--lb-${string}`, string> {
@@ -90,5 +99,9 @@ export function labelVars(l: LabelStyle): Record<`--lb-${string}`, string> {
     '--lb-size': `${l.size}px`,
     '--lb-weight': `${l.weight}`,
     '--lb-radius': `${l.radius}px`,
+    '--lb-outline': l.outline,
+    '--lb-outline-w': `${l.outlineWidth}px`,
+    '--lb-shadow': LABEL_SHADOW[l.shadow],
+    '--lb-blur': l.blur ? 'blur(8px) saturate(1.4)' : 'none',
   };
 }
