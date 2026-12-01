@@ -7,16 +7,14 @@ import {
   type ActionSettings,
   type ActionStep,
   builtinAction,
-  DEFAULT_ACTIONS,
   GHOSTIFY,
-  type LabelStyle,
   MAX_LABEL,
   MAX_TRAY,
   type TopAction,
 } from '../store/actions';
-import { styleFor } from '../store/settings';
+import type { LabelStyle } from '../store/label-style';
+import { labelFor, styleFor } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
-import { ColorField } from './ColorField';
 import { IconButton } from './ItemCard';
 import { btn, btnQuiet, card, field } from './kit';
 import { OwnSwitch, SiteScopePicker } from './SiteScope';
@@ -306,8 +304,7 @@ export function ActionsSettings() {
   const trayActions = tray.map(byId).filter((a): a is TopAction => !!a?.enabled);
   const addable = acts.list.filter((a) => a.enabled && a.id !== GHOSTIFY && !tray.includes(a.id));
   const L = ACTION_LIMITS;
-  const label = acts.label;
-  const setLabel = (p: Partial<LabelStyle>) => set({ label: { ...label, ...p } });
+  const label = labelFor(settings, site?.id);
   return (
     <section className="flex flex-col gap-4">
       <div className={card}>
@@ -449,63 +446,14 @@ export function ActionsSettings() {
             label={label}
             style={styleVars(styleFor(settings, site?.id)) as CSSProperties}
           />
+          <p className="mt-2 text-sm text-zinc-500">
+            Labels and their look (colors, outline, shadow, presets) are in{' '}
+            <a href="#appearance" className="text-ghost-600 hover:underline dark:text-ghost-300">
+              Appearance → Labels
+            </a>
+            .
+          </p>
         </div>
-      </div>
-
-      <div className={`${card} flex flex-col gap-3`}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">Labels</h2>
-            <p className="text-sm text-zinc-500">
-              Above a tray button while you hover it; on touch, the first tap shows it and the next
-              runs the action. On every site.
-            </p>
-          </div>
-          <span className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={label.show}
-              label="Show labels"
-              onChange={(show) => setLabel({ show })}
-            />
-            Show labels
-          </span>
-        </div>
-        <ColorField label="Text" value={label.color} onChange={(color) => setLabel({ color })} />
-        <ColorField
-          label="Background"
-          alpha
-          value={label.background}
-          onChange={(background) => setLabel({ background })}
-        />
-        <Num
-          label="Size (px)"
-          value={label.size}
-          min={L.size[0]}
-          max={L.size[1]}
-          onChange={(size) => setLabel({ size })}
-        />
-        <Num
-          label="Weight"
-          value={label.weight}
-          min={L.weight[0]}
-          max={L.weight[1]}
-          step={100}
-          onChange={(weight) => setLabel({ weight })}
-        />
-        <Num
-          label="Corner radius (px)"
-          value={label.radius}
-          min={L.radius[0]}
-          max={L.radius[1]}
-          onChange={(radius) => setLabel({ radius })}
-        />
-        <button
-          type="button"
-          className={`${btnQuiet} self-start`}
-          onClick={() => setLabel(DEFAULT_ACTIONS.label)}
-        >
-          <RotateCcw className="size-4" /> Reset labels
-        </button>
       </div>
 
       <div className={`${card} flex flex-col gap-3`}>
