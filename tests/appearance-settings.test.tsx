@@ -209,6 +209,11 @@ describe('appearance settings', () => {
     fireEvent.change(screen.getByLabelText('Text weight'), { target: { value: '800' } });
     fireEvent.change(screen.getByLabelText('Outline width'), { target: { value: '3.5' } });
     fireEvent.change(screen.getByLabelText('Shadow'), { target: { value: 'none' } });
+    fireEvent.change(screen.getByLabelText('Side'), { target: { value: 'below' } });
+    fireEvent.change(screen.getByLabelText('Distance'), { target: { value: '9' } });
+    await act(
+      async () => void fireEvent.click(screen.getByRole('switch', { name: 'Flip at the edge' })),
+    );
     await act(
       async () => void fireEvent.click(screen.getByRole('switch', { name: 'Frosted backdrop' })),
     );
@@ -223,6 +228,9 @@ describe('appearance settings', () => {
         shadow: 'none',
         blur: true,
         show: false,
+        position: 'below',
+        gap: 9,
+        flip: false,
       }),
     );
     await act(
