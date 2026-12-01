@@ -53,8 +53,8 @@ export const motionClasses = (s: ButtonStyle) => `hv-${s.hover} ck-${s.click}`;
 /** The glyph's SVG markup (a constant, never user input). */
 export const glyphSvg = (g: Glyph) => (g === 'emoji' ? EMOJI_GLYPH_SVG : GHOST_GLYPH_SVG);
 
-/** The gap between a label and its button, in px. */
-const LABEL_GAP = 3;
+/** The minimum gap the button, its tray and labels keep from the viewport edge. */
+export const EDGE = 8;
 
 /**
  * A tray button and its label: `.slot` holds a `.lbl` and a `.gb`. The label floats above the
@@ -66,7 +66,7 @@ const LABEL_GAP = 3;
 export const LABEL_CSS = `
 .slot { position: relative; display: inline-flex; }
 .lbl {
-  position: absolute; left: 50%; bottom: calc(100% + ${LABEL_GAP}px); z-index: 1;
+  position: absolute; left: 50%; bottom: calc(100% + var(--lb-gap, 3px)); z-index: 1;
   transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .12s;
   max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 1px 6px; border-radius: var(--lb-radius); color: var(--lb-color);
@@ -77,12 +77,23 @@ export const LABEL_CSS = `
 }
 .slot.show .lbl, .slot:hover .lbl { visibility: visible; opacity: 1; }
 .slot.sel .gb { outline: 2px solid var(--gb-glow); outline-offset: 2px; }
-.below .lbl, .slot.below .lbl { bottom: auto; top: calc(100% + ${LABEL_GAP}px); }
+.below .lbl, .slot.below .lbl { bottom: auto; top: calc(100% + var(--lb-gap, 3px)); }
 .nolabels .lbl { display: none; }
 @media (prefers-reduced-motion: reduce) { .lbl { transition: none; } }`;
 
-/** Room a label takes above its button, in px, to tell when it must go below instead. */
-export const labelRoom = (l: LabelStyle) => l.size * 1.35 + 2 + l.outlineWidth + LABEL_GAP;
+/** Room a label takes beside its button (its height and distance), in px. */
+export const labelRoom = (l: LabelStyle) => l.size * 1.35 + 2 + l.outlineWidth + l.gap;
+
+/**
+ * Whether a button's label goes below it: its chosen side, unless `flip` is on and the window
+ * edge leaves no room there (then the other side). `top` and `size` are the button's, in px.
+ */
+export function labelBelow(l: LabelStyle, top: number, size: number, viewport: number): boolean {
+  const room = labelRoom(l);
+  if (l.position === 'below')
+    return !(l.flip && top + size + room > viewport - EDGE && top - room >= EDGE);
+  return l.flip && top - room < EDGE;
+}
 
 /** The label's drop shadows (an empty shadow for none, so it can follow the outline ring). */
 const LABEL_SHADOW: Record<LabelShadow, string> = {
@@ -103,5 +114,6 @@ export function labelVars(l: LabelStyle): Record<`--lb-${string}`, string> {
     '--lb-outline-w': `${l.outlineWidth}px`,
     '--lb-shadow': LABEL_SHADOW[l.shadow],
     '--lb-blur': l.blur ? 'blur(8px) saturate(1.4)' : 'none',
+    '--lb-gap': `${l.gap}px`,
   };
 }
