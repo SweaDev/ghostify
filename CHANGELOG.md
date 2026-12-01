@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-01
+### Added
+- Label presets (Midnight ring, Light glass, Ghost violet, High contrast), an outline, a shadow and a frosted backdrop for tray and pin labels.
+- A label look per site, like the ghost button's look.
+
+### Changed
+- Labels have a new default look, Midnight ring, that reads on light, dark and busy pages.
+- Label settings moved from Settings → Actions to Settings → Appearance → Labels; a label you set there before carries over.
+
 ## [4.1.1] - 2026-12-01
 ### Changed
 - The Ghostify page's tabs follow the popup: Inbox, Bookmarked, Ghostified, Later, Snoozed; it opens on Inbox.
@@ -297,7 +306,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.1.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/SweaDev/ghostify/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/SweaDev/ghostify/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/SweaDev/ghostify/compare/v4.0.4...v4.1.0
 [4.0.4]: https://github.com/SweaDev/ghostify/compare/v4.0.3...v4.0.4
