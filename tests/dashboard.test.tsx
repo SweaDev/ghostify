@@ -28,12 +28,31 @@ afterEach(cleanup);
 
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 const click = (el: HTMLElement) => act(async () => void fireEvent.click(el));
+/** The page opens on Inbox; most tests work on Ghostified. */
+const openGhostified = async () => {
+  render(<Dashboard />);
+  await click(await screen.findByRole('tab', { name: /Ghostified/ }));
+};
 
 describe('dashboard', () => {
+  it('opens on Inbox, with the tab order and names of the popup', async () => {
+    render(<Dashboard />);
+    await screen.findByText('Inbox zero');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent?.replace(/\d+$/, ''))).toEqual([
+      'Inbox',
+      'Bookmarked',
+      'Ghostified',
+      'Later',
+      'Snoozed',
+    ]);
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('shows tabs with counts and moves items between them with actions', async () => {
     await ghostify(draft('a'), 1);
     await ghostify(draft('b'), 2);
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post b');
     await vi.waitFor(() => expect(tab(/Ghostified/).textContent).toContain('2'));
 
@@ -47,7 +66,7 @@ describe('dashboard', () => {
     await screen.findByText('Post a');
     await click(screen.getByLabelText('Bookmark only'));
     await vi.waitFor(() => expect(screen.getByText('Nothing saved for later')).toBeTruthy());
-    await click(tab(/Bookmarks/));
+    await click(tab(/Bookmarked/));
     await screen.findByText('Shown on the site');
     expect(await db.items.get('dev.to:a')).toMatchObject({
       state: 'bookmark',
@@ -62,7 +81,7 @@ describe('dashboard', () => {
 
   it('unghosts from the list', async () => {
     await ghostify(draft('a'));
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post a');
     await click(screen.getByLabelText(/Unghost/));
     await screen.findByText('No ghosts here');
@@ -72,7 +91,7 @@ describe('dashboard', () => {
 
   it('renders long lists a page at a time', async () => {
     for (let i = 0; i < 55; i++) await ghostify(draft(`p${i}`), i);
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post p54');
     expect(screen.queryByText('Post p4')).toBeNull();
     await click(screen.getByRole('button', { name: /Show more \(5 left\)/ }));
@@ -81,7 +100,7 @@ describe('dashboard', () => {
 
   it('keeps the viewer open when its item leaves the list', async () => {
     await ghostify(draft('a'));
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: 'Post a' }));
     const dialog = await screen.findByRole('dialog');
     await click(within(dialog).getByLabelText('Later'));
@@ -140,7 +159,7 @@ describe('dashboard Inbox and Later', () => {
 describe('dashboard bulk actions', () => {
   it('runs an action on the selection, with Undo', async () => {
     for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post c');
     expect(screen.queryByRole('toolbar', { name: 'Selected items' })).toBeNull();
     await click(screen.getByLabelText('Select Post a'));
@@ -150,7 +169,7 @@ describe('dashboard bulk actions', () => {
     expect(within(bar).getByText('3 selected')).toBeTruthy();
     await click(within(bar).getByRole('button', { name: /^Later$/ }));
     await screen.findByText('No ghosts here');
-    expect(tab(/Later/).textContent).toContain('3');
+    await vi.waitFor(() => expect(tab(/Later/).textContent).toContain('3'));
     await click(screen.getByRole('button', { name: 'Undo' }));
     await screen.findByText('Post a');
     await vi.waitFor(async () =>
@@ -160,7 +179,7 @@ describe('dashboard bulk actions', () => {
 
   it('unghostifies the selection, with Undo', async () => {
     for (const id of ['a', 'b']) await ghostify(draft(id));
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post b');
     await click(screen.getByLabelText('Select Post a'));
     await click(screen.getByLabelText('Select Post b'));
@@ -176,7 +195,7 @@ describe('dashboard bulk actions', () => {
 describe('dashboard snooze', () => {
   it('snoozes an item until a chosen time', async () => {
     await ghostify(draft('a'));
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Post a');
     await click(screen.getByLabelText('Snooze until…'));
     await click(screen.getByRole('menuitem', { name: /Tomorrow/ }));
@@ -191,7 +210,7 @@ describe('dashboard search and detail', () => {
   it('filters by keywords and site, and opens details', async () => {
     await ghostify(draft('a', { title: 'Rust ownership explained', author: 'Ada' }), 1);
     await ghostify(draft('b', { title: 'CSS grid tricks', host: 'css.test' }), 2);
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('CSS grid tricks');
 
     fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'rust' } });
@@ -221,7 +240,7 @@ describe('dashboard search and detail', () => {
       }),
       2,
     );
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('A video');
     expect(screen.getByLabelText('Video')).toBeTruthy();
     expect(screen.getByText('12:34')).toBeTruthy();
@@ -243,7 +262,7 @@ describe('dashboard sort', () => {
   it('sorts by date and relevance, and shuffles', async () => {
     await ghostify(draft('a', { title: 'Rust tips' }), 1);
     await ghostify(draft('b', { title: 'Web news', excerpt: 'rust' }), 2);
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Web news');
     expect(titles()).toEqual(['Web news', 'Rust tips']);
 
@@ -263,13 +282,13 @@ describe('dashboard sort', () => {
   it('saves the sort in settings and restores it', async () => {
     await ghostify(draft('a', { title: 'Rust tips' }), 1);
     await ghostify(draft('b', { title: 'Web news' }), 2);
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Web news');
     fireEvent.change(screen.getByLabelText('Sort order'), { target: { value: 'asc' } });
     await vi.waitFor(async () => expect((await getSettings()).ui.sort.order).toBe('asc'));
 
     cleanup();
-    render(<Dashboard />);
+    await openGhostified();
     await screen.findByText('Web news');
     expect(titles()).toEqual(['Rust tips', 'Web news']);
     expect((screen.getByLabelText('Sort order') as HTMLSelectElement).value).toBe('asc');
@@ -283,7 +302,7 @@ describe('dashboard tags', () => {
     await ghostify(draft('b', { title: 'CSS' }), 2);
     await updateItem('dev.to:a', { summary: 'All about Rust.', tags: ['rust', 'systems'] });
     await updateItem('dev.to:b', { tags: ['css'] });
-    render(<Dashboard />);
+    await openGhostified();
     expect(await screen.findByText('All about Rust.')).toBeTruthy();
     await click(screen.getByRole('button', { name: '#rust' }));
     await vi.waitFor(() => expect(screen.queryByText('CSS')).toBeNull());
@@ -295,7 +314,7 @@ describe('dashboard tags', () => {
 describe('dashboard excerpt', () => {
   it('opens details from the excerpt', async () => {
     await ghostify(draft('a', { excerpt: 'Click me' }));
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByText('Click me'));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
@@ -321,8 +340,8 @@ describe('dashboard semantic search', () => {
       await handlers.act({ draft: draft(id as string, { title }), actionId: 'bookmark-hide' });
     }
     await vi.waitFor(async () => expect(await db.embeddings.count()).toBe(2));
-    render(<Dashboard />);
-    await click(tab(/Bookmarks/));
+    await openGhostified();
+    await click(tab(/Bookmarked/));
     await screen.findByText('CSS grid');
     await click(await screen.findByRole('button', { name: /Semantic/ }));
     fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'memory safety' } });
@@ -339,12 +358,12 @@ describe('dashboard semantic search', () => {
     await saveSettings(
       withDefaults({ ai: { ...DEFAULT_SETTINGS.ai, ...OLLAMA_AI, enabled: true } }),
     );
-    render(<Dashboard />);
+    await openGhostified();
     await click(await screen.findByRole('button', { name: /Semantic/ }));
     await vi.waitFor(async () => expect((await getSettings()).ui.semantic).toBe(true));
 
     cleanup();
-    render(<Dashboard />);
+    await openGhostified();
     await vi.waitFor(() =>
       expect(screen.getByRole('button', { name: /Semantic/ }).getAttribute('aria-pressed')).toBe(
         'true',
@@ -357,7 +376,7 @@ describe('dashboard auto items', () => {
   it('labels auto-ghostified items and rescues them', async () => {
     const { db: database } = await import('@/src/store/db');
     await ghostify(draft('a', { auto: { ruleId: 'r', criteria: 'crypto hype', confidence: 1 } }));
-    render(<Dashboard />);
+    await openGhostified();
     expect(await screen.findByText('Auto-ghostified: crypto hype')).toBeTruthy();
     await click(screen.getByLabelText(/Not this/));
     await screen.findByText('No ghosts here');
