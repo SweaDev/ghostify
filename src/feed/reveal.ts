@@ -1,4 +1,13 @@
 import { HIGHLIGHT_CSS, highlighter } from '../sites/highlight';
+import type { ItemState } from '../store/db';
+
+/** The veil's label for each list a hidden item can be in. */
+export const STATE_LABEL: Record<ItemState, string> = {
+  ghost: 'Ghostified',
+  bookmark: 'Bookmarked',
+  later: 'Later',
+  snoozed: 'Snoozed',
+};
 
 const PICKING_ATTR = 'data-ghostify-picking';
 const PICKING_EVENT = 'ghostify:picking';
@@ -22,11 +31,12 @@ export function onPicking(doc: Document, cb: (active: boolean) => void): () => v
 }
 
 export interface Veil {
-  set(elements: Element[]): void;
+  /** Veils these items, each labelled with its list (unset: Ghostified). */
+  set(items: { el: Element; state?: ItemState }[]): void;
   destroy(): void;
 }
 
-/** Blurred boxes labelled "Ghostified" over items, in their own shadow root (page nodes untouched). */
+/** Blurred boxes labelled with the item's list over items, in their own shadow root (page nodes untouched). */
 export function veil(doc: Document): Veil {
   const host = doc.createElement('div');
   host.setAttribute('data-ghostify-veil', '');
@@ -37,8 +47,10 @@ export function veil(doc: Document): Veil {
   doc.documentElement.append(host);
   const marks = highlighter(doc, root);
   return {
-    set: (elements) =>
-      marks.set(elements.map((el) => ({ el, kind: 'ghost', label: 'Ghostified' }))),
+    set: (items) =>
+      marks.set(
+        items.map(({ el, state }) => ({ el, kind: 'ghost', label: STATE_LABEL[state ?? 'ghost'] })),
+      ),
     destroy() {
       marks.destroy();
       host.remove();
