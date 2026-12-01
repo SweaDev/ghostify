@@ -1,11 +1,13 @@
 import type { ActionResult } from '../actions/run';
 import { sendMessage } from '../messaging';
-import type { GhostDraft, GhostItem } from '../store/db';
+import type { GhostDraft, GhostItem, ItemState } from '../store/db';
 
 /** Of some feed items: the ids to hide, and the pinned action of the ones that stay. */
 export interface FeedState {
   hidden: string[];
   pins: Record<string, string>;
+  /** The list each hidden item is in (unset: Ghostified). */
+  states?: Record<string, ItemState>;
 }
 
 /** What the feed runtime needs from the background (faked in tests). */
