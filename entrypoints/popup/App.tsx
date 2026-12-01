@@ -6,21 +6,18 @@ import { EmptyState } from '@/src/ui/EmptyState';
 import { GhostMark } from '@/src/ui/GhostIcon';
 import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
-import { useCounts, useItems } from '@/src/ui/useItems';
+import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
+import { useItems } from '@/src/ui/useItems';
 
 export function App() {
   const items = useItems({ state: 'ghost', limit: 30 });
-  const counts = useCounts();
   return (
     <main className="flex max-h-[560px] w-[360px] flex-col">
       <header className="flex items-center gap-2 border-zinc-100 border-b px-4 py-3 dark:border-zinc-800">
         <GhostMark className="size-7 drop-shadow-sm" />
         <h1 className="font-semibold text-base">Ghostify</h1>
-        {counts && (
-          <span className="ml-auto rounded-full bg-ghost-50 px-2 py-0.5 font-medium text-ghost-700 text-xs dark:bg-ghost-900/50 dark:text-ghost-200">
-            {counts.ghost} ghostified
-          </span>
-        )}
+        <span className="ml-auto" />
+        <ShowHiddenButton />
         <IconButton label="Settings" onClick={() => void browser.runtime.openOptionsPage()}>
           <Settings className="size-4" />
         </IconButton>
