@@ -1,6 +1,6 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
-import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
+import { DEFAULT_LABEL_STYLE, type LabelStyle } from '@/src/store/label-style';
 import type { ButtonPlacement } from '@/src/store/settings';
 
 function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
@@ -201,7 +201,7 @@ describe('action tray', () => {
     { id: 'bookmark-hide', label: 'Bookmark', hides: true },
     { id: 'bookmark-only', label: 'Bookmark only', hides: false },
   ];
-  function trayed(placement?: ButtonPlacement) {
+  function trayed(placement?: ButtonPlacement, look: Partial<LabelStyle> = {}) {
     document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul>';
     const onGhost = vi.fn();
     const onAction = vi.fn();
@@ -220,6 +220,7 @@ describe('action tray', () => {
         size: 12,
         weight: 600,
         radius: 4,
+        ...look,
       },
     });
     const root = gb.host.shadowRoot as ShadowRoot;
@@ -338,6 +339,32 @@ describe('action tray', () => {
       expect(tray.style.top).toBe('208px');
       gb.destroy();
     });
+  });
+
+  it('puts labels below when set, flipping above at the bottom edge unless flip is off', () => {
+    const vh = window.innerHeight;
+    for (const flip of [true, false]) {
+      const { gb, btn, tray, item } = trayed(undefined, { position: 'below', gap: 8, flip });
+      item.getBoundingClientRect = () => new DOMRect(10, 200, 200, 100);
+      btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      expect(tray.classList.contains('below')).toBe(true);
+      expect(tray.style.getPropertyValue('--lb-gap')).toBe('8px');
+      gb.destroy();
+      // Near the bottom of the window there's no room below the buttons.
+      const low = trayed(undefined, { position: 'below', gap: 8, flip });
+      low.item.getBoundingClientRect = () => new DOMRect(10, vh - 50, 200, 50);
+      over(low.item);
+      low.btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      expect(low.tray.classList.contains('below')).toBe(!flip);
+      low.gb.destroy();
+    }
+  });
+
+  it('keeps labels above with flip off, even at the top edge', () => {
+    const { gb, btn, tray } = trayed(undefined, { flip: false });
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(tray.classList.contains('below')).toBe(false);
+    gb.destroy();
   });
 
   it('on touch, a first tap shows the label and selects; the next tap runs the action', async () => {
