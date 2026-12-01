@@ -1,0 +1,120 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { App } from '@/entrypoints/popup/App';
+import { db } from '@/src/store/db';
+import { ghostify, setState } from '@/src/store/items';
+import { getShowHidden } from '@/src/store/show-hidden';
+import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
+
+const draft = (id: string) => ({
+  id,
+  host: 'dev.to',
+  siteId: 'devto',
+  view: 'loggedOut' as const,
+  title: `Post ${id}`,
+  excerpt: '',
+  url: `https://dev.to/x/${id}`,
+});
+
+/** Saves posts a..e: a, b in Later; c bookmarked; d, e ghostified; plus one snoozed (f). */
+async function seed() {
+  let t = 1;
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) await ghostify(draft(id), t++);
+  await setState('dev.to:a', 'later');
+  await setState('dev.to:b', 'later');
+  await setState('dev.to:c', 'bookmark');
+  await setState('dev.to:f', 'snoozed', Date.now() + 3600e3);
+}
+const titles = () => screen.queryAllByRole('link').map((l) => l.textContent);
+const tab = (name: RegExp) => screen.getByRole('tab', { name });
+
+beforeEach(() => db.items.clear());
+afterEach(cleanup);
+
+describe('popup', () => {
+  it('shows the Ghostify mark as its logo', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Inbox zero');
+    const logo = container.querySelector('header img');
+    expect(logo?.getAttribute('src')).toBe(svgUrl(MARK_SVG));
+    expect(logo?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('opens on Inbox, with Bookmarked and Ghostified tabs and their counts', async () => {
+    await seed();
+    render(<App />);
+    await vi.waitFor(() => expect(titles()).toEqual(['Post a', 'Post b']));
+    expect(tab(/Inbox/).getAttribute('aria-selected')).toBe('true');
+    expect(tab(/Inbox/).textContent).toContain('2');
+    expect(tab(/Bookmarked/).textContent).toContain('1');
+    expect(tab(/Ghostified/).textContent).toContain('2');
+    fireEvent.click(tab(/Bookmarked/));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post c']));
+    fireEvent.click(tab(/Ghostified/));
+    // Newest first.
+    await vi.waitFor(() => expect(titles()).toEqual(['Post e', 'Post d']));
+  });
+
+  it('shows Later and Snoozed from the More menu, in its slot', async () => {
+    await seed();
+    render(<App />);
+    const more = await screen.findByRole('button', { name: /more lists/ });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(more);
+    const menu = screen.getByRole('menu');
+    fireEvent.click(within(menu).getByRole('menuitemradio', { name: /Snoozed/ }));
+    expect(screen.queryByRole('menu')).toBeNull();
+    await vi.waitFor(() => expect(titles()).toEqual(['Post f']));
+    expect(screen.getByRole('button', { name: /Snoozed: more lists/ })).toBeTruthy();
+    expect(screen.getByText(/Shows again/)).toBeTruthy();
+    // Escape closes the menu; Later from it lists all of Later.
+    fireEvent.click(screen.getByRole('button', { name: /more lists/ }));
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /more lists/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Later/ }));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post a', 'Post b']));
+    // Back on a main tab, the slot says More again.
+    fireEvent.click(tab(/Inbox/));
+    expect(screen.getByRole('button', { name: 'More: more lists' })).toBeTruthy();
+  });
+
+  it('shows each tab’s empty state', async () => {
+    render(<App />);
+    await screen.findByText('Inbox zero');
+    fireEvent.click(tab(/Bookmarked/));
+    await screen.findByText('No bookmarks yet');
+    fireEvent.click(tab(/Ghostified/));
+    await screen.findByText('No ghosts here');
+  });
+
+  it('unghosts from a card, with Undo', async () => {
+    await seed();
+    render(<App />);
+    fireEvent.click(tab(/Ghostified/));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post e', 'Post d']));
+    const [unghostE] = screen.getAllByLabelText(/Unghostify/);
+    await act(async () => {
+      fireEvent.click(unghostE as HTMLElement);
+    });
+    await vi.waitFor(() => expect(titles()).toEqual(['Post d']));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await vi.waitFor(() => expect(titles()).toEqual(['Post e', 'Post d']));
+  });
+
+  it('moves between tabs with the arrow keys', async () => {
+    render(<App />);
+    await screen.findByText('Inbox zero');
+    tab(/Inbox/).focus();
+    fireEvent.keyDown(tab(/Inbox/), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tab(/Bookmarked/));
+    fireEvent.keyDown(document.activeElement as Element, { key: 'End' });
+    expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('menu');
+  });
+
+  it('turns show hidden on from the header', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show hidden posts' }));
+    await screen.findByRole('button', { name: /Showing hidden/ });
+    expect(await getShowHidden()).toBe(true);
+  });
+});
