@@ -126,7 +126,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T86
   Done: the popup's eye button shows every hidden item under the veil on every open page until clicked again; the button and pins still work on other items; tests pass.
 
-- [ ] T88: Popup tabs
+- [x] T88: Popup tabs
   Refs: specs/PLAN-v4.md L90-91
   Files: src/ui/empty-states.ts, src/ui/useItemActions.ts, src/ui/Dashboard.tsx, src/ui/PopupTabs.tsx, entrypoints/popup/App.tsx, tests/popup.test.tsx
   Depends: T87
