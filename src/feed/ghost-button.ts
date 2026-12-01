@@ -4,9 +4,10 @@ import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
   BUTTON_CSS,
+  EDGE,
   glyphSvg,
   LABEL_CSS,
-  labelRoom,
+  labelBelow,
   labelVars,
   motionClasses,
   styleVars,
@@ -15,7 +16,7 @@ import { clickMs } from '../ui/button-motion';
 import { focusVisible, labelReveal } from './label-reveal';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
-export const EDGE = 8;
+export { EDGE };
 
 /** The gap between the ghost button and its tray, and between tray buttons. */
 export const GAP = 6;
@@ -224,10 +225,11 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const goLeft = toLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
     tray.classList.toggle('left', goLeft);
     tray.style.left = `${goLeft ? left - GAP - w : left + size + GAP}px`;
-    // The buttons line up with the ghost button; labels float above them (below when there's no
-    // room), so they never change the buttons' spacing.
+    // The buttons line up with the ghost button; labels float on their side (flipped when the
+    // window edge leaves no room), so they never change the buttons' spacing.
     tray.style.top = `${top}px`;
-    tray.classList.toggle('below', top - labelRoom(label) < EDGE);
+    const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
+    tray.classList.toggle('below', labelBelow(label, top, size, vh));
   };
   const openTray = (focus = false) => {
     if (!items.length || !target || busy) return;
