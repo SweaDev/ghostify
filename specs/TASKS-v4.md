@@ -172,7 +172,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T93
   Done: labels sit above or below at the set distance, flipping at the window edge when on; Appearance → Labels sets them for all sites or one; tests pass.
 
-- [ ] T95: Docs and version 4.3.0
+- [x] T95: Docs and version 4.3.0
   Refs: specs/PLAN-v4.md L96
   Files: CHANGELOG.md, README.md, package.json
   Depends: T94
