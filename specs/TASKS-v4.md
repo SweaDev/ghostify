@@ -120,7 +120,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T85
   Done: veiled items show their list after the Ghostify glyph; tests pass.
 
-- [ ] T87: Show hidden
+- [x] T87: Show hidden
   Refs: specs/PLAN-v4.md L89
   Files: src/store/show-hidden.ts, src/feed/runtime.ts, src/feed/content.ts, entrypoints/popup/App.tsx, tests/show-hidden.test.ts, tests/runtime.test.ts
   Depends: T86
