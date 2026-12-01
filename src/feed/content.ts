@@ -4,7 +4,7 @@ import { sendMessage } from '../messaging';
 import { hostMatches } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { trayFor } from '../store/actions';
-import { getSettings, placementFor, styleFor, watchSettings } from '../store/settings';
+import { getSettings, labelFor, placementFor, styleFor, watchSettings } from '../store/settings';
 import { getShowHidden, watchShowHidden } from '../store/show-hidden';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
@@ -39,7 +39,8 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     const placement = placementFor(settings, site?.id);
     const style = styleFor(settings, site?.id);
     const tray = trayFor(settings.actions, site?.id);
-    const { list: actions, label, longPressMs } = settings.actions;
+    const label = labelFor(settings, site?.id);
+    const { list: actions, longPressMs } = settings.actions;
     const next = JSON.stringify([
       site,
       settings.ai.enabled,
