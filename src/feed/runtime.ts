@@ -28,6 +28,8 @@ const STRUCTURE_MIN_ITEMS = 3;
 export interface FeedRuntime {
   /** False when no enabled site profile matches the page. */
   readonly active: boolean;
+  /** Shows hidden items under the veil (on) or hides them again (off). */
+  setShowHidden(on: boolean): void;
   dispose(): void;
 }
 
@@ -53,6 +55,8 @@ export interface RuntimeOptions {
   /** Tray and pin label look. */
   label?: LabelStyle;
   longPressMs?: number;
+  /** Start with hidden items shown under the veil. */
+  showHidden?: boolean;
 }
 
 /** Adds the site's enabled auto-ghostify rules to every feed as feedgrab `llm-text` exclusions. */
@@ -106,6 +110,7 @@ export function startFeedRuntime(opts: RuntimeOptions): FeedRuntime {
   const runtime = startFeed(opts);
   return {
     active: runtime.active,
+    setShowHidden: runtime.setShowHidden,
     dispose() {
       stopWatch();
       runtime.dispose();
@@ -126,9 +131,10 @@ function startFeed({
   tray = [],
   label,
   longPressMs,
+  showHidden = false,
 }: RuntimeOptions): FeedRuntime {
   const resolved = resolveProfile(sites, url, doc);
-  if (!resolved) return { active: false, dispose() {} };
+  if (!resolved) return { active: false, setShowHidden() {}, dispose() {} };
 
   const host = new URL(url).hostname;
   const ctx = { host, siteId: resolved.site.id, view: resolved.view, baseUrl: url };
@@ -140,8 +146,9 @@ function startFeed({
   let queue: FeedItem[] = [];
   let disposed = false;
   let orphaned = false;
-  // While the picker runs, ghostified items stay on the page under a veil instead of hidden.
+  // While the picker runs or show hidden is on, hidden items stay on the page under a veil.
   let picking = false;
+  let showing = false;
   let veiled: Veil | undefined;
   const shown = new Map<string, FeedItem>();
   /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
@@ -150,7 +157,7 @@ function startFeed({
     veiled?.set([...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })));
 
   const hide = (item: FeedItem) => {
-    if (picking) {
+    if (veiled) {
       shown.set(item.id, item);
       drawVeil();
     } else if (!hidden.has(item.id)) hidden.set(item.id, { item, handle: removeItem(item) });
@@ -208,7 +215,7 @@ function startFeed({
   // An auto-ghostify rule matched (feedgrab marks the item excluded by an llm-text rule).
   const autoCheck = (item: FeedItem) => {
     const reason = item.reasons.find((r) => r.kind === 'llm-text');
-    if (item.status !== 'excluded' || !reason || hidden.has(item.id)) return;
+    if (item.status !== 'excluded' || !reason || hidden.has(item.id) || shown.has(item.id)) return;
     hide(item);
     const auto = {
       ruleId: reason.ruleId,
@@ -329,7 +336,14 @@ function startFeed({
       }
       for (let n: Element | null = el; n; n = n.parentElement) {
         const item = byElement.get(n);
-        if (item && item.element === n && !hidden.has(item.id) && !offStructure(item)) return n;
+        if (
+          item &&
+          item.element === n &&
+          !hidden.has(item.id) &&
+          !shown.has(item.id) &&
+          !offStructure(item)
+        )
+          return n;
       }
       return undefined;
     },
@@ -346,12 +360,10 @@ function startFeed({
     longPressMs,
   });
 
-  const setPickingMode = (on: boolean) => {
-    if (on === picking) return;
-    picking = on;
-    pins.hidden(on);
+  /** Hidden items come back under the veil (on), or are hidden again (off). */
+  const setVeil = (on: boolean) => {
+    if (on === !!veiled) return;
     if (on) {
-      button.hide();
       veiled = veil(doc);
       for (const [id, { item, handle }] of hidden) {
         handle.restore();
@@ -367,8 +379,23 @@ function startFeed({
       for (const item of items) hide(item);
     }
   };
+  // The picker also turns the ghost button and pins off; show hidden keeps them.
+  const setPickingMode = (on: boolean) => {
+    if (on === picking) return;
+    picking = on;
+    pins.hidden(on);
+    if (on) button.hide();
+    setVeil(picking || showing);
+  };
+  const setShowHidden = (on: boolean) => {
+    if (on === showing) return;
+    showing = on;
+    button.hide();
+    setVeil(picking || showing);
+  };
   const stopPicking = onPicking(doc, setPickingMode);
   setPickingMode(isPicking(doc));
+  setShowHidden(showHidden);
 
   // A site redesign can leave no item with the saved structure: say so instead of a silent page.
   const shaped = profile.feeds.filter((f) => hasRequired(f.structure)).map((f) => f.id);
@@ -391,6 +418,7 @@ function startFeed({
 
   return {
     active: true,
+    setShowHidden,
     dispose() {
       disposed = true;
       clearTimeout(structureTimer);
