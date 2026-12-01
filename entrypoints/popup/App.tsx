@@ -1,16 +1,65 @@
-import { AppWindow, ArrowUpRight, Settings } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  AlarmClock,
+  AppWindow,
+  ArrowUpRight,
+  Bookmark,
+  Clock,
+  Inbox,
+  Settings,
+} from 'lucide-react';
+import { useState } from 'react';
 import { browser } from 'wxt/browser';
-import { unghost } from '@/src/store/items';
+import { listLater } from '@/src/store/items';
+import { DEFAULT_SETTINGS } from '@/src/store/settings';
 import { CurrentSite } from '@/src/ui/CurrentSite';
 import { EmptyState } from '@/src/ui/EmptyState';
-import { GhostMark } from '@/src/ui/GhostIcon';
+import { EMPTY, type View } from '@/src/ui/empty-states';
+import { GhostIcon, GhostMark } from '@/src/ui/GhostIcon';
 import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
+import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
 import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
-import { useItems } from '@/src/ui/useItems';
+import { useToast } from '@/src/ui/Toast';
+import { useItemActions } from '@/src/ui/useItemActions';
+import { useCounts, useItems } from '@/src/ui/useItems';
+import { useSettings } from '@/src/ui/useSettings';
+
+/** Items a popup list shows; the Ghostify page has them all. */
+const LIMIT = 50;
 
 export function App() {
-  const items = useItems({ state: 'ghost', limit: 30 });
+  const [tab, setTab] = useState<View>('inbox');
+  const counts = useCounts();
+  const [settings] = useSettings();
+  const inboxSize = settings?.actions.inboxSize ?? DEFAULT_SETTINGS.actions.inboxSize;
+  const ordered = tab === 'inbox' || tab === 'later';
+  // Inbox is the first Later items; Later keeps its own order.
+  const later = useLiveQuery(
+    () => (ordered ? listLater(tab === 'inbox' ? inboxSize : LIMIT) : undefined),
+    [ordered, tab, inboxSize],
+  );
+  const listed = useItems({ state: ordered ? 'later' : tab, limit: LIMIT });
+  const items = ordered ? later : listed;
+  const toast = useToast();
+  const { remove, actions, note } = useItemActions(
+    toast,
+    settings?.actions.list ?? DEFAULT_SETTINGS.actions.list,
+  );
+  const tabs: PopupTab<View>[] = [
+    {
+      key: 'inbox',
+      label: 'Inbox',
+      Icon: Inbox,
+      count: counts && Math.min(counts.later, inboxSize),
+    },
+    { key: 'bookmark', label: 'Bookmarked', Icon: Bookmark, count: counts?.bookmark },
+    { key: 'ghost', label: 'Ghostified', Icon: GhostIcon, count: counts?.ghost },
+  ];
+  const more: PopupTab<View>[] = [
+    { key: 'later', label: 'Later', Icon: Clock, count: counts?.later },
+    { key: 'snoozed', label: 'Snoozed', Icon: AlarmClock, count: counts?.snoozed },
+  ];
   return (
     <main className="flex max-h-[560px] w-[360px] flex-col">
       <header className="flex items-center gap-2 border-zinc-100 border-b px-4 py-3 dark:border-zinc-800">
@@ -23,14 +72,21 @@ export function App() {
         </IconButton>
       </header>
       <CurrentSite />
-      <section className="flex-1 overflow-y-auto p-2">
-        {items?.length === 0 && (
-          <EmptyState title="Nothing ghostified yet">
-            Hover a post on dev.to and click the ghost to hide it here.
-          </EmptyState>
+      <PopupTabs<View> tabs={tabs} more={more} active={tab} onChange={setTab} />
+      <section role="tabpanel" className="flex-1 overflow-y-auto p-2">
+        {tab === 'inbox' && !!items?.length && (
+          <p className="px-2 pb-1 text-xs text-zinc-500">The next {inboxSize} from Later.</p>
         )}
+        {items?.length === 0 && <EmptyState title={EMPTY[tab].title}>{EMPTY[tab].hint}</EmptyState>}
         {items?.map((item) => (
-          <ItemCard key={item.key} item={item} compact onUnghost={(i) => void unghost(i.key)} />
+          <ItemCard
+            key={item.key}
+            item={item}
+            compact
+            actions={actions(item, tab === 'inbox')}
+            note={note(item)}
+            onUnghost={(i) => void remove(i)}
+          />
         ))}
       </section>
       <footer className="flex gap-1.5 border-zinc-100 border-t p-2 dark:border-zinc-800">
@@ -57,6 +113,7 @@ export function App() {
           <AppWindow className="size-4" />
         </button>
       </footer>
+      {toast.view}
     </main>
   );
 }
