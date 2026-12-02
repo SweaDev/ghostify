@@ -293,6 +293,24 @@ describe('action tray', () => {
     gb.destroy();
   });
 
+  it('turns into a muted × that hides the actions while the tray is open', () => {
+    const { gb, btn } = trayed();
+    expect(btn.title).toBe('Ghostify (long-press for more)');
+    const ghost = btn.innerHTML;
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(btn.classList.contains('close')).toBe(true);
+    expect(btn.title).toBe('Hide actions');
+    expect(btn.getAttribute('aria-label')).toBe('Hide actions');
+    expect(btn.innerHTML).not.toBe(ghost);
+    btn.click();
+    expect(gb.trayOpen).toBe(false);
+    expect(btn.classList.contains('close')).toBe(false);
+    expect(btn.title).toBe('Ghostify (long-press for more)');
+    expect(btn.getAttribute('aria-label')).toBe('Ghostify this item');
+    expect(btn.innerHTML).toBe(ghost);
+    gb.destroy();
+  });
+
   it('a short press still ghostifies', async () => {
     const { gb, btn, onGhost } = trayed();
     press(btn);
