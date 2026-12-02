@@ -79,6 +79,11 @@ function fakeApi(initial: string[] = []) {
 
 const stories = () => [...document.querySelectorAll<HTMLElement>('#substories > .crayons-story')];
 const isHidden = (el: Element) => getComputedStyle(el).display === 'none';
+/** The veil's boxes, one in a layer feedgrab puts inside each veiled item. */
+const veilBoxes = () =>
+  [...document.querySelectorAll('[data-ghostify-veil]')].flatMap((h) => [
+    ...(h.shadowRoot?.querySelectorAll('.hl.ghost') ?? []),
+  ]);
 const button = () =>
   document.querySelector('[data-ghostify]')?.shadowRoot?.querySelector('.btn') as HTMLButtonElement;
 const start = (api: RuntimeApi, url = 'https://dev.to/') =>
@@ -214,8 +219,7 @@ describe('feed runtime', () => {
     state.ghostAll = true;
     const rt = start(api);
     await vi.waitFor(() => expect(stories().every(isHidden)).toBe(true));
-    const veil = () =>
-      document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost');
+    const veil = () => veilBoxes();
 
     setPicking(document, true);
     expect(stories().some(isHidden)).toBe(false);
@@ -245,8 +249,7 @@ describe('feed runtime', () => {
     });
     await vi.waitFor(() => expect(stories().every(isHidden)).toBe(true));
     setPicking(document, true);
-    const root = document.querySelector('[data-ghostify-veil]')?.shadowRoot;
-    const labels = [...(root?.querySelectorAll('.hl-label') ?? [])].map((l) => l.textContent);
+    const labels = veilBoxes().map((b) => b.querySelector('.hl-label')?.textContent);
     expect(labels.filter((l) => l === 'Later')).toHaveLength(1);
     expect(labels.filter((l) => l === 'Ghostified')).toHaveLength(labels.length - 1);
     setPicking(document, false);
@@ -267,13 +270,13 @@ describe('feed runtime', () => {
     });
     const [a, b] = stories() as [HTMLElement, HTMLElement];
     await vi.waitFor(() => expect(isHidden(a)).toBe(true));
-    const veils = () =>
-      document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost') ??
-      [];
+    const veils = () => veilBoxes();
 
     rt.setShowHidden(true);
     expect(isHidden(a)).toBe(false);
     expect(veils()).toHaveLength(1);
+    // The veil lives inside the item, so it scrolls with it and stays under the site's header.
+    expect(a.lastElementChild?.hasAttribute('data-ghostify-veil')).toBe(true);
     // The button skips the veiled item but works on the others.
     a.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
     expect(button().classList.contains('on')).toBe(false);
@@ -311,9 +314,7 @@ describe('feed runtime', () => {
     a.getBoundingClientRect = () => rect;
     const root = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
     const undo = () => root()?.querySelector<HTMLElement>('.slot');
-    const veils = () =>
-      document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost') ??
-      [];
+    const veils = () => veilBoxes();
 
     rt.setShowHidden(true);
     expect(veils()).toHaveLength(1);
@@ -321,7 +322,7 @@ describe('feed runtime', () => {
     // The undo button names the list; the veil draws no second label under it.
     expect(veils()[0]?.querySelector('.hl-label')).toBeNull();
     expect(undo()?.classList.contains('show')).toBe(true);
-    const spot = buttonSpot(document, rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
+    const spot = buttonSpot(rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
     expect(undo()?.style.left).toBe(`${spot.left}px`);
     expect(undo()?.style.top).toBe(`${spot.top}px`);
     // No ghost button on it; still on the others.
@@ -362,12 +363,7 @@ describe('feed runtime', () => {
       api,
       showHidden: true,
     });
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost')
-          .length,
-      ).toBeGreaterThanOrEqual(stories().length),
-    );
+    await vi.waitFor(() => expect(veilBoxes().length).toBeGreaterThanOrEqual(stories().length));
     expect(stories().some(isHidden)).toBe(false);
     rt.dispose();
   });
@@ -377,12 +373,7 @@ describe('feed runtime', () => {
     state.ghostAll = true;
     setPicking(document, true);
     const rt = start(api);
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost')
-          .length,
-      ).toBeGreaterThanOrEqual(stories().length),
-    );
+    await vi.waitFor(() => expect(veilBoxes().length).toBeGreaterThanOrEqual(stories().length));
     expect(stories().some(isHidden)).toBe(false);
     setPicking(document, false);
     expect(stories().every(isHidden)).toBe(true);
@@ -613,9 +604,19 @@ describe('tray actions and pins', () => {
     expect(pinRoot()?.querySelector('.lbl')?.textContent).toBe('Bookmark only');
     // At the ghost button's own spot, which shows no ghost button on the pinned item.
     const slot = pinRoot()?.querySelector<HTMLElement>('.slot');
-    const spot = buttonSpot(document, rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
+    const spot = buttonSpot(rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
     expect(slot?.style.left).toBe(`${spot.left}px`);
     expect(slot?.style.top).toBe(`${spot.top}px`);
+    // Scrolled under the site's header, the pin hides with its item.
+    const header = document.createElement('header');
+    let hits: Element[] = [header, first];
+    Object.assign(document, { elementsFromPoint: () => hits });
+    document.dispatchEvent(new Event('scroll'));
+    await vi.waitFor(() => expect(slot?.classList.contains('off')).toBe(true));
+    hits = [first];
+    document.dispatchEvent(new Event('scroll'));
+    await vi.waitFor(() => expect(slot?.classList.contains('off')).toBe(false));
+    Reflect.deleteProperty(document, 'elementsFromPoint');
     document.body.dispatchEvent(new Event('pointerover', { bubbles: true }));
     first.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
     expect(button().classList.contains('on')).toBe(false);
