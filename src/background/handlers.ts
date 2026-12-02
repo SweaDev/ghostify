@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { runAction, undoAction } from '../actions/run';
+import { runAction, undoAction, unghostItem } from '../actions/run';
 import { specFor } from '../ai/browser/catalog';
 import { isReady } from '../ai/browser/provider';
 import { checkPurpose } from '../ai/check';
@@ -12,7 +12,7 @@ import { getSites } from '../sites/registry';
 import { GHOSTIFY, trayFor } from '../store/actions';
 import type { GhostDraft } from '../store/db';
 import { db } from '../store/db';
-import { feedState, getItem, itemKey, listItems, setState, unghost } from '../store/items';
+import { feedState, getItem, itemKey, listItems, setState } from '../store/items';
 import { samplesNeeded, saveSample } from '../store/samples';
 import { getSettings } from '../store/settings';
 import { pauseAll, pauseJob, resumeAll, resumeJob, runJob, stopAll, stopJob } from './ai-queue';
@@ -79,7 +79,8 @@ export const handlers: Handlers = {
   runAction: async ({ key, actionId }) =>
     runAction({ key, actionId, settings: await getSettings(), services: actionServices }),
   undoAction: ({ key }) => undoAction(key),
-  unghost: ({ key }) => unghost(key),
+  // From a page: undoable for a minute (its toast offers Undo).
+  unghost: ({ key }) => unghostItem(key),
   autoGhostify: async (draft) => {
     const key = itemKey(draft.host, draft.id);
     if (await db.kept.get(key)) return null;
