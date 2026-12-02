@@ -31,8 +31,11 @@ export function onPicking(doc: Document, cb: (active: boolean) => void): () => v
 }
 
 export interface Veil {
-  /** Veils these items, each labelled with its list (unset: Ghostified). */
-  set(items: { el: Element; state?: ItemState }[]): void;
+  /**
+   * Veils these items, each labelled with its list (unset: Ghostified), or unlabelled when
+   * `labelled` is false (another button already names the list).
+   */
+  set(items: { el: Element; state?: ItemState }[], labelled?: boolean): void;
   destroy(): void;
 }
 
@@ -47,9 +50,13 @@ export function veil(doc: Document): Veil {
   doc.documentElement.append(host);
   const marks = highlighter(doc, root);
   return {
-    set: (items) =>
+    set: (items, labelled = true) =>
       marks.set(
-        items.map(({ el, state }) => ({ el, kind: 'ghost', label: STATE_LABEL[state ?? 'ghost'] })),
+        items.map(({ el, state }) => ({
+          el,
+          kind: 'ghost',
+          label: labelled ? STATE_LABEL[state ?? 'ghost'] : undefined,
+        })),
       ),
     destroy() {
       marks.destroy();
