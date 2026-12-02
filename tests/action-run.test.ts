@@ -1,5 +1,5 @@
 import type { ActionServices } from '@/src/actions/define';
-import { runAction, undoAction } from '@/src/actions/run';
+import { runAction, undoAction, unghostItem } from '@/src/actions/run';
 import { normalizeActions } from '@/src/store/actions';
 import { db, type GhostDraft } from '@/src/store/db';
 import { DEFAULT_SETTINGS, type Settings } from '@/src/store/settings';
@@ -165,5 +165,21 @@ describe('action runner', () => {
 
     await runAction({ key: KEY, actionId: 'later', settings: s, services: services(), now: 0 });
     expect(await undoAction(KEY, 61_000)).toBe(false);
+  });
+
+  it('unghosts with an undo that puts the item back as it was', async () => {
+    const s = settings();
+    await runAction({ draft, actionId: 'snooze', settings: s, services: services(), now: 0 });
+    const before = await db.items.get(KEY);
+    await unghostItem(KEY, 0);
+    expect(await db.items.get(KEY)).toBeUndefined();
+    expect(await undoAction(KEY, 1000)).toBe(true);
+    expect(await db.items.get(KEY)).toMatchObject({
+      state: 'snoozed',
+      snoozeUntil: before?.snoozeUntil,
+    });
+    // Unknown items: nothing to undo.
+    await unghostItem('dev.to:none', 0);
+    expect(await undoAction('dev.to:none', 1000)).toBe(false);
   });
 });
