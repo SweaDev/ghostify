@@ -154,8 +154,12 @@ function startFeed({
   const shown = new Map<string, FeedItem>();
   /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
   const states = new Map<string, ItemState>();
+  // Under show hidden the undo pin names the list; only the picker's veil labels the item.
   const drawVeil = () => {
-    veiled?.set([...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })));
+    veiled?.set(
+      [...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })),
+      picking || !showing,
+    );
     syncUndo();
   };
 
@@ -211,7 +215,7 @@ function startFeed({
         `undo:${id}`,
         item.element,
         { id: 'unghost', label },
-        { atButton: true, always: true, onClick: () => void unhide(item) },
+        { always: true, onClick: () => void unhide(item) },
       );
     }
   };
@@ -395,6 +399,7 @@ function startFeed({
           item.element === n &&
           !hidden.has(item.id) &&
           !shown.has(item.id) &&
+          !pinned.has(item.id) &&
           !offStructure(item)
         )
           return n;
@@ -441,14 +446,14 @@ function startFeed({
     pins.hidden(on);
     if (on) button.hide();
     setVeil(picking || showing);
-    syncUndo();
+    drawVeil();
   };
   const setShowHidden = (on: boolean) => {
     if (on === showing) return;
     showing = on;
     button.hide();
     setVeil(picking || showing);
-    syncUndo();
+    drawVeil();
   };
   const stopPicking = onPicking(doc, setPickingMode);
   setPickingMode(isPicking(doc));
