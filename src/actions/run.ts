@@ -92,6 +92,13 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
   return { key, item: ctx.item, created: !existing };
 }
 
+/** Unghostifies an item (out of its list, a plain post again), so `undoAction` can put it back. */
+export async function unghostItem(key: string, now = Date.now()): Promise<void> {
+  const before = (await snapshot(key)) ?? null;
+  if (before) undos.set(key, { before, at: now });
+  await unghost(key);
+}
+
 /** Undoes the last action on an item within a minute: puts it back as it was, or removes it. */
 export async function undoAction(key: string, now = Date.now()): Promise<boolean> {
   const u = undos.get(key);
