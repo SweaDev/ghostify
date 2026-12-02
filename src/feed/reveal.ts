@@ -1,4 +1,5 @@
-import { HIGHLIGHT_CSS, highlighter } from '../sites/highlight';
+import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
+import { HIGHLIGHT_CSS } from '../sites/highlight';
 import type { ItemState } from '../store/db';
 
 /** The veil's label for each list a hidden item can be in. */
@@ -39,28 +40,46 @@ export interface Veil {
   destroy(): void;
 }
 
-/** Blurred boxes labelled with the item's list over items, in their own shadow root (page nodes untouched). */
+/**
+ * Blurred boxes labelled with the item's list, each in a layer feedgrab puts inside its item
+ * (`overlayItem`): it scrolls with the item and stays under the site's headers and menus.
+ */
 export function veil(doc: Document): Veil {
-  const host = doc.createElement('div');
-  host.setAttribute('data-ghostify-veil', '');
-  const root = host.attachShadow({ mode: 'open' });
-  const style = doc.createElement('style');
-  style.textContent = HIGHLIGHT_CSS;
-  root.append(style);
-  doc.documentElement.append(host);
-  const marks = highlighter(doc, root);
+  const layers = new Map<Element, ItemOverlay>();
+  const draw = ({ root }: ItemOverlay, label?: string) => {
+    const box = doc.createElement('div');
+    box.className = 'hl ghost';
+    if (label) {
+      const tag = doc.createElement('span');
+      tag.className = 'hl-label';
+      tag.textContent = label;
+      box.append(tag);
+    }
+    const style = doc.createElement('style');
+    style.textContent = HIGHLIGHT_CSS;
+    root.replaceChildren(style, box);
+  };
   return {
-    set: (items, labelled = true) =>
-      marks.set(
-        items.map(({ el, state }) => ({
-          el,
-          kind: 'ghost',
-          label: labelled ? STATE_LABEL[state ?? 'ghost'] : undefined,
-        })),
-      ),
+    set(items, labelled = true) {
+      const want = new Set(items.map((i) => i.el));
+      for (const [el, layer] of layers)
+        if (!want.has(el)) {
+          layer.remove();
+          layers.delete(el);
+        }
+      for (const { el, state } of items) {
+        let layer = layers.get(el);
+        if (layer) layer.sync();
+        else {
+          layer = overlayItem(el, { attr: 'data-ghostify-veil' });
+          layers.set(el, layer);
+        }
+        draw(layer, labelled ? STATE_LABEL[state ?? 'ghost'] : undefined);
+      }
+    },
     destroy() {
-      marks.destroy();
-      host.remove();
+      for (const layer of layers.values()) layer.remove();
+      layers.clear();
     },
   };
 }
