@@ -1,10 +1,12 @@
 import { permalinkId } from 'feedgrab';
 import type { RuntimeApi } from '@/src/feed/api';
+import { buttonSpot } from '@/src/feed/ghost-button';
 import { setPicking } from '@/src/feed/reveal';
 import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
 import type { GhostDraft, GhostItem, ItemState } from '@/src/store/db';
+import { DEFAULT_SETTINGS } from '@/src/store/settings';
 import { devtoDoc } from './devto-fixture';
 
 /** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
@@ -18,6 +20,7 @@ function fakeApi(initial: string[] = []) {
   const acts: string[] = [];
   const autos: GhostDraft[] = [];
   const kept = new Set<string>();
+  const unghosted = new Set<string>();
   const stored = (d: GhostDraft, extra: Partial<GhostItem> = {}) =>
     ({
       ...d,
@@ -53,12 +56,16 @@ function fakeApi(initial: string[] = []) {
       ghosted.add(d.id);
       return { key, item: stored(d), created: true };
     },
+    // Undo brings back what was unghostified, else removes what was ghostified.
     undoAction: vi.fn(async (key: string) => {
-      ghosted.delete(key.split(':')[1] as string);
+      const id = key.split(':')[1] as string;
+      if (unghosted.delete(id)) ghosted.add(id);
+      else ghosted.delete(id);
       return true;
     }),
     unghost: vi.fn(async (key: string) => {
-      ghosted.delete(key.split(':')[1] as string);
+      const id = key.split(':')[1] as string;
+      if (ghosted.delete(id)) unghosted.add(id);
     }),
     autoGhostify: async (d) => {
       if (kept.has(d.id)) return null;
@@ -282,6 +289,64 @@ describe('feed runtime', () => {
     expect(isHidden(a)).toBe(true);
     expect(isHidden(b)).toBe(true);
     expect(document.querySelector('[data-ghostify-veil]')).toBeNull();
+    rt.dispose();
+  });
+
+  it('gives veiled items an undo button at the ghost button spot while show hidden is on', async () => {
+    const { api, ghosted, state } = fakeApi();
+    // The first story seen is in Later.
+    const rt = start({
+      ...api,
+      isGhosted: async (host, ids) => {
+        if (!ghosted.size && ids[0]) {
+          ghosted.add(ids[0]);
+          state.lists[ids[0]] = 'later';
+        }
+        return api.isGhosted(host, ids);
+      },
+    });
+    const [a, b] = stories() as [HTMLElement, HTMLElement];
+    await vi.waitFor(() => expect(isHidden(a)).toBe(true));
+    const rect = new DOMRect(10, 100, 400, 200);
+    a.getBoundingClientRect = () => rect;
+    const root = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
+    const undo = () => root()?.querySelector<HTMLElement>('.slot.at-button');
+    const veils = () =>
+      document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost') ??
+      [];
+
+    rt.setShowHidden(true);
+    expect(veils()).toHaveLength(1);
+    expect(undo()?.textContent).toBe('Later');
+    expect(undo()?.classList.contains('show')).toBe(true);
+    const spot = buttonSpot(document, rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
+    expect(undo()?.style.left).toBe(`${spot.left}px`);
+    expect(undo()?.style.top).toBe(`${spot.top}px`);
+    // No ghost button on it; still on the others.
+    a.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(button().classList.contains('on')).toBe(false);
+
+    // A click unghostifies: a plain post with the ghost button again, and Undo.
+    const [id] = [...ghosted];
+    undo()?.querySelector('button')?.click();
+    await vi.waitFor(() => expect(api.unghost).toHaveBeenCalledWith(`dev.to:${id}`));
+    expect(isHidden(a)).toBe(false);
+    expect(veils()).toHaveLength(0);
+    expect(undo()).toBeFalsy();
+    a.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(button().classList.contains('on')).toBe(true);
+    const toast = () =>
+      document.querySelector('[data-ghostify]')?.shadowRoot?.querySelector<HTMLElement>('.toast');
+    expect(toast()?.textContent).toContain('Unghostified');
+    toast()?.querySelector('button')?.click();
+    await vi.waitFor(() => expect(veils()).toHaveLength(1));
+    expect(undo()?.textContent).toBe('Later');
+
+    // Off: hidden again, without undo buttons; b was never touched.
+    rt.setShowHidden(false);
+    expect(isHidden(a)).toBe(true);
+    expect(undo()).toBeFalsy();
+    expect(isHidden(b)).toBe(false);
     rt.dispose();
   });
 
