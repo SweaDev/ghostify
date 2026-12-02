@@ -9,6 +9,7 @@ import {
   labelVars,
   styleVars,
 } from '../ui/button-look';
+import { anchorHost, covered, toHost } from './anchor';
 import { buttonSpot } from './ghost-button';
 import { labelReveal } from './label-reveal';
 
@@ -16,7 +17,7 @@ const CSS = `
 :host { all: initial; }
 ${BUTTON_CSS}
 ${LABEL_CSS}
-.slot { position: fixed; z-index: 2147483647; }
+.slot { position: absolute; z-index: 2147483647; }
 .slot.off, :host(.hidden) .slot { display: none; }
 .gb { animation: none; opacity: 1; }`;
 
@@ -52,6 +53,7 @@ export interface Pins {
 export function mountPins(doc: Document, opts: PinsOptions): Pins {
   const host = doc.createElement('div');
   host.setAttribute('data-ghostify-pins', '');
+  anchorHost(host);
   const root = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
   style.textContent = CSS;
@@ -68,11 +70,15 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     const r = el.getBoundingClientRect();
     const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
     const off = !el.isConnected || r.bottom < 0 || r.top > vh || (!r.width && !r.height);
-    slot.classList.toggle('off', off);
+    const { top, left } = buttonSpot(r, placement, look.size);
+    // Under the site's header or menus with its item, the pin hides like the item.
+    const half = look.size / 2;
+    slot.classList.toggle('off', off || covered(doc, el, left + half, top + half));
     if (off) return;
-    const { top, left } = buttonSpot(doc, r, placement, look.size);
-    slot.style.left = `${left}px`;
-    slot.style.top = `${top}px`;
+    // Document coordinates: the page's own scrolling carries the pin along.
+    const at = toHost(host, top, left);
+    slot.style.left = `${at.left}px`;
+    slot.style.top = `${at.top}px`;
     // The label floats on its side of the button (flipped when the window edge leaves no room).
     slot.classList.toggle('below', labelBelow(label, top, look.size, vh));
   };
