@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.2] - 2026-12-02
+### Fixed
+- With Show hidden on, the veil covers only its post: it stays under the site's header and menus and scrolls with the post without lagging.
+- The ghost button, its tray and pinned buttons scroll with their post without lagging, and hide under the site's header with it.
+
 ## [4.4.1] - 2026-12-02
 ### Fixed
 - With Show hidden on, a hidden post's list label shows once, on its unghostify button, not twice.
@@ -324,7 +329,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.2...HEAD
+[4.4.2]: https://github.com/SweaDev/ghostify/compare/v4.4.1...v4.4.2
 [4.4.1]: https://github.com/SweaDev/ghostify/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/SweaDev/ghostify/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/SweaDev/ghostify/compare/v4.2.0...v4.3.0
