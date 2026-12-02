@@ -14,28 +14,25 @@ import {
 } from '../ui/button-look';
 import { clickMs } from '../ui/button-motion';
 import { CLOSE_GLYPH_SVG } from '../ui/ghost-art';
+import { anchorHost, covered, toHost } from './anchor';
 import { focusVisible, labelReveal } from './label-reveal';
 
-/** The minimum gap the button keeps from the viewport edge while an item scrolls. */
+/** The minimum gap the tray keeps from the viewport edge. */
 export { EDGE };
 
 /** The gap between the ghost button and its tray, and between tray buttons. */
 export const GAP = 6;
 
 /**
- * Where the ghost button sits on an item's rectangle, in viewport px. It stays on screen while
- * the item's edge is scrolled out of view.
+ * Where the ghost button sits on an item's rectangle, in viewport px. It rides with the item, so
+ * it scrolls out of view (or under the site's header) with the item's edge.
  */
 export function buttonSpot(
-  doc: Document,
   r: DOMRect,
   { corner, vertical, horizontal }: ButtonPlacement,
   size: number,
 ): { top: number; left: number } {
-  const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
-  const top = corner.startsWith('top')
-    ? Math.max(r.top + vertical, EDGE)
-    : Math.min(r.bottom - vertical - size, vh - size - EDGE);
+  const top = corner.startsWith('top') ? r.top + vertical : r.bottom - vertical - size;
   const left = corner.endsWith('left') ? r.left + horizontal : r.right - horizontal - size;
   return { top, left };
 }
@@ -48,16 +45,17 @@ const CSS = `
 :host { all: initial; }
 ${BUTTON_CSS}
 ${LABEL_CSS}
-.btn { position: fixed; z-index: 2147483646; display: none; }
+.btn { position: absolute; z-index: 2147483646; display: none; }
 .btn.on { display: block; }
+.btn.covered, .tray.covered { visibility: hidden; }
 .tray {
-  position: fixed; z-index: 2147483646; display: none; gap: ${GAP}px;
+  position: absolute; z-index: 2147483646; display: none; gap: ${GAP}px;
 }
 .tray.open { display: flex; }
 .tray.left { flex-direction: row-reverse; }
 .tray .gb { animation: none; }
 .aura {
-  position: fixed; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
+  position: absolute; z-index: 2147483645; display: none; pointer-events: none; border-radius: 10px;
   background: linear-gradient(180deg, rgba(244,242,255,.22), rgba(183,164,255,.14));
   box-shadow: 0 0 0 1px rgba(183,164,255,.55), 0 0 32px 6px rgba(124,92,255,.35), inset 0 0 44px rgba(183,164,255,.4);
   backdrop-filter: grayscale(.55) brightness(1.04);
@@ -139,6 +137,7 @@ export interface GhostButton {
 export function mountGhostButton(doc: Document, opts: GhostButtonOptions): GhostButton {
   const host = doc.createElement('div');
   host.setAttribute('data-ghostify', '');
+  anchorHost(host);
   const root = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
   style.textContent = CSS;
@@ -215,17 +214,24 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const reduced = () => !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduced() ? 0 : ms));
 
+  // Placed in document coordinates, so the page's own scrolling carries them along.
   const place = () => {
     if (!target?.isConnected) return hide();
     const r = target.getBoundingClientRect();
     const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
-    const { top, left } = buttonSpot(doc, r, placement, size);
-    btn.style.top = `${top}px`;
-    btn.style.left = `${left}px`;
+    const { top, left } = buttonSpot(r, placement, size);
+    const at = toHost(host, top, left);
+    btn.style.top = `${at.top}px`;
+    btn.style.left = `${at.left}px`;
+    // Under the site's header or menus with its item, the button hides like the item.
+    const hid = covered(doc, target, left + size / 2, top + size / 2);
+    btn.classList.toggle('covered', hid);
+    tray.classList.toggle('covered', hid);
     if (trayOpen) placeTray(top, left, placement.corner.endsWith('right'));
+    const box = toHost(host, r.top, r.left);
     Object.assign(aura.style, {
-      top: `${r.top}px`,
-      left: `${r.left}px`,
+      top: `${box.top}px`,
+      left: `${box.left}px`,
       width: `${r.width}px`,
       height: `${r.height}px`,
     });
@@ -238,10 +244,11 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     const fitsLeft = left - GAP - w >= EDGE;
     const goLeft = toLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
     tray.classList.toggle('left', goLeft);
-    tray.style.left = `${goLeft ? left - GAP - w : left + size + GAP}px`;
+    const at = toHost(host, top, goLeft ? left - GAP - w : left + size + GAP);
+    tray.style.left = `${at.left}px`;
     // The buttons line up with the ghost button; labels float on their side (flipped when the
     // window edge leaves no room), so they never change the buttons' spacing.
-    tray.style.top = `${top}px`;
+    tray.style.top = `${at.top}px`;
     const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
     tray.classList.toggle('below', labelBelow(label, top, size, vh));
   };
