@@ -177,3 +177,29 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T94
   Done: CHANGELOG 4.3.0 and links; README Updates, Latest and Features; version 4.3.0; build rule 5 from a clean state; tag v4.3.0.
+
+## Phase 21: Close button and show-hidden undo (v4.4.0)
+
+- [x] T96: The open tray's close button
+  Refs: specs/PLAN-v4.md L97
+  Files: src/ui/ghost-art.ts, src/ui/button-look.ts, src/feed/ghost-button.ts, tests/ghost-button.test.ts
+  Depends: T95
+  Done: an open tray's ghost button is a muted × titled "Hide actions"; closing restores the ghost; tests pass.
+
+- [x] T97: Unghostify with Undo
+  Refs: specs/PLAN-v4.md L99
+  Files: src/actions/run.ts, src/background/handlers.ts, tests/action-run.test.ts
+  Depends: T96
+  Done: unghostify from a page can be undone within the undo window, restoring the item as it was; tests pass.
+
+- [x] T98: Undo buttons while showing hidden
+  Refs: specs/PLAN-v4.md L98-99
+  Files: src/feed/pins.ts, src/feed/runtime.ts, tests/runtime.test.ts
+  Depends: T97
+  Done: with show hidden on, veiled items get a labelled button at the ghost button's spot that unghostifies with Undo; the ghost button skips them; tests pass.
+
+- [ ] T99: Docs and version 4.4.0
+  Refs: specs/PLAN-v4.md L99
+  Files: CHANGELOG.md, README.md, package.json
+  Depends: T98
+  Done: CHANGELOG 4.4.0 and links; README Updates, Latest and Features; version 4.4.0; build rule 5 from a clean state; tag v4.4.0.
