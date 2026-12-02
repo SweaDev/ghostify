@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-02
+### Added
+- With Show hidden on, each hidden post has a button at the ghost button's spot, labelled with its list, that unghostifies it, with Undo.
+
+### Changed
+- While the tray is open, the ghost button is a grey × titled "Hide actions" instead of the ghost.
+- Unghostifying from a page can be undone, restoring the post as it was.
+
 ## [4.3.0] - 2026-12-01
 ### Added
 - Labels can sit above (default) or below their buttons, at a distance of 0–16 px, for all sites or one.
@@ -311,7 +319,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.3.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.0...HEAD
+[4.4.0]: https://github.com/SweaDev/ghostify/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/SweaDev/ghostify/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/SweaDev/ghostify/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/SweaDev/ghostify/compare/v4.1.0...v4.1.1
