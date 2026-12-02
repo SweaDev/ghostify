@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-02
+### Fixed
+- With Show hidden on, a hidden post's list label shows once, on its unghostify button, not twice.
+- The Bookmark only button sits at the ghost button's spot, like other action buttons.
+
 ## [4.4.0] - 2026-12-02
 ### Added
 - With Show hidden on, each hidden post has a button at the ghost button's spot, labelled with its list, that unghostifies it, with Undo.
@@ -319,7 +324,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.1...HEAD
+[4.4.1]: https://github.com/SweaDev/ghostify/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/SweaDev/ghostify/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/SweaDev/ghostify/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/SweaDev/ghostify/compare/v4.1.1...v4.2.0
