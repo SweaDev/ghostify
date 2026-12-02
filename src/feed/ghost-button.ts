@@ -13,6 +13,7 @@ import {
   styleVars,
 } from '../ui/button-look';
 import { clickMs } from '../ui/button-motion';
+import { CLOSE_GLYPH_SVG } from '../ui/ghost-art';
 import { focusVisible, labelReveal } from './label-reveal';
 
 /** The minimum gap the button keeps from the viewport edge while an item scrolls. */
@@ -148,6 +149,19 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   btn.type = 'button';
   btn.title = 'Ghostify';
   btn.setAttribute('aria-label', 'Ghostify this item');
+  /** The button's look as Ghostify, and while its tray is open (a click only closes it). */
+  const LOOK = {
+    title: 'Ghostify (long-press for more)',
+    label: 'Ghostify this item',
+    glyph: glyphSvg(look.glyph),
+  };
+  /** Shows the button as the tray's muted × (on) or as Ghostify again (off). */
+  const asClose = (on: boolean) => {
+    btn.classList.toggle('close', on);
+    btn.innerHTML = on ? CLOSE_GLYPH_SVG : LOOK.glyph;
+    btn.title = on ? 'Hide actions' : LOOK.title;
+    btn.setAttribute('aria-label', on ? 'Hide actions' : LOOK.label);
+  };
   btn.innerHTML = glyphSvg(look.glyph);
   for (const [k, v] of Object.entries(styleVars(look))) btn.style.setProperty(k, v);
   const aura = doc.createElement('div');
@@ -183,7 +197,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   if (items.length) {
     btn.setAttribute('aria-haspopup', 'menu');
     btn.setAttribute('aria-expanded', 'false');
-    btn.title = 'Ghostify (long-press for more)';
+    btn.title = LOOK.title;
   }
   root.append(style, aura, btn, tray);
   doc.documentElement.append(host);
@@ -236,6 +250,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     trayOpen = true;
     tray.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
+    asClose(true);
     place();
     if (focus) items[0]?.focus();
   };
@@ -247,6 +262,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     haunt();
     tray.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
+    asClose(false);
   };
   const show = (el: Element) => {
     if (el === target && btn.classList.contains('on')) return place();
