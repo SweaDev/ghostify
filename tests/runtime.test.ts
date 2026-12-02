@@ -310,7 +310,7 @@ describe('feed runtime', () => {
     const rect = new DOMRect(10, 100, 400, 200);
     a.getBoundingClientRect = () => rect;
     const root = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
-    const undo = () => root()?.querySelector<HTMLElement>('.slot.at-button');
+    const undo = () => root()?.querySelector<HTMLElement>('.slot');
     const veils = () =>
       document.querySelector('[data-ghostify-veil]')?.shadowRoot?.querySelectorAll('.hl.ghost') ??
       [];
@@ -318,6 +318,8 @@ describe('feed runtime', () => {
     rt.setShowHidden(true);
     expect(veils()).toHaveLength(1);
     expect(undo()?.textContent).toBe('Later');
+    // The undo button names the list; the veil draws no second label under it.
+    expect(veils()[0]?.querySelector('.hl-label')).toBeNull();
     expect(undo()?.classList.contains('show')).toBe(true);
     const spot = buttonSpot(document, rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
     expect(undo()?.style.left).toBe(`${spot.left}px`);
@@ -598,6 +600,8 @@ describe('tray actions and pins', () => {
     const { api, acts, pins } = fakeApi();
     const rt = startWithTray(api);
     const [first] = stories() as [HTMLElement];
+    const rect = new DOMRect(10, 100, 400, 200);
+    first.getBoundingClientRect = () => rect;
     await vi.waitFor(() => {
       first.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
       expect(button().classList.contains('on')).toBe(true);
@@ -607,6 +611,14 @@ describe('tray actions and pins', () => {
     await vi.waitFor(() => expect(pinButtons()).toHaveLength(1));
     expect(isHidden(first)).toBe(false);
     expect(pinRoot()?.querySelector('.lbl')?.textContent).toBe('Bookmark only');
+    // At the ghost button's own spot, which shows no ghost button on the pinned item.
+    const slot = pinRoot()?.querySelector<HTMLElement>('.slot');
+    const spot = buttonSpot(document, rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
+    expect(slot?.style.left).toBe(`${spot.left}px`);
+    expect(slot?.style.top).toBe(`${spot.top}px`);
+    document.body.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    first.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(button().classList.contains('on')).toBe(false);
     pinButtons()[0]?.click();
     await vi.waitFor(() => expect(pinButtons()).toHaveLength(0));
     expect(acts).toEqual(['bookmark-only', 'bookmark-only']);
