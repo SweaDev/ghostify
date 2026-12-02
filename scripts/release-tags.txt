@@ -22,3 +22,4 @@ v4.2.0 492203bdefcd852540fd87f0936148123d5742f9 v4.2.0: readable tray labels (Mi
 v4.3.0 c151c7a46c358c718ef66f8e4f64ee80d714bac4 v4.3.0: labels above or below their buttons, at a set distance, with an optional edge flip
 v4.4.0 b9b6a8c5f38ca971509b8bca391efccc894709d0 v4.4.0: an open tray's button is a muted ×; show hidden adds labelled unghostify buttons with Undo
 v4.4.1 f0322e8ca33c4e040709495b312ca4202446bc32 v4.4.1: one list label under Show hidden; Bookmark only at the ghost button spot
+v4.4.2 f20c369c8051afcc922c07e031c427bd54291e05 v4.4.2: the show-hidden veil stays under site headers and scrolls with its post; buttons and pins scroll with the page
