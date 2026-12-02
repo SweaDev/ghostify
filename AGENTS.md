@@ -46,7 +46,8 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - `bun run test` — Vitest
 - `bun run lint` / `bun run format` — Biome
 - `bun run typecheck` — `wxt prepare && tsc --noEmit`
-- `bun run check` — lint + typecheck + test
+- `bun run check:env` — Node and Bun against `package.json` `engines` (Vitest and WXT run on the `node` on PATH; jsdom sets the Node range)
+- `bun run check` — check:env + lint + typecheck + test
 
 ## Conventions
 - Content scripts never open IndexedDB or see API keys; they go through `src/messaging.ts` to the background.
