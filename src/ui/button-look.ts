@@ -27,6 +27,11 @@ export const BUTTON_CSS = `
 }
 .gb .g-body { fill: var(--gb-icon); }
 .gb .g-face { fill: var(--gb-face); }
+.gb.close {
+  background: #f4f4f5; border: 1px solid #d4d4d8; color: #3f3f46; opacity: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.gb.close svg { filter: none; }
 ${MOTION_CSS}`;
 
 /** The `--gb-*` custom properties for a (normalized) style. */
