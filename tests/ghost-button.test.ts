@@ -55,12 +55,43 @@ describe('ghost button', () => {
     gb.destroy();
   });
 
-  it('keeps the button on screen while the item edge is scrolled away', () => {
+  it('rides with the item while its edge is scrolled away', () => {
     const { gb, btn } = setup({ corner: 'bottom-right', vertical: 8, horizontal: 8 });
     const item = document.querySelector('.item') as Element;
     item.getBoundingClientRect = () => new DOMRect(0, 100, 200, innerHeight * 2);
     over(item);
-    expect(btn.style.top).toBe(`${innerHeight - 44}px`);
+    expect(btn.style.top).toBe(`${100 + innerHeight * 2 - 44}px`);
+    gb.destroy();
+  });
+
+  it('places the button in document coordinates, so the page scroll carries it', () => {
+    const { gb, btn } = setup();
+    const item = document.querySelector('.item') as Element;
+    item.getBoundingClientRect = () => new DOMRect(10, 20, 200, 100);
+    const host = document.querySelector('[data-ghostify]') as HTMLElement;
+    expect(host.style.position).toBe('absolute');
+    // The page scrolled 500px: the host's origin is 500px above the viewport.
+    host.getBoundingClientRect = () => new DOMRect(0, -500, 0, 0);
+    over(item);
+    expect(btn.style.top).toBe(`${20 + 8 + 500}px`);
+    gb.destroy();
+  });
+
+  it('hides the button while a site header covers its spot', () => {
+    const { gb, btn } = setup();
+    const item = document.querySelector('.item') as Element;
+    const header = document.createElement('header');
+    document.body.append(header);
+    let hits: Element[] = [header, item];
+    // happy-dom has no hit testing: stand in for it.
+    Object.assign(document, { elementsFromPoint: () => hits });
+    over(item);
+    expect(btn.classList.contains('covered')).toBe(true);
+    hits = [item];
+    over(item);
+    expect(btn.classList.contains('covered')).toBe(false);
+    Reflect.deleteProperty(document, 'elementsFromPoint');
+    header.remove();
     gb.destroy();
   });
 
