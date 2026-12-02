@@ -180,7 +180,7 @@ If the decision model fails (for example, Ollama isn't running), the general mod
    3. Firefox removes temporary add-ons when it restarts.
 
 ## Build from source
-Requires [Bun](https://bun.sh) 1.3 or later.
+Requires [Bun](https://bun.sh) 1.3 or later and [Node](https://nodejs.org) 22.22.2+, 24.15+ or 26+: Bun installs and runs the scripts, but Vitest and WXT run on the `node` on your PATH. `bun run check` and `bun run test` check both first (`bun run check:env` alone).
 
 ```sh
 bun install
