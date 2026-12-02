@@ -198,7 +198,7 @@ Spec: `specs/SPEC-v4.md`. Plan: `specs/PLAN-v4.md`.
   Depends: T97
   Done: with show hidden on, veiled items get a labelled button at the ghost button's spot that unghostifies with Undo; the ghost button skips them; tests pass.
 
-- [ ] T99: Docs and version 4.4.0
+- [x] T99: Docs and version 4.4.0
   Refs: specs/PLAN-v4.md L99
   Files: CHANGELOG.md, README.md, package.json
   Depends: T98
