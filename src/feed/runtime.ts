@@ -18,7 +18,7 @@ import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
 import { mountPins } from './pins';
-import { isPicking, onPicking, type Veil, veil } from './reveal';
+import { isPicking, onPicking, STATE_LABEL, type Veil, veil } from './reveal';
 import { watchSamples } from './samples';
 
 /** Time after which a feed whose items all lack its structure gets a warning. */
@@ -154,8 +154,10 @@ function startFeed({
   const shown = new Map<string, FeedItem>();
   /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
   const states = new Map<string, ItemState>();
-  const drawVeil = () =>
+  const drawVeil = () => {
     veiled?.set([...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })));
+    syncUndo();
+  };
 
   const hide = (item: FeedItem) => {
     if (veiled) {
@@ -188,6 +190,30 @@ function startFeed({
   const pinOff = (id: string) => {
     pinned.delete(id);
     pins.remove(id);
+  };
+
+  // While show hidden is on (not while picking), each veiled item gets a button at the ghost
+  // button's spot, labelled with its list; a click unghostifies it.
+  const undoPins = new Map<string, { el: Element; label: string }>();
+  const syncUndo = () => {
+    const want = showing && !picking ? shown : new Map<string, FeedItem>();
+    for (const id of undoPins.keys())
+      if (!want.has(id)) {
+        pins.remove(`undo:${id}`);
+        undoPins.delete(id);
+      }
+    for (const [id, item] of want) {
+      const label = STATE_LABEL[states.get(id) ?? 'ghost'];
+      const had = undoPins.get(id);
+      if (had?.el === item.element && had.label === label) continue;
+      undoPins.set(id, { el: item.element, label });
+      pins.set(
+        `undo:${id}`,
+        item.element,
+        { id: 'unghost', label },
+        { atButton: true, always: true, onClick: () => void unhide(item) },
+      );
+    }
   };
 
   const flush = async () => {
@@ -265,6 +291,38 @@ function startFeed({
     );
   };
 
+  /** Shows the item as the background now has it (after an Undo). */
+  const resync = (item: FeedItem) =>
+    api
+      .isGhosted(host, [item.id])
+      .then((s) => {
+        const st = s.states?.[item.id];
+        if (st) states.set(item.id, st);
+        show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] });
+      })
+      .catch(warn);
+  /** Unghostifies a veiled item (show hidden): a plain post again, with Undo. */
+  const unhide = async (item: FeedItem) => {
+    const key = `${host}:${item.id}`;
+    restore(item.id);
+    try {
+      await api.unghost(key);
+      button.toast('Unghostified', {
+        label: 'Undo',
+        run: () => {
+          api
+            .undoAction(key)
+            .then(() => resync(item))
+            .catch(warn);
+        },
+      });
+    } catch (e) {
+      hide(item);
+      if (isContextInvalidated(e) || alive?.() === false) return orphan();
+      button.toast('Could not unghostify this item');
+      console.warn('[ghostify]', e);
+    }
+  };
   /** Shows the item as the background left it: hidden, pinned, or plain. */
   const show = (item: FeedItem, st: { hidden: boolean; pin?: string }) => {
     if (st.hidden) {
@@ -299,12 +357,7 @@ function startFeed({
           pinOff(item.id);
           api
             .undoAction(r.key)
-            .then(() => api.isGhosted(host, [item.id]))
-            .then((s) => {
-              const st = s.states?.[item.id];
-              if (st) states.set(item.id, st);
-              show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] });
-            })
+            .then(() => resync(item))
             .catch(warn);
         },
       });
@@ -377,6 +430,7 @@ function startFeed({
       veiled = undefined;
       const items = [...shown.values()];
       shown.clear();
+      syncUndo();
       for (const item of items) hide(item);
     }
   };
@@ -387,12 +441,14 @@ function startFeed({
     pins.hidden(on);
     if (on) button.hide();
     setVeil(picking || showing);
+    syncUndo();
   };
   const setShowHidden = (on: boolean) => {
     if (on === showing) return;
     showing = on;
     button.hide();
     setVeil(picking || showing);
+    syncUndo();
   };
   const stopPicking = onPicking(doc, setPickingMode);
   setPickingMode(isPicking(doc));
