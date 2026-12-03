@@ -82,9 +82,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 25: View, Viewed and link actions (v5.1.0)
 
-- [ ] T112: The Viewed list
+- [x] T112: The Viewed list
   Refs: specs/PLAN-v5.md L46
-  Files: src/store/db.ts, src/feed/reveal.ts, src/ui/empty-states.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, src/actions/atomic/add-to-tab.ts, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, tests/actions/add-to-tab.test.ts, tests/items.test.ts
+  Files: src/store/db.ts, src/feed/reveal.ts, src/ui/empty-states.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, src/actions/atomic/add-to-tab.ts, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, tests/items.test.ts, tests/rekey.test.tsx, tests/actions/add-to-tab.test.ts, tests/dashboard.test.tsx
   Depends: T111
   Done: `viewed` is an item state with its label, empty state and merge rank; `add-to-tab` puts items in Viewed; the Ghostify page and the popup's More menu show the Viewed tab with its count; tests pass.
 
