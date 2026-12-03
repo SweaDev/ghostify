@@ -10,6 +10,8 @@ export interface ActionServices {
   enrich(key: string): Promise<void>;
   /** Semantic index embedding; no-op while AI is off. */
   embed(key: string): Promise<void>;
+  /** Writes text to the clipboard. */
+  copy(text: string): Promise<void>;
 }
 
 /** What an atomic action works on: the stored item (it exists before the first step runs). */
@@ -17,6 +19,8 @@ export interface ActionCtx {
   item: GhostItem;
   settings: Settings;
   now: number;
+  /** The tab the action came from (a feed's page or the Ghostify page); unset from the popup. */
+  tabId?: number;
   /** Writes to the item (undefined removes a field) and updates `ctx.item`. */
   patch(p: Partial<GhostItem>): Promise<GhostItem>;
   services: ActionServices;
