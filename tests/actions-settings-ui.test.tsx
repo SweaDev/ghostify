@@ -71,8 +71,8 @@ describe('Settings → Actions', () => {
     render(<ActionsSettings />);
     await screen.findByText('Actions');
     await click(screen.getByRole('button', { name: /New action/ }));
-    await vi.waitFor(async () => expect((await saved()).list).toHaveLength(6));
-    const mine = (await saved()).list[5];
+    await vi.waitFor(async () => expect((await saved()).list).toHaveLength(7));
+    const mine = (await saved()).list[6];
     expect(mine).toMatchObject({ label: 'New action', steps: [{ atomic: 'hide', wait: true }] });
     fireEvent.change(screen.getByLabelText('Add to the tray'), { target: { value: mine?.id } });
     await vi.waitFor(async () => expect((await saved()).tray).toContain(mine?.id));
@@ -106,10 +106,16 @@ describe('Settings → Actions', () => {
     await screen.findByText('Long-press tray');
     await click(screen.getByLabelText('Move Snooze up'));
     await vi.waitFor(async () =>
-      expect((await saved()).tray).toEqual(['bookmark-hide', 'bookmark-only', 'snooze', 'later']),
+      expect((await saved()).tray).toEqual([
+        'bookmark-hide',
+        'bookmark-only',
+        'later',
+        'snooze',
+        'view',
+      ]),
     );
     await click(screen.getByLabelText('Remove Bookmark only from the tray'));
-    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(3));
+    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(4));
 
     await vi.waitFor(() => expect(screen.getByRole('option', { name: 'DEV' })).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
@@ -118,8 +124,8 @@ describe('Settings → Actions', () => {
     await click(screen.getByLabelText('Remove Later from the tray'));
     await vi.waitFor(async () => {
       const a = await saved();
-      expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze']);
-      expect(a.tray).toEqual(['bookmark-hide', 'snooze', 'later']);
+      expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze', 'view']);
+      expect(a.tray).toEqual(['bookmark-hide', 'later', 'snooze', 'view']);
     });
     await click(screen.getByRole('switch', { name: 'Own tray on DEV' }));
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
