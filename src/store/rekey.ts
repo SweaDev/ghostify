@@ -48,7 +48,13 @@ export async function pendingRekeys(sites: Site[]): Promise<Map<string, RekeyMov
   return byHost;
 }
 
-const ACTIVE: Record<ItemState, number> = { ghost: 0, bookmark: 1, later: 2, snoozed: 3 };
+const ACTIVE: Record<ItemState, number> = {
+  ghost: 0,
+  viewed: 1,
+  bookmark: 2,
+  later: 3,
+  snoozed: 4,
+};
 
 /** One item from two that now share a key: the earlier one, the more active state, all tags. */
 export function mergeItems(a: GhostItem, b: GhostItem): GhostItem {
