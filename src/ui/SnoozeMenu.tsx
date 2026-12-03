@@ -1,15 +1,23 @@
 import { CalendarClock } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { IconButton } from './ItemCard';
 import { snoozePresets, toLocalInput } from './snooze';
 
-const fmt = new Intl.DateTimeFormat(undefined, {
+/** How a snooze time reads: "Tue 9:00 AM". */
+export const snoozeTime = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
   hour: 'numeric',
   minute: '2-digit',
 });
 
-export function SnoozeMenu({ onSnooze }: { onSnooze(until: number): void }) {
+/** Snooze presets and a custom time; `trigger` replaces the default icon button that opens it. */
+export function SnoozeMenu({
+  onSnooze,
+  trigger,
+}: {
+  onSnooze(until: number): void;
+  trigger?(toggle: () => void, open: boolean): ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const ref = useRef<HTMLDivElement>(null);
@@ -38,9 +46,13 @@ export function SnoozeMenu({ onSnooze }: { onSnooze(until: number): void }) {
 
   return (
     <div ref={ref} className="relative">
-      <IconButton label="Snooze until…" onClick={() => setOpen((o) => !o)}>
-        <CalendarClock className="size-4" />
-      </IconButton>
+      {trigger ? (
+        trigger(() => setOpen((o) => !o), open)
+      ) : (
+        <IconButton label="Snooze until…" onClick={() => setOpen((o) => !o)}>
+          <CalendarClock className="size-4" />
+        </IconButton>
+      )}
       {open && (
         <div
           role="menu"
@@ -55,7 +67,7 @@ export function SnoozeMenu({ onSnooze }: { onSnooze(until: number): void }) {
               className="flex w-full justify-between rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-ghost-50 dark:hover:bg-ghost-900/40"
             >
               <span>{p.label}</span>
-              <span className="text-xs text-zinc-500">{fmt.format(p.until)}</span>
+              <span className="text-xs text-zinc-500">{snoozeTime.format(p.until)}</span>
             </button>
           ))}
           <form
