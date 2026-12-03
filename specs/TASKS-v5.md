@@ -79,3 +79,35 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T110
   Done: CHANGELOG 5.0.1 and links; README Latest; version 5.0.1; build rule 5 from a clean state; tag v5.0.1.
+
+## Phase 25: View, Viewed and link actions (v5.1.0)
+
+- [ ] T112: The Viewed list
+  Refs: specs/PLAN-v5.md L46
+  Files: src/store/db.ts, src/feed/reveal.ts, src/ui/empty-states.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, src/actions/atomic/add-to-tab.ts, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, tests/actions/add-to-tab.test.ts, tests/items.test.ts
+  Depends: T111
+  Done: `viewed` is an item state with its label, empty state and merge rank; `add-to-tab` puts items in Viewed; the Ghostify page and the popup's More menu show the Viewed tab with its count; tests pass.
+
+- [ ] T113: The origin tab and the clipboard in the action context
+  Refs: specs/PLAN-v5.md L48-49
+  Files: src/actions/define.ts, src/actions/run.ts, src/messaging.ts, src/background/guard.ts, src/background/handlers.ts, src/background/offscreen.ts, src/ai/browser/host.ts, src/background/clipboard.ts, entrypoints/offscreen/main.ts, src/background/jobs.ts, wxt.config.ts, tests/actions/ctx.ts, tests/guard.test.ts, tests/clipboard.test.ts
+  Depends: T112
+  Done: steps get the sender's tab as `ctx.tabId` (a given `tabId` is ignored); `services.copy` writes the clipboard through the offscreen document on Chrome and `navigator.clipboard` elsewhere; the manifests ask for `clipboardWrite`; tests pass.
+
+- [ ] T114: Link atomic actions
+  Refs: specs/PLAN-v5.md L47
+  Files: src/actions/atomic/open-link.ts, src/actions/atomic/open-tab.ts, src/actions/atomic/open-window.ts, src/actions/atomic/copy-link.ts, src/actions/atomic/README.md, tests/actions/open-link.test.ts, tests/actions/open-tab.test.ts, tests/actions/open-window.test.ts, tests/actions/copy-link.test.ts
+  Depends: T113
+  Done: each opens or copies the item's link as its options say and does nothing without a link; the README documents `ctx.tabId` and `services.copy`; tests pass.
+
+- [ ] T115: The built-in View action
+  Refs: specs/PLAN-v5.md L46, L50
+  Files: src/store/actions.ts, src/ui/ActionMenu.tsx, tests/actions-settings.test.ts
+  Depends: T114
+  Done: View hides the item, adds it to Viewed and opens its link in a new tab; it is in the default tray; old settings get it back without their tray changing; tests pass.
+
+- [ ] T116: Docs and version 5.1.0
+  Refs: specs/PLAN-v5.md L46-50
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T115
+  Done: CHANGELOG 5.1.0 and links; README Updates and Latest; version 5.1.0; build rule 5 from a clean state; tag v5.1.0 (listed in release-tags.txt).
