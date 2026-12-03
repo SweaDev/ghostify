@@ -48,7 +48,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T105
   Done: the card shows the page and its chip; buttons save, move and remove (with Undo); the saved list's button is filled and named after it; the checkbox follows the setting; the popup is 420 px; tests pass.
 
-- [ ] T107: Offline copy default in Settings
+- [x] T107: Offline copy default in Settings
   Refs: specs/SPEC-v5.md L12; specs/PLAN-v5.md L28
   Files: src/ui/GeneralSettings.tsx, tests/appearance-settings.test.tsx
   Depends: T106
