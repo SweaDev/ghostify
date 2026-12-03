@@ -157,6 +157,13 @@ export function guard<K extends keyof ProtocolMap>(
     const { auto: _, ...draft } = cleanDraft(d.draft);
     clean = { draft, actionId: d.actionId };
   }
+  if (type === 'savePage') {
+    const d = data as { draft: GhostDraft; keys: unknown };
+    const keys = (Array.isArray(d.keys) ? d.keys : []).filter(
+      (k): k is string => typeof k === 'string' && k.length <= MAX.id + 254,
+    );
+    clean = { ...(data as object), draft: cleanDraft(d.draft), keys: keys.slice(0, MAX.ids) };
+  }
   if (!isContentScript(sender, extBase)) return clean as never;
   if (!CONTENT_MESSAGES.has(type)) deny(`${type} is not allowed from web pages`);
   let host = '';
