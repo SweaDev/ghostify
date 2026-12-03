@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import type { ActionServices } from '@/src/actions/define';
 import { runAction, undoAction, unghostItem } from '@/src/actions/run';
 import { normalizeActions } from '@/src/store/actions';
@@ -183,5 +184,20 @@ describe('action runner', () => {
     // Unknown items: nothing to undo.
     await unghostItem('dev.to:none', 0);
     expect(await undoAction('dev.to:none', 1000)).toBe(false);
+  });
+
+  it('View hides the item in Viewed and opens it next to the origin tab', async () => {
+    const create = vi.spyOn(browser.tabs, 'create').mockResolvedValue({} as never);
+    const r = await runAction({
+      draft: { ...draft, url: 'https://dev.to/a' },
+      actionId: 'view',
+      settings: settings(),
+      services: services(),
+      tabId: 5,
+    });
+    expect(r.item).toMatchObject({ state: 'viewed' });
+    expect(r.item?.pin).toBeUndefined();
+    expect(create).toHaveBeenCalledWith({ url: 'https://dev.to/a', active: true, openerTabId: 5 });
+    create.mockRestore();
   });
 });
