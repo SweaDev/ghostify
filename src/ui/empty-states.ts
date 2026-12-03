@@ -25,4 +25,8 @@ export const EMPTY: Record<View, { title: string; hint: string }> = {
     title: 'Nothing snoozed',
     hint: 'Snoozed posts show on the site again when time is up.',
   },
+  viewed: {
+    title: 'Nothing viewed yet',
+    hint: 'Long-press the ghost on a post and pick View to open it and keep it here.',
+  },
 };
