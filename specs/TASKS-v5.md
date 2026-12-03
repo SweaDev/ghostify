@@ -59,3 +59,23 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Files: CHANGELOG.md, README.md, package.json
   Depends: T107
   Done: CHANGELOG 5.0.0 and links; README Updates, Latest and Features; version 5.0.0; build rule 5 from a clean state; tag v5.0.0.
+
+## Phase 24: Pages of single-page apps (v5.0.1)
+
+- [ ] T109: feedgrab 0.11.0
+  Refs: specs/PLAN-v5.md L22; feedgrab spec/TASKS-03.md T59
+  Files: package.json, bun.lock
+  Depends: T108; feedgrab T59 released as v0.11.0
+  Done: feedgrab is installed from the v0.11.0 release tarball; tests pass. ⚠ BLOCKED: feedgrab v0.11.0 release (tag kept local; the user pushes it)
+
+- [ ] T110: Re-read a page whose head is stale
+  Refs: specs/PLAN-v5.md L26; feedgrab spec/TASKS-03.md T59
+  Files: src/ui/page-draft.ts, src/ui/useCurrentPage.ts, tests/page-draft.test.ts, tests/useCurrentPage.test.ts
+  Depends: T109
+  Done: a stale page is fetched again from the tab and the fetched page is described; the open page keeps its feed, view and article; when the fetch fails the card shows the tab's URL and title; tests pass.
+
+- [ ] T111: Docs and version 5.0.1
+  Refs: specs/PLAN-v5.md L34
+  Files: CHANGELOG.md, README.md, package.json
+  Depends: T110
+  Done: CHANGELOG 5.0.1 and links; README Latest; version 5.0.1; build rule 5 from a clean state; tag v5.0.1.
