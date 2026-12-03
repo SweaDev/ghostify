@@ -100,9 +100,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T113
   Done: each opens or copies the item's link as its options say and does nothing without a link; the README documents `ctx.tabId` and `services.copy`; tests pass.
 
-- [ ] T115: The built-in View action
+- [x] T115: The built-in View action
   Refs: specs/PLAN-v5.md L46, L50
-  Files: src/store/actions.ts, src/ui/ActionMenu.tsx, tests/actions-settings.test.ts
+  Files: src/store/actions.ts, src/ui/ActionMenu.tsx, tests/actions-settings.test.ts, tests/actions-settings-ui.test.tsx, tests/action-run.test.ts
   Depends: T114
   Done: View hides the item, adds it to Viewed and opens its link in a new tab; it is in the default tray; old settings get it back without their tray changing; tests pass.
 
