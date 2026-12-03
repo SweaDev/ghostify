@@ -15,16 +15,17 @@ away, with its options, ready to be added to any top-level action.
    import { browser } from 'wxt/browser';
    import { defineAtomic } from '../define';
 
-   /** Opens the item's page in a new tab. */
+   /** Closes the tab the action came from. */
    export default defineAtomic({
-     id: 'open-tab',
-     label: 'Open in a new tab',
-     description: 'Opens the item’s original page in a background tab.',
+     id: 'close-tab',
+     label: 'Close the tab',
+     description: 'Closes the tab you ran the action from.',
      // Options the user sets per step; `paramsFor` fills defaults and clamps numbers.
-     params: { active: { type: 'select', label: 'Tab', default: 'no',
-       options: [{ value: 'no', label: 'In the background' }, { value: 'yes', label: 'Switch to it' }] } },
-     run: async (ctx, { active }) => {
-       if (ctx.item.url) await browser.tabs.create({ url: ctx.item.url, active: active === 'yes' });
+     params: { delay: { type: 'number', label: 'After (seconds)', default: 0, min: 0, max: 60 } },
+     run: async (ctx, { delay }) => {
+       if (ctx.tabId === undefined) return;
+       await new Promise((r) => setTimeout(r, Number(delay) * 1000));
+       await browser.tabs.remove(ctx.tabId);
      },
    });
    ```
@@ -38,10 +39,13 @@ away, with its options, ready to be added to any top-level action.
 
    it('does its step', async () => {
      const ctx = await makeCtx();
-     await run(ATOMIC_ACTIONS.get('open-tab'), ctx);
+     await run(ATOMIC_ACTIONS.get('close-tab'), ctx);
      // expect(...)
    });
    ```
+
+`open-link`, `open-tab`, `open-window` and `copy-link` are small real examples. If a new file is
+missing from the registry in tests, clear Vitest's transform cache (`rm -rf node_modules/.vitest-cache`).
 
 Helpers used only by your action can live next to it, but in a file that is not `*.ts` at the top
 of this folder (e.g. in a sub-folder), so the registry doesn't load them as actions.
@@ -51,8 +55,11 @@ of this folder (e.g. in a sub-folder), so the registry doesn't load them as acti
 - `ctx.item`: the stored item (it already exists when the first step runs).
 - `ctx.patch(fields)`: writes to the item (an `undefined` value removes a field) and updates `ctx.item`.
 - `ctx.settings`, `ctx.now`.
+- `ctx.tabId`: the tab the action came from (a site's page or the Ghostify page); unset from the
+  popup, where the active tab is the one the user sees.
 - `ctx.services`: background work, `enrich(key)` (summary and tags) and `embed(key)` (semantic index).
-  Check `ctx.settings.ai.enabled` first; AI steps do nothing while AI is off.
+  Check `ctx.settings.ai.enabled` first; AI steps do nothing while AI is off. `copy(text)` writes
+  the clipboard (the service worker has none of its own).
 
 Steps run in the background service worker, never in a page, so they may use IndexedDB, the AI
 queue and `browser.*` APIs.
