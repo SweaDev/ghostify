@@ -6,9 +6,15 @@ import { DEFAULT_SETTINGS, type Settings } from '@/src/store/settings';
 
 /** A stored item and a context over it, with spied services. */
 export async function makeCtx(
-  opts: { ai?: boolean; now?: number; id?: string } = {},
+  opts: { ai?: boolean; now?: number; id?: string; url?: string; tabId?: number } = {},
 ): Promise<
-  ActionCtx & { services: { enrich: ReturnType<typeof vi.fn>; embed: ReturnType<typeof vi.fn> } }
+  ActionCtx & {
+    services: {
+      enrich: ReturnType<typeof vi.fn>;
+      embed: ReturnType<typeof vi.fn>;
+      copy: ReturnType<typeof vi.fn>;
+    };
+  }
 > {
   await db.items.clear();
   const item = await ghostify({
@@ -18,6 +24,7 @@ export async function makeCtx(
     view: 'loggedOut',
     title: 'Post',
     excerpt: '',
+    ...(opts.url && { url: opts.url }),
   });
   const settings: Settings = {
     ...DEFAULT_SETTINGS,
@@ -27,7 +34,12 @@ export async function makeCtx(
     item,
     settings,
     now: opts.now ?? 1000,
-    services: { enrich: vi.fn(async () => {}), embed: vi.fn(async () => {}) },
+    tabId: opts.tabId,
+    services: {
+      enrich: vi.fn(async () => {}),
+      embed: vi.fn(async () => {}),
+      copy: vi.fn(async (_text: string) => {}),
+    },
     patch: async (p: Parameters<ActionCtx['patch']>[0]) => {
       ctx.item = await patchItem(ctx.item.key, p);
       return ctx.item;
