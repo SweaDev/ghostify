@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 22: Saving the open page (v4.5.0)
 
-- [ ] T100: Page fields and the offline copy setting
+- [x] T100: Page fields and the offline copy setting
   Refs: specs/SPEC-v5.md L11-12; specs/PLAN-v5.md L5-14, L23
   Files: src/store/db.ts, src/store/settings.ts, src/background/guard.ts, tests/appearance-settings.test.tsx, tests/guard.test.ts
   Depends: none
