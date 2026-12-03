@@ -135,7 +135,13 @@ describe('items repository', () => {
     expect(c).toMatchObject({ state: 'bookmark' });
     expect(c?.snoozeUntil).toBeUndefined();
     expect(c?.snoozeEnd).toBeUndefined();
-    expect(await countByState()).toEqual({ ghost: 0, bookmark: 1, later: 0, snoozed: 1 });
+    expect(await countByState()).toEqual({
+      ghost: 0,
+      bookmark: 1,
+      later: 0,
+      snoozed: 1,
+      viewed: 0,
+    });
   });
 
   it('lists newest first with filters', async () => {
