@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: none
   Done: items carry `page` and `siteName`; `page.captureOffline` defaults to false and survives older stored settings; `cleanDraft` keeps a valid `page` and a bounded `siteName`; tests pass.
 
-- [ ] T101: The readable article of a parsed page
+- [x] T101: The readable article of a parsed page
   Refs: specs/PLAN-v5.md L24
   Files: src/feed/reader.ts, tests/reader.test.ts
   Depends: T100
