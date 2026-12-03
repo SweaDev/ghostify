@@ -9,6 +9,7 @@ import { getItem, type ListQuery, listItems, updateItem } from '../store/items';
 import { getKeys } from '../store/secrets';
 import { getSettings, prompt, type Settings } from '../store/settings';
 import { enqueue, JobStopped, runJob, stopJob } from './ai-queue';
+import { copyText } from './clipboard';
 
 export { enqueue, runJob, whenIdle } from './ai-queue';
 
@@ -71,6 +72,7 @@ const quiet = (what: string) => (e: unknown) => {
 export const actionServices = {
   enrich: (key: string) => enrich(key).catch(quiet('enrich')),
   embed: (key: string) => embedKey(key).catch(quiet('embed')),
+  copy: copyText,
 };
 
 export interface SearchResult {
