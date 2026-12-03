@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 // DOMPurify needs a spec-complete DOM; happy-dom mishandles attributes, jsdom is what DOMPurify tests with.
-import { grabContent, MAX_PAGE_BYTES, pageFacts, parsePage } from '@/src/feed/reader';
+import { describePage } from 'feedgrab/page';
+import {
+  grabContent,
+  MAX_PAGE_BYTES,
+  pageFacts,
+  parseDocument,
+  parsePage,
+  readable,
+} from '@/src/feed/reader';
 import { db, type GhostItem } from '@/src/store/db';
 
 const PAGE = `<html><head><title>Rust tips</title></head><body>
@@ -43,6 +51,14 @@ describe('reader', () => {
     expect(r?.html).not.toMatch(/<script|onclick/);
     expect(r?.html).toContain('href="https://blog.test/borrowing"');
     expect(r?.html).toContain('target="_blank"');
+  });
+
+  it('reads the article of an already parsed page, or nothing', () => {
+    const doc = parseDocument(PAGE, 'https://blog.test/rust');
+    const r = readable(doc, describePage(doc, 'https://blog.test/rust'));
+    expect(r).toEqual(parsePage(PAGE, 'https://blog.test/rust').article);
+    const empty = parseDocument('<html><body></body></html>', 'https://blog.test/x');
+    expect(readable(empty, describePage(empty, 'https://blog.test/x'))).toBeUndefined();
   });
 
   it('grabs a page and keeps AI notes made before', async () => {
