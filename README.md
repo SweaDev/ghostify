@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v4.5.0**](https://github.com/SweaDev/ghostify/tree/v4.5.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v4.5.0))
+Latest: [**v5.0.0**](https://github.com/SweaDev/ghostify/tree/v5.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v5.0.0))
 
+- Ghostify 5: keep the page you're on in Bookmarked, Later, Snoozed or Ghostified from the popup's page card, on any site, with an optional offline copy (v5.0).
 - With **Show hidden** on, each hidden post has a labelled button that unghostifies it, with Undo; an open tray's ghost button turns into a clear × (v4.4).
 - Tray labels read on any page, with presets, an outline, a shadow, a frosted backdrop, and a place above or below the buttons at your distance, in **Settings → Appearance → Labels**, for all sites or one (v4.2, v4.3).
 - The popup has tabs for Inbox, Bookmarked and Ghostified (Later and Snoozed under More), and a **Show hidden** button that shows hidden posts on the page under a labelled veil (v4.1).
@@ -202,6 +203,7 @@ For the new-tab flavor, load `.output/chrome-mv3-newtab` or `.output/firefox-mv3
 Then:
 1. Open <https://dev.to/>, hover a post, and click the ghost.
 2. Click the Ghostify toolbar icon, then **Open Ghostify**. If you use the new-tab flavor, open a new tab instead.
+   On any page, the popup's page card keeps that page: click **Bookmark**, **Later**, **Snooze** or **Ghostify**.
 3. To try another site, open it, click the toolbar icon and choose **Add this site**.
 4. Optional: set up AI (see [AI setup](#ai-setup)).
 
