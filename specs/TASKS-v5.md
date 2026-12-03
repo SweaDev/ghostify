@@ -54,7 +54,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T106
   Done: Settings → General toggles `page.captureOffline`; tests pass.
 
-- [ ] T108: Docs and version 5.0.0
+- [x] T108: Docs and version 5.0.0
   Refs: specs/PLAN-v5.md L34
   Files: CHANGELOG.md, README.md, package.json
   Depends: T107
