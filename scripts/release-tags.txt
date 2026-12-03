@@ -25,3 +25,4 @@ v4.4.1 f0322e8ca33c4e040709495b312ca4202446bc32 v4.4.1: one list label under Sho
 v4.4.2 f20c369c8051afcc922c07e031c427bd54291e05 v4.4.2: the show-hidden veil stays under site headers and scrolls with its post; buttons and pins scroll with the page
 v4.5.0 965b29d5653562853bd30c230b98bfdd2c33ae51 v4.5.0: groundwork for keeping the open page: page role and site name on items, an offline copy default, savePage
 v5.0.0 5da5a1e678f59d2dd0b3b90f389704bcbfde37f3 v5.0.0: keep the open page from the popup's page card in Bookmarked, Later, Snoozed or Ghostified, on any site, with an optional offline copy; feedgrab 0.10.0
+v5.0.1 6bb6122e4e1f052bfdba5e6ff5c64b86f5ba3da3 v5.0.1: the page card reads single-page sites' current page, not the first one
