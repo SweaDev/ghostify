@@ -4,6 +4,9 @@ import type { View } from '../sites/model';
 
 export type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed';
 
+/** What a page saved from the popup is (feedgrab `describePageItem`): a feed, an item of one, or neither. */
+export type PageRole = 'item' | 'feed' | 'page';
+
 export const ITEM_STATES: readonly ItemState[] = ['ghost', 'bookmark', 'later', 'snoozed'];
 
 export interface GhostItem {
@@ -31,6 +34,10 @@ export interface GhostItem {
   media?: MediaInfo;
   /** In-feed content HTML of a post or image (feedgrab-cleaned); sanitize before rendering. */
   html?: string;
+  /** Saved from the popup as the open page: feedgrab's role for it (unset: from a feed). */
+  page?: PageRole;
+  /** The page's site name (`og:site_name`), for pages saved from the popup. */
+  siteName?: string;
   state: ItemState;
   snoozeUntil?: number;
   /** Snoozed before v4: becomes a hidden bookmark when the snooze ends (else it is unghostified). */
@@ -65,6 +72,8 @@ export type GhostDraft = Pick<GhostItem, 'id' | 'host' | 'siteId' | 'view' | 'ti
       | 'images'
       | 'media'
       | 'html'
+      | 'page'
+      | 'siteName'
     >
   >;
 
