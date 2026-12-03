@@ -15,25 +15,34 @@ export interface ParsedPage {
   page: PageDescription;
 }
 
-/** Parses a fetched item page with feedgrab: the main article (sanitized) and the page's facts. */
-export function parsePage(html: string, url: string): ParsedPage {
+/** Parses page HTML into a document whose relative links resolve against `url`. */
+export function parseDocument(html: string, url: string): Document {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const base = doc.createElement('base');
   base.href = url;
   doc.head.prepend(base);
-  const page = describePage(doc, url);
+  return doc;
+}
+
+/** The main article of a parsed page (sanitized), or undefined when it has none. */
+export function readable(doc: Document, page: PageDescription): Readable | undefined {
   const a = extractArticle(doc);
-  if (!a?.html) return { page };
+  if (!a?.html) return undefined;
   return {
-    page,
-    article: {
-      title: a.title || page.title || doc.title,
-      byline: a.byline,
-      siteName: a.siteName ?? page.siteName,
-      html: sanitizeHtml(a.html),
-      text: a.text,
-    },
+    title: a.title || page.title || doc.title,
+    byline: a.byline,
+    siteName: a.siteName ?? page.siteName,
+    html: sanitizeHtml(a.html),
+    text: a.text,
   };
+}
+
+/** Parses a fetched item page with feedgrab: the main article (sanitized) and the page's facts. */
+export function parsePage(html: string, url: string): ParsedPage {
+  const doc = parseDocument(html, url);
+  const page = describePage(doc, url);
+  const article = readable(doc, page);
+  return article ? { page, article } : { page };
 }
 
 const PLAYABLE = new Set(['video', 'audio', 'pdf']);
