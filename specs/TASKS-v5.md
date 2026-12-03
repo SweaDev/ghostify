@@ -74,7 +74,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T109
   Done: a stale page is fetched again from the tab and the fetched page is described; the open page keeps its feed, view and article; when the fetch fails the card shows the tab's URL and title; tests pass.
 
-- [ ] T111: Docs and version 5.0.1
+- [x] T111: Docs and version 5.0.1
   Refs: specs/PLAN-v5.md L34
   Files: CHANGELOG.md, README.md, package.json
   Depends: T110
