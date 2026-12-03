@@ -294,6 +294,7 @@ function Feed() {
                 { key: 'ghost', label: 'Ghostified', count: counts?.ghost },
                 { key: 'later', label: 'Later', count: counts?.later },
                 { key: 'snoozed', label: 'Snoozed', count: counts?.snoozed },
+                { key: 'viewed', label: 'Viewed', count: counts?.viewed },
               ]}
             />
           </nav>
