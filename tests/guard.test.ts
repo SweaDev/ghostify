@@ -74,6 +74,15 @@ describe('draft cleaning', () => {
     expect('feedId' in cleanDraft(draft)).toBe(false);
   });
 
+  it('keeps a valid page role and a bounded site name', () => {
+    const d = cleanDraft({ ...draft, page: 'feed', siteName: 's'.repeat(500) });
+    expect(d.page).toBe('feed');
+    expect(d.siteName).toHaveLength(120);
+    const bad = cleanDraft({ ...draft, page: 'nope' as never, siteName: '' });
+    expect('page' in bad).toBe(false);
+    expect('siteName' in bad).toBe(false);
+  });
+
   it('keeps only valid kinds, dates, http(s) media and images, and bounded html', () => {
     const d = cleanDraft({
       ...draft,
