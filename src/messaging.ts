@@ -2,6 +2,7 @@ import { defineExtensionMessaging } from '@webext-core/messaging';
 import type { ActionResult } from './actions/run';
 import type { CheckResult } from './ai/check';
 import type { SearchResult } from './background/jobs';
+import type { SavePageRequest } from './background/page';
 import type { GhostDraft, GhostItem, ItemState } from './store/db';
 import type { ListQuery } from './store/items';
 import type { Purpose } from './store/settings';
@@ -33,6 +34,8 @@ export interface ProtocolMap {
   autoGhostify(data: GhostDraft): GhostItem | null;
   setState(data: { key: string; state: ItemState; snoozeUntil?: number }): GhostItem;
   listItems(data: ListQuery): GhostItem[];
+  /** From the popup: keeps the open page in a list (moving it when it is stored already). */
+  savePage(data: SavePageRequest): GhostItem;
   openDashboard(): void;
   /** Feeds of a site (on the sender's page) that need a fresh selector-check sample. */
   samplesNeeded(data: { siteId: string; feedIds: string[]; url: string }): string[];
