@@ -83,6 +83,11 @@ export interface Settings {
   };
   /** Top-level actions, the long-press tray and its labels. */
   actions: ActionSettings;
+  /** The popup's page card. */
+  page: {
+    /** "Offline copy" starts checked: saving the open page also keeps its readable article. */
+    captureOffline: boolean;
+  };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -107,6 +112,7 @@ export const DEFAULT_SETTINGS: Settings = {
     semantic: false,
   },
   actions: DEFAULT_ACTIONS,
+  page: { captureOffline: false },
 };
 
 const settingsItem = storage.defineItem<Partial<Settings>>('local:settings', { fallback: {} });
@@ -139,6 +145,7 @@ export function withDefaults(s: Partial<Settings>): Settings {
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
+    page: { ...DEFAULT_SETTINGS.page, ...s.page },
   };
 }
 
