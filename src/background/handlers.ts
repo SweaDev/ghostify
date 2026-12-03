@@ -20,6 +20,7 @@ import { deleteModel, downloadModel } from './browser-models';
 import { guard } from './guard';
 import { backfill, reindex } from './indexer';
 import { actionServices, ask, digest, embedKey, enrich, forget, searchSemantic } from './jobs';
+import { savePage } from './page';
 import { makeThumb } from './thumbs';
 
 const JOB = { pause: pauseJob, resume: resumeJob, stop: stopJob };
@@ -90,6 +91,11 @@ export const handlers: Handlers = {
   },
   setState: ({ key, state, snoozeUntil }) => setState(key, state, snoozeUntil),
   listItems: (q) => listItems(q),
+  savePage: async (req) => {
+    const r = await savePage(req);
+    if (r.created) void makeThumb(r.item.key);
+    return r.item;
+  },
   openDashboard: async () => {
     await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
   },
