@@ -22,11 +22,17 @@ export interface ProtocolMap {
   ghostify(data: GhostDraft): GhostItem;
   /**
    * From a feed: runs a top-level action on an item. From a web page (`fromPage`, set by the guard)
-   * only Ghostify, the site's tray actions and the item's pinned action are allowed.
+   * only Ghostify, the site's tray actions and the item's pinned action are allowed. `tabId` is
+   * the sender's tab, set by the guard.
    */
-  act(data: { draft: GhostDraft; actionId: string; fromPage?: boolean }): ActionResult;
-  /** From a Ghostify page: runs a top-level action on a stored item. */
-  runAction(data: { key: string; actionId: string }): ActionResult;
+  act(data: {
+    draft: GhostDraft;
+    actionId: string;
+    fromPage?: boolean;
+    tabId?: number;
+  }): ActionResult;
+  /** From a Ghostify page: runs a top-level action on a stored item (`tabId`: as for `act`). */
+  runAction(data: { key: string; actionId: string; tabId?: number }): ActionResult;
   /** Undoes the last action on an item (within a minute); false when too late. */
   undoAction(data: { key: string }): boolean;
   unghost(data: { key: string }): void;
