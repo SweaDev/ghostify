@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { ensureOffscreen } from '../../background/offscreen';
 import {
   FRAME_MESSAGE,
   type HostEnvelope,
@@ -130,18 +131,7 @@ function portChannel(): Channel {
 
 /** Chrome: an offscreen document (MV3 service workers can't start workers). */
 async function offscreenChannel(): Promise<Channel> {
-  const contexts = await browser.runtime.getContexts?.({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
-  if (!contexts?.length) {
-    await browser.offscreen
-      .createDocument({
-        url: 'offscreen.html',
-        reasons: ['WORKERS'],
-        justification: 'Runs the AI models you downloaded in a web worker, on this device.',
-      })
-      .catch((e: Error) => {
-        if (!/single offscreen/i.test(e.message)) throw e;
-      });
-  }
+  await ensureOffscreen();
   let last: unknown;
   for (let i = 0; i < 10; i++) {
     try {
