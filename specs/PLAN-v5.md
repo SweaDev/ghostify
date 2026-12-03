@@ -1,0 +1,43 @@
+# Ghostify v5: Plan
+
+Spec: `specs/SPEC-v5.md`. Tasks: `specs/TASKS-v5.md`. feedgrab work: feedgrab T57 (`describePageItem`, v0.10.0).
+
+## Data model (Dexie v11, no schema change)
+```ts
+interface GhostItem {            // v4 fields, plus (not indexed):
+  page?: 'item' | 'feed' | 'page'; // saved from the popup; feedgrab's role for the page
+  siteName?: string;             // the page's site name (og:site_name)
+}
+interface Settings { page: { captureOffline: boolean } } // default false
+```
+- A page is a `GhostDraft` made by `extractItem` from `describePageItem(...).content`, so pages and feed items share title, excerpt and image rules. `html` stays unset; an offline copy goes to `db.contents`.
+- Key: the stored item matching any of `ids` (`${host}:${id}`), else `${host}:${ids[0]}`. `siteId` is the site's id (or `''` without one), `view` the site's current view (or `any`).
+
+## Messages
+- `savePage({ draft, keys, state, snoozeUntil?, article? })` (extension pages only): moves the first stored key to `state`, else stores the draft and moves it, makes its thumbnail, and writes `article` to `db.contents` (sanitized) when given. Returns the item.
+
+## Modules
+| Module | Change |
+|---|---|
+| `package.json`, `bun.lock` | feedgrab 0.10.0 |
+| `src/store/db.ts`, `src/store/settings.ts`, `src/background/guard.ts` | `page`, `siteName`, `page.captureOffline`; `cleanDraft` keeps them |
+| `src/feed/reader.ts` | `readable(doc, page)`: the sanitized article of a parsed page, shared by `parsePage` and the popup |
+| `src/messaging.ts`, `src/background/page.ts`, `src/background/handlers.ts` | `savePage` |
+| `src/ui/page-draft.ts`, `src/ui/useCurrentPage.ts` | Read the open tab (`scripting.executeScript`, 5 MB cap), `describePageItem`, the draft, the stored item |
+| `src/ui/PageCard.tsx`, `entrypoints/popup/App.tsx` | The card (option C, labelled buttons), popup 420 px |
+| `src/ui/GeneralSettings.tsx` | Offline copy default |
+
+## Releases
+| Tag | Contents |
+|---|---|
+| v4.5.0 | Data model, settings, `savePage` (works on feedgrab 0.9.0) |
+| v5.0.0 | feedgrab 0.10.0, page card, popup width, settings toggle, docs |
+
+## Decisions
+- F1: Keeping the open page is new work after v4, so it starts the v5 set. Telling a feed page from an item page and computing a feed's item id for a URL is feed semantics, so it is feedgrab T57 (`describePageItem`, in `feedgrab/page`); reading the tab, storing and the card are Ghostify's.
+- F2: Popup option C with labelled buttons (user's choice among three mockups); the popup grows from 360 to 420 px so "Bookmarked" fits beside its icon (user's choice).
+- F3: A feed page is saved as a page; pages of any site can be saved; Ghostify keeps the tab open; a page and its feed item share one record (user's choices).
+- F4: Only metadata by default; the card's "Offline copy" checkbox also keeps the article read from the live tab, and its default is a setting (user's choice).
+- F5: The popup reads the tab with `scripting.executeScript` (activeTab, already granted when the popup opens) and serializes `documentElement.outerHTML`, capped at 5 MB like a fetched page, then parses it in the popup. The live DOM keeps logged-in and script-rendered content that a refetch would miss, and no script of Ghostify's runs in the page beyond the serialization.
+- F6: `savePage` runs in the background (thumbnails, one writer), and is not open to content scripts. A page whose tab can't be read (store pages, PDFs in the viewer) is saved from the tab's title and URL only.
+- F7: The feedgrab 0.10.0 install moves from v4.5.0 to v5.0.0: the data model, settings and `savePage` need nothing new from feedgrab, so v4.5.0 can ship while feedgrab's release is pending; only reading the open page (`describePageItem`) needs 0.10.0.
