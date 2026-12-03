@@ -22,7 +22,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T101
   Done: a new page is stored in the asked list; a stored key (a feed item or an earlier save) moves instead; a snooze needs a future time and stores nothing otherwise; the article is stored only when given; a page without a site is stored with `siteId ''`; content scripts can't send it; tests pass.
 
-- [ ] T103: Docs and version 4.5.0
+- [x] T103: Docs and version 4.5.0
   Refs: specs/PLAN-v5.md L33, L43
   Files: AGENTS.md, CHANGELOG.md, README.md, package.json
   Depends: T102
