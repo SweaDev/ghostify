@@ -75,6 +75,18 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     steps: [step('hide'), step('add-to-tab', { tab: 'later' }), ...ai],
   },
   {
+    id: 'view',
+    label: 'View',
+    enabled: true,
+    builtin: true,
+    steps: [
+      step('hide'),
+      step('add-to-tab', { tab: 'viewed' }),
+      step('open-tab', { active: 'yes' }),
+      ...ai,
+    ],
+  },
+  {
     id: 'snooze',
     label: 'Snooze',
     enabled: true,
@@ -85,7 +97,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
 
 export const DEFAULT_ACTIONS: ActionSettings = {
   list: BUILTIN_ACTIONS,
-  tray: ['bookmark-hide', 'bookmark-only', 'later', 'snooze'],
+  tray: ['bookmark-hide', 'bookmark-only', 'later', 'view', 'snooze'],
   siteTrays: {},
   inboxSize: 5,
   longPressMs: 500,
