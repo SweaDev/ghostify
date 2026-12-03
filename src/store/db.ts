@@ -2,12 +2,18 @@ import { Dexie, type EntityTable } from 'dexie';
 import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
 import type { View } from '../sites/model';
 
-export type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed';
+export type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed' | 'viewed';
 
 /** What a page saved from the popup is (feedgrab `describePageItem`): a feed, an item of one, or neither. */
 export type PageRole = 'item' | 'feed' | 'page';
 
-export const ITEM_STATES: readonly ItemState[] = ['ghost', 'bookmark', 'later', 'snoozed'];
+export const ITEM_STATES: readonly ItemState[] = [
+  'ghost',
+  'bookmark',
+  'later',
+  'snoozed',
+  'viewed',
+];
 
 export interface GhostItem {
   /** `${host}:${id}` */
