@@ -307,3 +307,16 @@ describe('about', () => {
     ).toBe('https://github.com/SweaDev/ghostify');
   });
 });
+
+describe('saving the open page', () => {
+  it('turns the offline copy default on and off', async () => {
+    render(<GeneralSettings />);
+    const toggle = await screen.findByRole('switch', { name: 'Offline copy by default' });
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(toggle);
+    await vi.waitFor(async () => expect((await getSettings()).page.captureOffline).toBe(true));
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(toggle);
+    await vi.waitFor(async () => expect((await getSettings()).page.captureOffline).toBe(false));
+  });
+});
