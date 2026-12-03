@@ -51,6 +51,22 @@ describe('sender guard', () => {
     const ext = guard('act', { draft, actionId: 'later' }, { url: `${EXT}dashboard.html` }, EXT);
     expect(ext.fromPage).toBeUndefined();
   });
+
+  it("gives actions the sender's tab, never one the sender names", () => {
+    expect(guard('act', { draft, actionId: 'later', tabId: 9 }, page, EXT).tabId).toBe(1);
+    const dash = { url: `${EXT}dashboard.html`, tab: { id: 2 } };
+    expect(guard('runAction', { key: 'dev.to:a', actionId: 'view', tabId: 9 }, dash, EXT)).toEqual({
+      key: 'dev.to:a',
+      actionId: 'view',
+      tabId: 2,
+    });
+    const popup = { url: `${EXT}popup.html` };
+    expect(guard('runAction', { key: 'k', actionId: 'view', tabId: 9 }, popup, EXT)).toEqual({
+      key: 'k',
+      actionId: 'view',
+    });
+    expect('tabId' in guard('act', { draft, actionId: 'later' }, popup, EXT)).toBe(false);
+  });
 });
 
 describe('draft cleaning', () => {
