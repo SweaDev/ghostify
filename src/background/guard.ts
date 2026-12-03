@@ -150,12 +150,19 @@ export function guard<K extends keyof ProtocolMap>(
 ): Parameters<ProtocolMap[K]>[0] {
   const isDraft = type === 'ghostify' || type === 'autoGhostify';
   let clean: unknown = isDraft ? cleanDraft(data as GhostDraft) : data;
+  // Steps that open links use the sender's tab; a sender can't name another one.
+  const senderTab = (sender.tab as { id?: unknown } | undefined)?.id;
+  const tab = typeof senderTab === 'number' ? { tabId: senderTab } : {};
   if (type === 'act') {
     const d = data as { draft: GhostDraft; actionId: unknown };
     if (typeof d.actionId !== 'string' || d.actionId.length > MAX.short) deny('bad action');
     // Auto-rule labels only come with autoGhostify.
     const { auto: _, ...draft } = cleanDraft(d.draft);
-    clean = { draft, actionId: d.actionId };
+    clean = { draft, actionId: d.actionId, ...tab };
+  }
+  if (type === 'runAction') {
+    const { tabId: _, ...d } = data as { key: string; actionId: string; tabId?: unknown };
+    clean = { ...d, ...tab };
   }
   if (type === 'savePage') {
     const d = data as { draft: GhostDraft; keys: unknown };
