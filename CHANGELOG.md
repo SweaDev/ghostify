@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- The popup's page card keeps the open page in Bookmarked, Later, Snoozed or Ghostified, on any site; a page a feed shows shares its post's record, and **Offline copy** also keeps its article.
+- Settings → General sets whether the page card keeps an offline copy by default.
+
+### Changed
+- The popup is 420 px wide, so the page card's buttons fit their labels.
 
 ## [4.5.0] - 2026-12-03
 ### Added
