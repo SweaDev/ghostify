@@ -3,7 +3,7 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v5.0.0**](https://github.com/SweaDev/ghostify/tree/v5.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v5.0.0))
+Latest: [**v5.0.1**](https://github.com/SweaDev/ghostify/tree/v5.0.1) ([release](https://github.com/SweaDev/ghostify/releases/tag/v5.0.1))
 
 - Ghostify 5: keep the page you're on in Bookmarked, Later, Snoozed or Ghostified from the popup's page card, on any site, with an optional offline copy (v5.0).
 - With **Show hidden** on, each hidden post has a labelled button that unghostifies it, with Undo; an open tray's ghost button turns into a clear × (v4.4).
