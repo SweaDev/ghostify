@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.1] - 2026-12-03
+### Fixed
+- The popup's page card shows the page you're on after moving around single-page sites like YouTube and DEV, not the first page you opened.
+
 ## [5.0.0] - 2026-12-03
 ### Added
 - The popup's page card keeps the open page in Bookmarked, Later, Snoozed or Ghostified, on any site; a page a feed shows shares its post's record, and **Offline copy** also keeps its article.
@@ -345,7 +349,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.0.1...HEAD
+[5.0.1]: https://github.com/SweaDev/ghostify/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/SweaDev/ghostify/compare/v4.5.0...v5.0.0
 [4.5.0]: https://github.com/SweaDev/ghostify/compare/v4.4.2...v4.5.0
 [4.4.2]: https://github.com/SweaDev/ghostify/compare/v4.4.1...v4.4.2
