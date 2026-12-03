@@ -30,7 +30,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 23: The page card (v5.0.0)
 
-- [ ] T104: feedgrab 0.10.0
+- [ ] T104: feedgrab 0.10.0 ⚠ BLOCKED: feedgrab main and tag v0.10.0 pushed, so its release tarball exists
   Refs: specs/SPEC-v5.md L17-18; specs/PLAN-v5.md L22, L37, L43; feedgrab spec/TASKS-03.md T57
   Files: package.json, bun.lock
   Depends: T103; feedgrab T57 released as v0.10.0
