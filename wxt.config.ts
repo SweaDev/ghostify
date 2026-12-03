@@ -25,6 +25,8 @@ export default defineConfig({
       'alarms',
       'scripting',
       'activeTab',
+      // The Copy link step writes the clipboard from the background.
+      'clipboardWrite',
       ...(browser === 'firefox' ? [] : ['offscreen']),
     ],
     optional_host_permissions: ['*://*/*'],
