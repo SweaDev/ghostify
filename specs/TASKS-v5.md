@@ -94,7 +94,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T112
   Done: steps get the sender's tab as `ctx.tabId` (a given `tabId` is ignored); `services.copy` writes the clipboard through the offscreen document on Chrome and `navigator.clipboard` elsewhere; the manifests ask for `clipboardWrite`; tests pass.
 
-- [ ] T114: Link atomic actions
+- [x] T114: Link atomic actions
   Refs: specs/PLAN-v5.md L47
   Files: src/actions/atomic/open-link.ts, src/actions/atomic/open-tab.ts, src/actions/atomic/open-window.ts, src/actions/atomic/copy-link.ts, src/actions/atomic/README.md, tests/actions/open-link.test.ts, tests/actions/open-tab.test.ts, tests/actions/open-window.test.ts, tests/actions/copy-link.test.ts
   Depends: T113
