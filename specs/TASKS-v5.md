@@ -36,7 +36,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T103; feedgrab T57 released as v0.10.0
   Done: feedgrab is installed from the v0.10.0 release tarball; `describePageItem` imports from `feedgrab/page`; tests pass.
 
-- [ ] T105: The open page as a draft
+- [x] T105: The open page as a draft
   Refs: specs/SPEC-v5.md L7, L10-11; specs/PLAN-v5.md L13-14, L26, L41-42
   Files: src/ui/page-draft.ts, src/ui/useCurrentPage.ts, tests/page-draft.test.ts
   Depends: T104
