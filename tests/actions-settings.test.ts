@@ -9,7 +9,7 @@ import {
 import { withDefaults } from '@/src/store/settings';
 
 describe('action settings', () => {
-  it('defaults to the five built-ins and a tray of four', () => {
+  it('defaults to the six built-ins and a tray of five', () => {
     const a = withDefaults({}).actions;
     expect(a).toEqual(DEFAULT_ACTIONS);
     expect(a.list.map((x) => x.id)).toEqual([
@@ -17,12 +17,14 @@ describe('action settings', () => {
       'bookmark-hide',
       'bookmark-only',
       'later',
+      'view',
       'snooze',
     ]);
     expect(trayFor(a).map((x) => x.label)).toEqual([
       'Bookmark',
       'Bookmark only',
       'Later',
+      'View',
       'Snooze',
     ]);
     expect(a).toMatchObject({ inboxSize: 5, longPressMs: 500 });
@@ -50,6 +52,7 @@ describe('action settings', () => {
       GHOSTIFY,
       'bookmark-hide',
       'bookmark-only',
+      'view',
     ]);
     expect(a.list[1]?.label).toBe('Snooze');
     expect(a.list[0]).toEqual({
@@ -89,11 +92,25 @@ describe('action settings', () => {
     const a = normalizeActions({
       list: BUILTIN_ACTIONS.map((b) => (b.id === 'later' ? { ...b, enabled: false } : b)),
     });
-    expect(trayFor(a).map((x) => x.id)).toEqual(['bookmark-hide', 'bookmark-only', 'snooze']);
+    expect(trayFor(a).map((x) => x.id)).toEqual([
+      'bookmark-hide',
+      'bookmark-only',
+      'view',
+      'snooze',
+    ]);
   });
 
   it('clamps the inbox size and long press', () => {
     const a = normalizeActions({ inboxSize: 0, longPressMs: 99_999 });
     expect(a).toMatchObject({ inboxSize: 1, longPressMs: 1500 });
+  });
+
+  it('gives older settings the View action and keeps their tray', () => {
+    const a = normalizeActions({
+      list: BUILTIN_ACTIONS.filter((b) => b.id !== 'view'),
+      tray: ['later', 'snooze'],
+    });
+    expect(a.list.at(-1)).toEqual(BUILTIN_ACTIONS.find((b) => b.id === 'view'));
+    expect(a.tray).toEqual(['later', 'snooze']);
   });
 });
