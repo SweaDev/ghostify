@@ -18,6 +18,7 @@ import { EMPTY, type View } from '@/src/ui/empty-states';
 import { GhostIcon, GhostMark } from '@/src/ui/GhostIcon';
 import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
+import { PageCard } from '@/src/ui/PageCard';
 import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
 import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
 import { useToast } from '@/src/ui/Toast';
@@ -61,7 +62,7 @@ export function App() {
     { key: 'snoozed', label: 'Snoozed', Icon: AlarmClock, count: counts?.snoozed },
   ];
   return (
-    <main className="flex max-h-[560px] w-[360px] flex-col">
+    <main className="flex max-h-[560px] w-[420px] flex-col">
       <header className="flex items-center gap-2 border-zinc-100 border-b px-4 py-3 dark:border-zinc-800">
         <GhostMark className="size-7 drop-shadow-sm" />
         <h1 className="font-semibold text-base">Ghostify</h1>
@@ -72,6 +73,7 @@ export function App() {
         </IconButton>
       </header>
       <CurrentSite />
+      <PageCard toast={toast} />
       <PopupTabs<View> tabs={tabs} more={more} active={tab} onChange={setTab} />
       <section role="tabpanel" className="flex-1 overflow-y-auto p-2">
         {tab === 'inbox' && !!items?.length && (
