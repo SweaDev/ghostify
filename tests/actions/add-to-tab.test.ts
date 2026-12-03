@@ -25,6 +25,14 @@ describe('add-to-tab', () => {
     expect(ctx.item.order).toBeUndefined();
   });
 
+  it('moves the item to Viewed', async () => {
+    const ctx = await makeCtx();
+    await ctx.patch({ state: 'later', order: 3 });
+    await run(add, ctx, { tab: 'viewed' });
+    expect(ctx.item.state).toBe('viewed');
+    expect(ctx.item.order).toBeUndefined();
+  });
+
   it('ignores an unknown tab', async () => {
     const ctx = await makeCtx();
     await run(add, ctx, { tab: 'nope' });
