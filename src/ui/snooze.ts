@@ -29,3 +29,16 @@ export function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** A short snooze end for a tight label: the time today, the weekday within a week, else the date. */
+export function shortWhen(until: number, now = new Date()): string {
+  const d = new Date(until);
+  const days = (d.getTime() - now.getTime()) / 86_400_000;
+  const opts: Intl.DateTimeFormatOptions =
+    d.toDateString() === now.toDateString()
+      ? { hour: 'numeric', minute: '2-digit' }
+      : days < 6
+        ? { weekday: 'short', hour: 'numeric', minute: '2-digit' }
+        : { month: 'short', day: 'numeric' };
+  return new Intl.DateTimeFormat(undefined, opts).format(d);
+}
