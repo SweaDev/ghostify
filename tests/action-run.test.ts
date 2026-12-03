@@ -26,6 +26,7 @@ const services = (): ActionServices & { calls: string[] } => {
     calls,
     enrich: vi.fn(async (k) => void calls.push(`enrich ${k}`)),
     embed: vi.fn(async (k) => void calls.push(`embed ${k}`)),
+    copy: vi.fn(async (t) => void calls.push(`copy ${t}`)),
   };
 };
 
@@ -104,6 +105,7 @@ describe('action runner', () => {
           };
         }),
       embed: async () => void order.push('embed'),
+      copy: async () => {},
     };
     const s = settings(true, {
       list: [
