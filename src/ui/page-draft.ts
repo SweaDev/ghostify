@@ -14,6 +14,11 @@ export interface OpenPage {
   role: PageRole;
   /** For a feed page: what its feed holds. */
   feedType?: FeedContentType;
+  /**
+   * The page's head describes another page (a single-page app moved on), so only its URL, title and
+   * body were read; fetching the URL gives a document to describe instead.
+   */
+  stale?: boolean;
   /** The page's readable article (sanitized), read only when asked ("Offline copy"). */
   article(): Readable | undefined;
 }
@@ -33,13 +38,28 @@ const cleanUrl = (url: string, site?: Site) =>
 /**
  * The open page from its serialized HTML: feedgrab says what it is for the site's profiles and which
  * ids its feeds give it; the draft is made like a feed item's (`extractItem`), so both look alike.
+ * `freshHtml`, the page fetched again for a stale head, is described instead when it isn't stale
+ * itself; the open page still gives the feed (what the user sees), the view and the article.
  */
-export function readOpenPage(html: string, tab: TabInfo, site?: Site): OpenPage {
+export function readOpenPage(
+  html: string,
+  tab: TabInfo,
+  site?: Site,
+  freshHtml?: string,
+): OpenPage {
   const doc = parseDocument(html, tab.url);
-  const page = describePageItem(doc, tab.url, {
+  const opts = {
     profiles: site?.profiles.map((e) => e.profile),
     ignoreParams: site?.ignoreParams,
-  });
+  };
+  const open = describePageItem(doc, tab.url, opts);
+  const fresh = freshHtml
+    ? describePageItem(parseDocument(freshHtml, tab.url), tab.url, opts)
+    : undefined;
+  const page =
+    open.content.stale && fresh && !fresh.content.stale
+      ? { ...fresh, ...(open.feed && { role: open.role, feed: open.feed }) }
+      : open;
   const host = hostOf(tab.url);
   const c = page.content;
   const url = cleanUrl(page.url, site);
@@ -66,6 +86,7 @@ export function readOpenPage(html: string, tab: TabInfo, site?: Site): OpenPage 
     keys: page.ids.map((id) => itemKey(host, id)),
     role: page.role,
     ...(page.feed && { feedType: page.feed.type }),
+    ...(c.stale && { stale: true }),
     article: () => {
       if (article === null) article = readable(doc, c);
       return article;
