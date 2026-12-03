@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { App } from '@/entrypoints/popup/App';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
@@ -28,7 +29,10 @@ const titles = () => screen.queryAllByRole('link').map((l) => l.textContent);
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 
 beforeEach(() => db.items.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('popup', () => {
   it('shows the Ghostify mark as its logo', async () => {
@@ -116,5 +120,22 @@ describe('popup', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Show hidden posts' }));
     await screen.findByRole('button', { name: /Showing hidden/ });
     expect(await getShowHidden()).toBe(true);
+  });
+
+  it('shows the open web page as a card in the 420 px popup, and no card for other tabs', async () => {
+    const { container, unmount } = render(<App />);
+    await screen.findByText('Inbox zero');
+    expect(container.querySelector('main')?.className).toContain('w-[420px]');
+    expect(screen.queryByRole('region', { name: 'This page' })).toBeNull();
+    unmount();
+    vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([
+      { id: 1, url: 'https://blog.test/canoe', title: 'Canoe' },
+    ] as never);
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'This page' });
+    // A page the popup can't read keeps its URL.
+    expect(within(card).getByText('Canoe')).toBeTruthy();
+    expect(within(card).getByText('blog.test')).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Bookmark' })).toBeTruthy();
   });
 });
