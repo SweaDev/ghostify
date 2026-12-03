@@ -8,6 +8,7 @@ import { GhostIcon } from './GhostIcon';
 import { KIND_INFO } from './kinds';
 import type { OpenPage } from './page-draft';
 import { SnoozeMenu, snoozeTime } from './SnoozeMenu';
+import { shortWhen } from './snooze';
 import type { useToast } from './Toast';
 import { useCurrentPage } from './useCurrentPage';
 import { useSettings } from './useSettings';
@@ -154,13 +155,13 @@ export function PageCardView(props: {
           </div>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5">
+      <div className="mt-3 grid grid-cols-4 gap-1">
         {LISTS.map(({ state, label, list, Icon }) => {
           const current = item?.state === state ? item : undefined;
           const until =
             current?.state === 'snoozed' && current.snoozeUntil ? current.snoozeUntil : undefined;
-          const text = current ? (until ? snoozeTime.format(until) : list) : label;
-          const icon = <Icon className="size-4 shrink-0" />;
+          const text = current ? (until ? shortWhen(until) : list) : label;
+          const icon = <Icon className="size-3.5 shrink-0" />;
           if (current)
             return (
               <ListButton
@@ -174,7 +175,7 @@ export function PageCardView(props: {
                 onClick={() => void remove(current, list)}
               >
                 {icon}
-                <span className="truncate">{text}</span>
+                <span className="truncate tracking-tight">{text}</span>
               </ListButton>
             );
           if (state === 'snoozed')
@@ -185,8 +186,8 @@ export function PageCardView(props: {
                 trigger={(toggle, open) => (
                   <ListButton title="Snooze until…" expanded={open} onClick={toggle}>
                     {icon}
-                    <span className="truncate">{label}</span>
-                    <ChevronDown className="size-3 shrink-0 opacity-60" />
+                    <span className="truncate tracking-tight">{label}</span>
+                    <ChevronDown className="-ml-0.5 size-3 shrink-0 opacity-60" />
                   </ListButton>
                 )}
               />
@@ -198,7 +199,7 @@ export function PageCardView(props: {
               onClick={() => void save(state, list)}
             >
               {icon}
-              <span className="truncate">{label}</span>
+              <span className="truncate tracking-tight">{label}</span>
             </ListButton>
           );
         })}
@@ -234,7 +235,7 @@ function ListButton(props: {
       aria-pressed={props.expanded === undefined ? !!props.pressed : undefined}
       aria-expanded={props.expanded}
       onClick={props.onClick}
-      className={`flex h-[34px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg border px-1.5 font-medium text-xs transition focus-visible:outline-2 focus-visible:outline-ghost-500 ${
+      className={`flex h-[34px] w-full min-w-0 items-center justify-center gap-1 rounded-lg border px-0.5 font-medium text-[11px] transition focus-visible:outline-2 focus-visible:outline-ghost-500 ${
         props.pressed
           ? 'border-ghost-500 bg-ghost-500 text-white hover:bg-ghost-600'
           : 'border-zinc-200 text-zinc-700 hover:border-ghost-300 hover:bg-ghost-50 hover:text-ghost-700 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-ghost-700 dark:hover:bg-ghost-900/40 dark:hover:text-ghost-200'
