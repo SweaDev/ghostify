@@ -45,6 +45,7 @@ describe('dashboard', () => {
       'Ghostified',
       'Later',
       'Snoozed',
+      'Viewed',
     ]);
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
   });
