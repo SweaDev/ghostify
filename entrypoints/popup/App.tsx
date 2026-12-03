@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Clock,
+  Eye,
   Inbox,
   Settings,
 } from 'lucide-react';
@@ -60,6 +61,7 @@ export function App() {
   const more: PopupTab<View>[] = [
     { key: 'later', label: 'Later', Icon: Clock, count: counts?.later },
     { key: 'snoozed', label: 'Snoozed', Icon: AlarmClock, count: counts?.snoozed },
+    { key: 'viewed', label: 'Viewed', Icon: Eye, count: counts?.viewed },
   ];
   return (
     <main className="flex max-h-[560px] w-[420px] flex-col">
