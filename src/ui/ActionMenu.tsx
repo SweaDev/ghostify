@@ -1,4 +1,4 @@
-import { AlarmClock, Bookmark, BookmarkCheck, ListPlus, Zap } from 'lucide-react';
+import { AlarmClock, Bookmark, BookmarkCheck, Eye, ListPlus, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { TopAction } from '../store/actions';
 import type { GhostItem, ItemState } from '../store/db';
@@ -10,6 +10,7 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   'bookmark-hide': BookmarkCheck,
   'bookmark-only': Bookmark,
   later: ListPlus,
+  view: Eye,
   snooze: AlarmClock,
 };
 
