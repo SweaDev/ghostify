@@ -2,7 +2,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { initSnooze, SNOOZE_ALARM } from '@/src/background/snooze';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
-import { snoozePresets, toLocalInput } from '@/src/ui/snooze';
+import { shortWhen, snoozePresets, toLocalInput } from '@/src/ui/snooze';
 
 beforeEach(() => db.items.clear());
 
@@ -51,5 +51,23 @@ describe('snooze alarm', () => {
       persistAcrossSessions: true,
     });
     await vi.waitFor(async () => expect(await db.items.get('h:b')).toBeUndefined());
+  });
+});
+
+describe('shortWhen', () => {
+  it('gives the time today, the weekday within a week, else the date', () => {
+    const wed = new Date(2026, 9, 28, 14, 30);
+    const fmt = (o: Intl.DateTimeFormatOptions, d: Date) =>
+      new Intl.DateTimeFormat(undefined, o).format(d);
+    const today = new Date(2026, 9, 28, 17, 30);
+    const fri = new Date(2026, 9, 30, 9);
+    const later = new Date(2026, 10, 9, 9);
+    expect(shortWhen(today.getTime(), wed)).toBe(
+      fmt({ hour: 'numeric', minute: '2-digit' }, today),
+    );
+    expect(shortWhen(fri.getTime(), wed)).toBe(
+      fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }, fri),
+    );
+    expect(shortWhen(later.getTime(), wed)).toBe(fmt({ month: 'short', day: 'numeric' }, later));
   });
 });
