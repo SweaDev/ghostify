@@ -110,6 +110,15 @@ describe('mergeItems', () => {
   });
 });
 
+describe('mergeItems ranks', () => {
+  it('ranks Viewed above Ghostified and below Bookmarked', () => {
+    const viewed = item(watch('a'), { createdAt: 1, state: 'viewed' });
+    expect(mergeItems(viewed, item(watch('a', '1'), { createdAt: 2 })).state).toBe('viewed');
+    const bm = item(watch('a', '1'), { createdAt: 2, state: 'bookmark' });
+    expect(mergeItems(viewed, bm).state).toBe('bookmark');
+  });
+});
+
 describe('applyRekey', () => {
   it('moves items and their rows in one go after a snapshot, merging collisions', async () => {
     const old = item(watch('a', '1'), { createdAt: 1, tags: ['old'], state: 'later' });
