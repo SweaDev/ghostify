@@ -8,6 +8,7 @@ export const STATE_LABEL: Record<ItemState, string> = {
   bookmark: 'Bookmarked',
   later: 'Later',
   snoozed: 'Snoozed',
+  viewed: 'Viewed',
 };
 
 const PICKING_ATTR = 'data-ghostify-picking';
