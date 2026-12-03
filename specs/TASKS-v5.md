@@ -68,7 +68,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T108; feedgrab T59 released as v0.11.0
   Done: feedgrab is installed from the v0.11.0 release tarball; tests pass. ⚠ BLOCKED: feedgrab v0.11.0 release (tag kept local; the user pushes it)
 
-- [ ] T110: Re-read a page whose head is stale
+- [x] T110: Re-read a page whose head is stale
   Refs: specs/PLAN-v5.md L26; feedgrab spec/TASKS-03.md T59
   Files: src/ui/page-draft.ts, src/ui/useCurrentPage.ts, tests/page-draft.test.ts, tests/useCurrentPage.test.ts
   Depends: T109
