@@ -1,7 +1,7 @@
 import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
 import { browser } from 'wxt/browser';
 import type { ProtocolMap } from '../messaging';
-import type { GhostDraft } from '../store/db';
+import type { GhostDraft, PageRole } from '../store/db';
 import { SAMPLE_MAX_CHARS } from '../store/samples';
 
 export interface Sender {
@@ -35,6 +35,7 @@ const MAX = {
   short: 60,
 };
 const KINDS = new Set<ContentKind>(['post', 'image', 'video', 'audio', 'pdf']);
+const PAGE_ROLES = new Set<PageRole>(['item', 'feed', 'page']);
 const MEDIA_KINDS = new Set<MediaInfo['kind']>(['video', 'audio', 'pdf']);
 
 /** A content script: it runs in a tab and its URL is the page's, not an extension page. */
@@ -128,6 +129,8 @@ export function cleanDraft(d: GhostDraft): GhostDraft {
     ...(images && { images }),
     ...(media && { media }),
     ...(typeof d.html === 'string' && d.html.length <= MAX.html && { html: d.html }),
+    ...(d.page && PAGE_ROLES.has(d.page) && { page: d.page }),
+    ...(typeof d.siteName === 'string' && d.siteName && { siteName: clip(d.siteName, MAX.author) }),
   };
 }
 
