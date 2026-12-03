@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-03
+### Added
+- Groundwork for keeping the open page from the popup: a page can be stored in any list, also from sites that are not set up, sharing one record with its feed item, with an optional offline copy of its article.
+
+### Changed
+- Tests and builds check the Node and Bun versions first, and say which to install.
+
 ## [4.4.2] - 2026-12-02
 ### Fixed
 - With Show hidden on, the veil covers only its post: it stays under the site's header and menus and scrolls with the post without lagging.
@@ -329,7 +336,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.4.2...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/SweaDev/ghostify/compare/v4.4.2...v4.5.0
 [4.4.2]: https://github.com/SweaDev/ghostify/compare/v4.4.1...v4.4.2
 [4.4.1]: https://github.com/SweaDev/ghostify/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/SweaDev/ghostify/compare/v4.3.0...v4.4.0
