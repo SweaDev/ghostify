@@ -62,11 +62,11 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 24: Pages of single-page apps (v5.0.1)
 
-- [ ] T109: feedgrab 0.11.0
+- [x] T109: feedgrab 0.11.0
   Refs: specs/PLAN-v5.md L22; feedgrab spec/TASKS-03.md T59
   Files: package.json, bun.lock
   Depends: T108; feedgrab T59 released as v0.11.0
-  Done: feedgrab is installed from the v0.11.0 release tarball; tests pass. ⚠ BLOCKED: feedgrab v0.11.0 release (tag kept local; the user pushes it)
+  Done: feedgrab is installed from the v0.11.0 release tarball; tests pass.
 
 - [x] T110: Re-read a page whose head is stale
   Refs: specs/PLAN-v5.md L26; feedgrab spec/TASKS-03.md T59
