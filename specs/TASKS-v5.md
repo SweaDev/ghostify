@@ -106,7 +106,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T114
   Done: View hides the item, adds it to Viewed and opens its link in a new tab; it is in the default tray; old settings get it back without their tray changing; tests pass.
 
-- [ ] T116: Docs and version 5.1.0
+- [x] T116: Docs and version 5.1.0
   Refs: specs/PLAN-v5.md L46-50
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T115
