@@ -19,6 +19,7 @@ const CURRENT: Record<ItemState, string> = {
   bookmark: 'bookmark-hide',
   later: 'later',
   snoozed: 'snooze',
+  viewed: 'view',
 };
 
 /** The action an item is in now: its pinned one, else the one of its tab. */
