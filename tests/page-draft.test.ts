@@ -95,6 +95,51 @@ describe('readOpenPage', () => {
   });
 });
 
+describe('readOpenPage on a stale head', () => {
+  const SECOND = 'https://blog.test/p/second';
+  /** The open page after in-app navigation: its head still describes the first post. */
+  const staleHtml = `<html><head><title>Second post · Blog</title>
+<link rel="canonical" href="https://blog.test/p/first"><meta property="og:type" content="article">
+<meta property="og:title" content="First post"><meta property="og:image" content="https://blog.test/first.jpg">
+</head><body><article><h1>Second post</h1><p>${BODY}</p><p>${BODY}</p></article></body></html>`;
+  const freshHtml = `<html><head><title>Second post · Blog</title>
+<link rel="canonical" href="${SECOND}"><meta property="og:type" content="article">
+<meta property="og:title" content="Second post"><meta property="og:image" content="https://blog.test/second.jpg">
+</head><body><p>App shell</p></body></html>`;
+
+  it('reads only the URL, title and body of a stale page, and says so', () => {
+    const p = readOpenPage(staleHtml, { url: SECOND }, site);
+    expect(p.stale).toBe(true);
+    expect(p.draft).toMatchObject({ title: 'Second post · Blog', url: SECOND });
+    expect(p.draft.image).toBeUndefined();
+  });
+
+  it('describes the page fetched again, with the article of the open one', () => {
+    const p = readOpenPage(staleHtml, { url: SECOND }, site, freshHtml);
+    expect(p.stale).toBeUndefined();
+    expect(p.role).toBe('item');
+    expect(p.draft).toMatchObject({ title: 'Second post', url: SECOND, page: 'item' });
+    expect(p.draft.image).toBe('https://blog.test/second.jpg');
+    expect(p.article()?.text).toContain('steam-bending');
+  });
+
+  it('keeps the feed the open page shows', () => {
+    const staleFeed = feedHtml.replace(
+      '<title>Blog</title>',
+      '<title>Blog home</title><link rel="canonical" href="https://blog.test/p/first"><meta property="og:title" content="First post">',
+    );
+    const p = readOpenPage(staleFeed, { url: 'https://blog.test/' }, site, freshHtml);
+    expect(p.role).toBe('feed');
+    expect(p.feedType).toBeDefined();
+  });
+
+  it('keeps the open page when the fetched one is stale too', () => {
+    const p = readOpenPage(staleHtml, { url: SECOND }, site, staleHtml);
+    expect(p.stale).toBe(true);
+    expect(p.draft.url).toBe(SECOND);
+  });
+});
+
 describe('tabPage', () => {
   it('keeps an unreadable tab by its title and cleaned URL', () => {
     const p = tabPage({ url: 'https://blog.test/x?utm_source=a', title: 'X' }, site);
