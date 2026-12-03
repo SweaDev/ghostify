@@ -1,14 +1,40 @@
 import { BackupSettings } from './BackupSettings';
 import { GhostMark } from './GhostIcon';
 import { card } from './kit';
+import { Switch } from './Switch';
+import { useSettings } from './useSettings';
 
 const AUTHOR = 'Fayaz Ahmed';
 const REPO = 'https://github.com/SweaDev/ghostify';
+
+/** Defaults for saving the open page from the popup. */
+function PageSettings() {
+  const [settings, save] = useSettings();
+  if (!settings) return null;
+  const on = settings.page.captureOffline;
+  return (
+    <section className={`${card} flex items-start gap-3`}>
+      <div className="flex-1">
+        <h3 className="font-semibold">Saving the open page</h3>
+        <p className="text-sm text-zinc-500">
+          Keep an offline copy of the page's article when you save it from the popup. You can still
+          change it on the page card each time.
+        </p>
+      </div>
+      <Switch
+        checked={on}
+        label="Offline copy by default"
+        onChange={(v) => save({ ...settings, page: { ...settings.page, captureOffline: v } })}
+      />
+    </section>
+  );
+}
 
 export function GeneralSettings() {
   const { version } = browser.runtime.getManifest();
   return (
     <div className="flex flex-col gap-4">
+      <PageSettings />
       <BackupSettings />
       <section className={`${card} flex flex-col gap-4`}>
         <div className="flex items-center gap-3">
