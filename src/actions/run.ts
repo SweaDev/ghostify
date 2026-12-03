@@ -31,6 +31,8 @@ export interface RunOptions {
   settings: Settings;
   services: ActionServices;
   now?: number;
+  /** The tab the action came from, for steps that open links in it. */
+  tabId?: number;
 }
 
 const UNDO_MS = 60_000;
@@ -75,6 +77,7 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
     item,
     settings: o.settings,
     now,
+    tabId: o.tabId,
     services: o.services,
     patch: async (p) => {
       ctx.item = await patchItem(key, p, now);
