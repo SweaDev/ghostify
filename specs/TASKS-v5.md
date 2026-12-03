@@ -42,7 +42,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T104
   Done: a page and a feed item with the same content give the same draft; the key is the stored item matching any id, else the first id; site and view come from the site; non-web tabs give nothing; an unreadable tab gives a title-and-URL draft; tests pass.
 
-- [ ] T106: The page card in a wider popup
+- [x] T106: The page card in a wider popup
   Refs: specs/SPEC-v5.md L7-9, L12-13; specs/PLAN-v5.md L27, L38
   Files: src/ui/PageCard.tsx, entrypoints/popup/App.tsx, tests/page-card.test.tsx, tests/popup.test.tsx
   Depends: T105
