@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T100
   Done: `parseDocument` and `readable(doc, page)` give the sanitized article (or nothing) of a parsed page, and `parsePage` uses them; tests pass.
 
-- [ ] T102: `savePage`
+- [x] T102: `savePage`
   Refs: specs/SPEC-v5.md L9-12; specs/PLAN-v5.md L16-17, L25, L42
   Files: src/background/page.ts, src/messaging.ts, src/background/guard.ts, src/background/handlers.ts, tests/save-page.test.ts
   Depends: T101
