@@ -14,23 +14,57 @@ function serialize(max: number): string | null {
   return html.length > max ? null : html;
 }
 
-/** Reads the active tab as an `OpenPage`; a tab that can't be read gives its title and URL only. */
+/**
+ * Fetches the open tab's URL again (runs in the page: same origin, the user's cookies), or null.
+ * Firefox's content scripts fetch as the page through `content.fetch`.
+ */
+async function refetch(max: number, ms: number): Promise<string | null> {
+  const page = (globalThis as { content?: { fetch: typeof fetch } }).content;
+  const get = page ? page.fetch.bind(page) : fetch;
+  try {
+    const res = await get(location.href, {
+      credentials: 'include',
+      signal: AbortSignal.timeout(ms),
+    });
+    const html = res.ok ? await res.text() : '';
+    return html && html.length <= max ? html : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How long the popup waits for a stale page to be fetched again. */
+const REFETCH_MS = 8000;
+
+async function inTab<A extends unknown[], R>(
+  tabId: number,
+  func: (...args: A) => R,
+  args: A,
+): Promise<Awaited<R> | undefined> {
+  const [res] = await browser.scripting.executeScript({ target: { tabId }, func, args });
+  return res?.result as Awaited<R> | undefined;
+}
+
+/**
+ * Reads the active tab as an `OpenPage`; a tab that can't be read gives its title and URL only.
+ * When a single-page app left the head of a page it moved on from (`stale`), the page is fetched
+ * again and that is described.
+ */
 export async function loadOpenPage(
   tab: TabInfo & { id: number },
   site: Site | undefined,
 ): Promise<OpenPage> {
+  let html: string | null | undefined;
   try {
-    const [res] = await browser.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: serialize,
-      args: [MAX_PAGE_BYTES],
-    });
-    const html = res?.result;
-    if (typeof html === 'string' && html) return readOpenPage(html, tab, site);
+    html = await inTab(tab.id, serialize, [MAX_PAGE_BYTES]);
   } catch {
     // Restricted pages (browser and store pages, some viewers) refuse scripts.
   }
-  return tabPage(tab, site);
+  if (typeof html !== 'string' || !html) return tabPage(tab, site);
+  const page = readOpenPage(html, tab, site);
+  if (!page.stale) return page;
+  const fresh = await inTab(tab.id, refetch, [MAX_PAGE_BYTES, REFETCH_MS]).catch(() => null);
+  return fresh ? readOpenPage(html, tab, site, fresh) : page;
 }
 
 /** The active web tab: its page (`undefined` while reading, `null` for no web tab) and stored item. */
