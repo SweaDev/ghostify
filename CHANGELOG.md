@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-03
+### Added
+- A built-in **View** action (in the default tray) hides a post, keeps it in the new **Viewed** list and opens it in a new tab.
+- A **Viewed** tab on the Ghostify page and under the popup's **More**.
+- Action steps that open a post's link in its tab, a new tab or a new window, or copy it as a URL, a Markdown link or its title and URL.
+
 ## [5.0.1] - 2026-12-03
 ### Fixed
 - The popup's page card shows the page you're on after moving around single-page sites like YouTube and DEV, not the first page you opened.
@@ -349,7 +355,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.0.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/SweaDev/ghostify/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/SweaDev/ghostify/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/SweaDev/ghostify/compare/v4.5.0...v5.0.0
 [4.5.0]: https://github.com/SweaDev/ghostify/compare/v4.4.2...v4.5.0
