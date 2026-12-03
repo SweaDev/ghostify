@@ -27,6 +27,11 @@ describe('appearance settings', () => {
     });
   });
 
+  it('keeps the offline copy default off unless set, also for older settings', () => {
+    expect(withDefaults({}).page).toEqual({ captureOffline: false });
+    expect(withDefaults({ page: { captureOffline: true } }).page.captureOffline).toBe(true);
+  });
+
   it('uses a site override over the global placement', () => {
     const own = { corner: 'bottom-left', vertical: 4, horizontal: 12 } as const;
     const s = withDefaults({ ui: { siteGhostButtons: { devto: own } } as never });
