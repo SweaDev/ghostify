@@ -26,10 +26,19 @@ import { makeThumb } from './thumbs';
 const JOB = { pause: pauseJob, resume: resumeJob, stop: stopJob };
 
 /** Runs an action on a feed item; a newly stored item gets its thumbnail. */
-async function act({ draft, actionId }: { draft: GhostDraft; actionId: string }) {
+async function act({
+  draft,
+  actionId,
+  tabId,
+}: {
+  draft: GhostDraft;
+  actionId: string;
+  tabId?: number;
+}) {
   const r = await runAction({
     draft,
     actionId,
+    tabId,
     settings: await getSettings(),
     services: actionServices,
   });
@@ -68,17 +77,17 @@ export const handlers: Handlers = {
     const r = await act({ draft, actionId: GHOSTIFY });
     return r.item ?? (await getItem(r.key)) ?? Promise.reject(new Error('Not stored'));
   },
-  act: async ({ draft, actionId, fromPage }) => {
+  act: async ({ draft, actionId, fromPage, tabId }) => {
     if (fromPage && actionId !== GHOSTIFY) {
       const s = await getSettings();
       const pinned = (await getItem(itemKey(draft.host, draft.id)))?.pin === actionId;
       if (!pinned && !trayFor(s.actions, draft.siteId).some((a) => a.id === actionId))
         throw new Error(`Ghostify: ${actionId} is not offered on this site`);
     }
-    return act({ draft, actionId });
+    return act({ draft, actionId, tabId });
   },
-  runAction: async ({ key, actionId }) =>
-    runAction({ key, actionId, settings: await getSettings(), services: actionServices }),
+  runAction: async ({ key, actionId, tabId }) =>
+    runAction({ key, actionId, tabId, settings: await getSettings(), services: actionServices }),
   undoAction: ({ key }) => undoAction(key),
   // From a page: undoable for a minute (its toast offers Undo).
   unghost: ({ key }) => unghostItem(key),
