@@ -88,9 +88,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T111
   Done: `viewed` is an item state with its label, empty state and merge rank; `add-to-tab` puts items in Viewed; the Ghostify page and the popup's More menu show the Viewed tab with its count; tests pass.
 
-- [ ] T113: The origin tab and the clipboard in the action context
+- [x] T113: The origin tab and the clipboard in the action context
   Refs: specs/PLAN-v5.md L48-49
-  Files: src/actions/define.ts, src/actions/run.ts, src/messaging.ts, src/background/guard.ts, src/background/handlers.ts, src/background/offscreen.ts, src/ai/browser/host.ts, src/background/clipboard.ts, entrypoints/offscreen/main.ts, src/background/jobs.ts, wxt.config.ts, tests/actions/ctx.ts, tests/guard.test.ts, tests/clipboard.test.ts
+  Files: src/actions/define.ts, src/actions/run.ts, src/messaging.ts, src/background/guard.ts, src/background/handlers.ts, src/background/offscreen.ts, src/ai/browser/host.ts, src/background/clipboard.ts, entrypoints/offscreen/main.ts, src/background/jobs.ts, wxt.config.ts, tests/actions/ctx.ts, tests/action-run.test.ts, tests/guard.test.ts, tests/clipboard.test.ts
   Depends: T112
   Done: steps get the sender's tab as `ctx.tabId` (a given `tabId` is ignored); `services.copy` writes the clipboard through the offscreen document on Chrome and `navigator.clipboard` elsewhere; the manifests ask for `clipboardWrite`; tests pass.
 
