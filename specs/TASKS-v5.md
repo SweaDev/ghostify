@@ -134,7 +134,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 27: The veil's look (v5.2.0)
 
-- [ ] T120: Veil style in settings
+- [x] T120: Veil style in settings
   Refs: specs/PLAN-v5.md F19
   Files: src/store/veil-style.ts, src/store/settings.ts, tests/veil-style.test.ts
   Depends: T119
