@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.1] - 2026-12-04
+### Fixed
+- With **Show hidden** on, the veil stays on its post on every site (DEV's signed-in feed included) and above the post's own parts, with nothing run on scroll.
+- A veiled post's undo button sits in its veil, so it stays on the post when the page reflows.
+
 ## [5.1.0] - 2026-12-03
 ### Added
 - A built-in **View** action (in the default tray) hides a post, keeps it in the new **Viewed** list and opens it in a new tab.
@@ -355,7 +360,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.1.1...HEAD
+[5.1.1]: https://github.com/SweaDev/ghostify/compare/v5.1.0...v5.1.1
 [5.1.0]: https://github.com/SweaDev/ghostify/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/SweaDev/ghostify/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/SweaDev/ghostify/compare/v4.5.0...v5.0.0
