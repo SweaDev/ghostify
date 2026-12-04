@@ -154,13 +154,20 @@ function startFeed({
   const shown = new Map<string, FeedItem>();
   /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
   const states = new Map<string, ItemState>();
-  // Under show hidden the undo pin names the list; only the picker's veil labels the item.
+  // Under show hidden each veiled item gets an undo button in its veil, at the ghost button's
+  // spot, that names its list; only the picker's veil labels the item itself.
   const drawVeil = () => {
+    const undo = showing && !picking;
     veiled?.set(
-      [...shown.values()].map((i) => ({ el: i.element, state: states.get(i.id) })),
-      picking || !showing,
+      [...shown.values()].map((i) => ({
+        el: i.element,
+        state: states.get(i.id),
+        undo: undo
+          ? { label: STATE_LABEL[states.get(i.id) ?? 'ghost'], onClick: () => void unhide(i) }
+          : undefined,
+      })),
+      !undo,
     );
-    syncUndo();
   };
 
   const hide = (item: FeedItem) => {
@@ -194,30 +201,6 @@ function startFeed({
   const pinOff = (id: string) => {
     pinned.delete(id);
     pins.remove(id);
-  };
-
-  // While show hidden is on (not while picking), each veiled item gets a button at the ghost
-  // button's spot, labelled with its list; a click unghostifies it.
-  const undoPins = new Map<string, { el: Element; label: string }>();
-  const syncUndo = () => {
-    const want = showing && !picking ? shown : new Map<string, FeedItem>();
-    for (const id of undoPins.keys())
-      if (!want.has(id)) {
-        pins.remove(`undo:${id}`);
-        undoPins.delete(id);
-      }
-    for (const [id, item] of want) {
-      const label = STATE_LABEL[states.get(id) ?? 'ghost'];
-      const had = undoPins.get(id);
-      if (had?.el === item.element && had.label === label) continue;
-      undoPins.set(id, { el: item.element, label });
-      pins.set(
-        `undo:${id}`,
-        item.element,
-        { id: 'unghost', label },
-        { always: true, onClick: () => void unhide(item) },
-      );
-    }
   };
 
   const flush = async () => {
@@ -423,7 +406,7 @@ function startFeed({
   const setVeil = (on: boolean) => {
     if (on === !!veiled) return;
     if (on) {
-      veiled = veil(doc);
+      veiled = veil(doc, { placement, style, label });
       for (const [id, { item, handle }] of hidden) {
         handle.restore();
         shown.set(id, item);
@@ -435,7 +418,6 @@ function startFeed({
       veiled = undefined;
       const items = [...shown.values()];
       shown.clear();
-      syncUndo();
       for (const item of items) hide(item);
     }
   };
