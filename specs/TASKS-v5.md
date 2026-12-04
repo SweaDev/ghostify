@@ -157,3 +157,23 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T122
   Done: CHANGELOG 5.2.0 and links; README Updates and Latest; version 5.2.0; build rule 5 from a clean state; tag v5.2.0 (listed in release-tags.txt).
+
+## Phase 28: A veil that keeps the pointer (v5.2.1)
+
+- [ ] T124: feedgrab 0.13.0
+  Refs: specs/PLAN-v5.md F21; feedgrab spec/TASKS-03.md T63
+  Files: package.json, bun.lock
+  Depends: T123; feedgrab T63 released as v0.13.0
+  Done: feedgrab is installed from the v0.13.0 release tarball; tests pass.
+
+- [ ] T125: The veil blocks the pointer under Show hidden
+  Refs: specs/PLAN-v5.md F21
+  Files: src/feed/reveal.ts, tests/reveal.test.ts
+  Depends: T124
+  Done: with Show hidden on, hovering or clicking a veiled post reaches no link or handler of the post, while the undo button and the ghost button on other posts work; the picker's veil stays click-through; tests pass.
+
+- [ ] T126: Docs and version 5.2.1
+  Refs: specs/PLAN-v5.md F21
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T125
+  Done: CHANGELOG 5.2.1 and links; README Latest; version 5.2.1; build rule 5 from a clean state; tag v5.2.1 (listed in release-tags.txt).
