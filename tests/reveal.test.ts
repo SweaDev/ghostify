@@ -36,12 +36,14 @@ describe('veil', () => {
       placement: { corner: 'bottom-left', vertical: 20, horizontal: 12 },
     });
     v.set([{ el: a, state: 'snoozed', undo: { label: 'Snoozed', onClick } }], false);
-    const slot = slotOf(a)!;
+    const slot = slotOf(a) as HTMLElement;
     expect(rootOf(a)?.querySelector('.hl-label')).toBeNull();
     expect(slot.style.getPropertyValue('bottom')).toBe('20px');
     expect(slot.style.getPropertyValue('left')).toBe('12px');
     expect(slot.style.getPropertyValue('top')).toBe('');
     expect(slot.classList.contains('show')).toBe(true);
+    // Its label lines up with the button's left edge, inside the post.
+    expect(slot.classList.contains('undo-start')).toBe(true);
     expect(slot.textContent).toBe('Snoozed');
     expect(slot.querySelector('button')?.getAttribute('aria-label')).toBe('Snoozed: click to undo');
     v.destroy();
