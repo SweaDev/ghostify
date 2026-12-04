@@ -111,3 +111,49 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T115
   Done: CHANGELOG 5.1.0 and links; README Updates and Latest; version 5.1.0; build rule 5 from a clean state; tag v5.1.0 (listed in release-tags.txt).
+
+## Phase 26: A veil that holds its place (v5.1.1)
+
+- [ ] T117: feedgrab 0.12.0
+  Refs: specs/PLAN-v5.md F15, F18; feedgrab spec/TASKS-03.md T61
+  Files: package.json, bun.lock
+  Depends: T116; feedgrab T61 released as v0.12.0
+  Done: feedgrab is installed from the v0.12.0 release tarball; tests pass.
+
+- [ ] T118: The undo button moves into the veil
+  Refs: specs/PLAN-v5.md F16, F17
+  Files: src/feed/ghost-button.ts, src/feed/reveal.ts, src/feed/pins.ts, src/feed/runtime.ts, src/sites/highlight.ts, tests/reveal.test.ts, tests/runtime.test.ts
+  Depends: T117
+  Done: with Show hidden on, each veiled post's undo button is in its veil at the ghost button's corner and unghostifies it; a press doesn't reach the site; no page-level undo pin is left; the picker's veil is labelled and has no button; tests pass.
+
+- [ ] T119: Docs and version 5.1.1
+  Refs: specs/PLAN-v5.md F15-F18
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T118
+  Done: CHANGELOG 5.1.1 and links; README Latest; version 5.1.1; build rule 5 from a clean state; tag v5.1.1 (listed in release-tags.txt).
+
+## Phase 27: The veil's look (v5.2.0)
+
+- [ ] T120: Veil style in settings
+  Refs: specs/PLAN-v5.md F19
+  Files: src/store/veil-style.ts, src/store/settings.ts, tests/veil-style.test.ts
+  Depends: T119
+  Done: `ui.veilStyle` and `ui.siteVeilStyles` are normalized (limits, bad and partial values, older settings get the default, which is today's look); `veilFor` picks a site's own look; tests pass.
+
+- [ ] T121: The page veil follows the style
+  Refs: specs/PLAN-v5.md F19
+  Files: src/sites/highlight.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts
+  Depends: T120
+  Done: the veil's box takes its colour, opacity, blur, saturation, border, radius and outer shadow from the site's veil style; tests pass.
+
+- [ ] T122: The Veil card in Settings → Appearance
+  Refs: specs/PLAN-v5.md F19
+  Files: src/ui/veil-presets.ts, src/ui/VeilStyleCard.tsx, src/ui/AppearanceSettings.tsx, tests/veil-style-card.test.tsx, tests/appearance-settings.test.tsx
+  Depends: T121
+  Done: the card edits every veil field with a live preview drawn with the page's CSS, applies presets, gives a site its own look and resets; the site picker lists a site's own veil; tests pass.
+
+- [ ] T123: Docs and version 5.2.0
+  Refs: specs/PLAN-v5.md F19
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T122
+  Done: CHANGELOG 5.2.0 and links; README Updates and Latest; version 5.2.0; build rule 5 from a clean state; tag v5.2.0 (listed in release-tags.txt).
