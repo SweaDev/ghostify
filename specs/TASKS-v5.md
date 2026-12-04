@@ -160,7 +160,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 28: A veil that keeps the pointer (v5.2.1)
 
-- [ ] T124: feedgrab 0.13.0
+- [x] T124: feedgrab 0.13.0
   Refs: specs/PLAN-v5.md F21; feedgrab spec/TASKS-03.md T63
   Files: package.json, bun.lock
   Depends: T123; feedgrab T63 released as v0.13.0
