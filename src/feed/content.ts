@@ -4,7 +4,14 @@ import { sendMessage } from '../messaging';
 import { hostMatches } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { trayFor } from '../store/actions';
-import { getSettings, labelFor, placementFor, styleFor, watchSettings } from '../store/settings';
+import {
+  getSettings,
+  labelFor,
+  placementFor,
+  styleFor,
+  veilFor,
+  watchSettings,
+} from '../store/settings';
 import { getShowHidden, watchShowHidden } from '../store/show-hidden';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
@@ -40,6 +47,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     const style = styleFor(settings, site?.id);
     const tray = trayFor(settings.actions, site?.id);
     const label = labelFor(settings, site?.id);
+    const veilStyle = veilFor(settings, site?.id);
     const { list: actions, longPressMs } = settings.actions;
     const next = JSON.stringify([
       site,
@@ -49,6 +57,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       actions,
       tray.map((a) => a.id),
       label,
+      veilStyle,
       longPressMs,
     ]);
     if (n !== seq || ctx.isInvalid || (!force && next === sig)) return;
@@ -67,6 +76,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       actions,
       tray,
       label,
+      veilStyle,
       longPressMs,
       showHidden,
     });
