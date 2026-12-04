@@ -120,7 +120,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T116; feedgrab T61 released as v0.12.0
   Done: feedgrab is installed from the v0.12.0 release tarball; tests pass.
 
-- [ ] T118: The undo button moves into the veil
+- [x] T118: The undo button moves into the veil
   Refs: specs/PLAN-v5.md F16, F17
   Files: src/feed/ghost-button.ts, src/feed/reveal.ts, src/feed/pins.ts, src/feed/runtime.ts, src/sites/highlight.ts, tests/reveal.test.ts, tests/runtime.test.ts
   Depends: T117
