@@ -14,6 +14,7 @@ import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import type { LabelStyle } from '../store/label-style';
 import type { ButtonPlacement } from '../store/settings';
+import type { VeilStyle } from '../store/veil-style';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
@@ -55,6 +56,8 @@ export interface RuntimeOptions {
   tray?: TopAction[];
   /** Tray and pin label look. */
   label?: LabelStyle;
+  /** How the veil over hidden items looks. */
+  veilStyle?: VeilStyle;
   longPressMs?: number;
   /** Start with hidden items shown under the veil. */
   showHidden?: boolean;
@@ -131,6 +134,7 @@ function startFeed({
   actions = [],
   tray = [],
   label,
+  veilStyle,
   longPressMs,
   showHidden = false,
 }: RuntimeOptions): FeedRuntime {
@@ -406,7 +410,7 @@ function startFeed({
   const setVeil = (on: boolean) => {
     if (on === !!veiled) return;
     if (on) {
-      veiled = veil(doc, { placement, style, label });
+      veiled = veil(doc, { placement, style, label, look: veilStyle });
       for (const [id, { item, handle }] of hidden) {
         handle.restore();
         shown.set(id, item);
