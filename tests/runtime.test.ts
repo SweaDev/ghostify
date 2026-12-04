@@ -1,6 +1,6 @@
 import { permalinkId } from 'feedgrab';
 import type { RuntimeApi } from '@/src/feed/api';
-import { buttonSpot } from '@/src/feed/ghost-button';
+import { buttonInset, buttonSpot } from '@/src/feed/ghost-button';
 import { setPicking } from '@/src/feed/reveal';
 import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
 import { DEVTO_SITE } from '@/src/sites/defaults';
@@ -310,10 +310,12 @@ describe('feed runtime', () => {
     });
     const [a, b] = stories() as [HTMLElement, HTMLElement];
     await vi.waitFor(() => expect(isHidden(a)).toBe(true));
-    const rect = new DOMRect(10, 100, 400, 200);
-    a.getBoundingClientRect = () => rect;
-    const root = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
-    const undo = () => root()?.querySelector<HTMLElement>('.slot');
+    // The undo button lives in the veil's own layer inside the item.
+    const undo = () =>
+      document
+        .querySelector('[data-ghostify-veil]')
+        ?.shadowRoot?.querySelector<HTMLElement>('.slot');
+    const pinRoot = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
     const veils = () => veilBoxes();
 
     rt.setShowHidden(true);
@@ -322,15 +324,24 @@ describe('feed runtime', () => {
     // The undo button names the list; the veil draws no second label under it.
     expect(veils()[0]?.querySelector('.hl-label')).toBeNull();
     expect(undo()?.classList.contains('show')).toBe(true);
-    const spot = buttonSpot(rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
-    expect(undo()?.style.left).toBe(`${spot.left}px`);
-    expect(undo()?.style.top).toBe(`${spot.top}px`);
+    expect(undo()?.parentNode?.querySelector('.hl.ghost')).toBeTruthy();
+    for (const [side, v] of Object.entries(buttonInset(DEFAULT_SETTINGS.ui.ghostButton)))
+      expect(undo()?.style.getPropertyValue(side)).toBe(v);
+    // No page-level pin for it any more.
+    expect(pinRoot()?.querySelector('.slot')).toBeFalsy();
     // No ghost button on it; still on the others.
     a.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
     expect(button().classList.contains('on')).toBe(false);
 
     // A click unghostifies: a plain post with the ghost button again, and Undo.
     const [id] = [...ghosted];
+    // A press doesn't reach the site's own handlers (e.g. a card link).
+    const siteDown = vi.fn();
+    a.addEventListener('pointerdown', siteDown);
+    undo()
+      ?.querySelector('button')
+      ?.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    expect(siteDown).not.toHaveBeenCalled();
     undo()?.querySelector('button')?.click();
     await vi.waitFor(() => expect(api.unghost).toHaveBeenCalledWith(`dev.to:${id}`));
     expect(isHidden(a)).toBe(false);
