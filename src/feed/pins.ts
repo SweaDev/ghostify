@@ -29,16 +29,9 @@ export interface PinsOptions {
   onClick(id: string, actionId: string): void;
 }
 
-export interface PinOptions {
-  /** The label always shows (when labels are on), not only on hover or a first tap. */
-  always?: boolean;
-  /** Runs on click instead of `PinsOptions.onClick`. */
-  onClick?(): void;
-}
-
 export interface Pins {
   /** Pins `action`'s button on an item element (again: moves it to a new element). */
-  set(id: string, el: Element, action: { id: string; label: string }, o?: PinOptions): void;
+  set(id: string, el: Element, action: { id: string; label: string }): void;
   remove(id: string): void;
   has(id: string): boolean;
   /** Hides every pin (e.g. while the picker runs). */
@@ -48,7 +41,7 @@ export interface Pins {
 
 /**
  * The buttons of actions that left an item on the site (e.g. Bookmark only), always shown on it
- * at the ghost button's own spot (above the veil), in place of the ghost button.
+ * at the ghost button's own spot, in place of the ghost button.
  */
 export function mountPins(doc: Document, opts: PinsOptions): Pins {
   const host = doc.createElement('div');
@@ -106,10 +99,10 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
   };
 
   return {
-    set(id, el, action, o = {}) {
+    set(id, el, action) {
       remove(id);
       const slot = doc.createElement('div');
-      slot.className = `slot${label.show ? '' : ' nolabels'}${o.always ? ' show' : ''}`;
+      slot.className = `slot${label.show ? '' : ' nolabels'}`;
       for (const [k, v] of Object.entries(vars)) slot.style.setProperty(k, v);
       const lbl = doc.createElement('span');
       lbl.className = 'lbl';
@@ -126,13 +119,11 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
         e.stopPropagation();
         // A tap on a pin whose label wasn't showing only reveals it; the next tap undoes.
         if (reveal.swallow(b)) return;
-        if (o.onClick) o.onClick();
-        else opts.onClick(id, action.id);
+        opts.onClick(id, action.id);
       });
       slot.append(lbl, b);
       root.append(slot);
-      // An always-shown label needs no reveal: every press runs the pin.
-      if (!o.always) reveal.add(slot, b);
+      reveal.add(slot, b);
       pins.set(id, { el, slot });
       place(el, slot);
     },
