@@ -114,7 +114,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 26: A veil that holds its place (v5.1.1)
 
-- [ ] T117: feedgrab 0.12.0
+- [x] T117: feedgrab 0.12.0
   Refs: specs/PLAN-v5.md F15, F18; feedgrab spec/TASKS-03.md T61
   Files: package.json, bun.lock
   Depends: T116; feedgrab T61 released as v0.12.0
