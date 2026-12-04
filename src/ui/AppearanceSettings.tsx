@@ -6,7 +6,9 @@ import {
   type ButtonPlacement,
   type Corner,
   DEFAULT_SETTINGS,
+  labelFor,
   MAX_BUTTON_MARGIN,
+  placementFor,
   type Settings,
   styleFor,
 } from '../store/settings';
@@ -17,6 +19,7 @@ import { LabelStyleCard } from './LabelStyleCard';
 import { OwnSwitch, SiteScopePicker } from './SiteScope';
 import { useSites } from './SitesSettings';
 import { useSettings } from './useSettings';
+import { VeilStyleCard } from './VeilStyleCard';
 
 const CORNERS: { key: Corner; label: string }[] = [
   { key: 'top-left', label: 'Top left' },
@@ -73,6 +76,7 @@ export function AppearanceSettings() {
               settings.ui.siteGhostButtons[id] && 'position',
               settings.ui.siteButtonStyles[id] && 'look',
               settings.ui.siteLabelStyles[id] && 'labels',
+              settings.ui.siteVeilStyles[id] && 'veil',
             ].filter(Boolean);
             if (!own.length) return undefined;
             const last = own.pop();
@@ -92,6 +96,14 @@ export function AppearanceSettings() {
         setUi={setUi}
         site={site}
         button={styleFor(settings, site?.id)}
+      />
+      <VeilStyleCard
+        ui={settings.ui}
+        setUi={setUi}
+        site={site}
+        button={styleFor(settings, site?.id)}
+        label={labelFor(settings, site?.id)}
+        placement={placementFor(settings, site?.id)}
       />
     </section>
   );
