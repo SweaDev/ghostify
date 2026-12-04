@@ -4,6 +4,7 @@ import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
+import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { GeneralSettings } from '@/src/ui/GeneralSettings';
 
@@ -22,6 +23,8 @@ describe('appearance settings', () => {
       siteButtonStyles: {},
       labelStyle: DEFAULT_LABEL_STYLE,
       siteLabelStyles: {},
+      veilStyle: DEFAULT_VEIL_STYLE,
+      siteVeilStyles: {},
       sort: DEFAULT_SETTINGS.ui.sort,
       semantic: false,
     });
