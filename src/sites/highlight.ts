@@ -10,7 +10,7 @@ const LABEL_GLYPH = svgUrl(coloredGlyphSvg('#fff', '#7c5cff'));
 export const HIGHLIGHT_CSS = `
 .hl { position: absolute; inset: 0; box-sizing: border-box; border-radius: 6px; pointer-events: none; }
 .hl.ghost {
-  outline: 1px dashed rgba(124, 92, 255, 0.8); background: rgba(124, 92, 255, 0.12);
+  border: 1px dashed rgba(124, 92, 255, 0.8); background: rgba(124, 92, 255, 0.12);
   backdrop-filter: blur(6px) saturate(0.6); -webkit-backdrop-filter: blur(6px) saturate(0.6);
 }
 .hl-label {
