@@ -28,3 +28,4 @@ v5.0.0 5da5a1e678f59d2dd0b3b90f389704bcbfde37f3 v5.0.0: keep the open page from 
 v5.0.1 6bb6122e4e1f052bfdba5e6ff5c64b86f5ba3da3 v5.0.1: the page card reads single-page sites' current page, not the first one
 v5.1.0 7930db0bfd7264d07d5b96ba37f2ebabdbbd7949 v5.1.0: a View action that opens a post and keeps it in the new Viewed list; open-link, open-tab, open-window and copy-link steps
 v5.1.1 9eb945192886c411b0485c8abc2a28c688175151 v5.1.1: the Show hidden veil holds its post on every site and above its parts; its undo button lives in the veil
+v5.2.0 bd7e8a630e4f797f49de92173888ed547fe4d81b v5.2.0: the Show hidden veil's look in Settings → Appearance → Veil: tint, blur, border, corners and outer shadow, with presets and per-site looks
