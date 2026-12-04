@@ -172,7 +172,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T124
   Done: with Show hidden on, hovering or clicking a veiled post reaches no link or handler of the post, while the undo button and the ghost button on other posts work; the picker's veil stays click-through; tests pass.
 
-- [ ] T126: Docs and version 5.2.1
+- [x] T126: Docs and version 5.2.1
   Refs: specs/PLAN-v5.md F21
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T125
