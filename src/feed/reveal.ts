@@ -1,5 +1,5 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
-import { HIGHLIGHT_CSS, veilVars } from '../sites/highlight';
+import { HIGHLIGHT_CSS, undoSide, veilVars } from '../sites/highlight';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
@@ -111,7 +111,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
 
   const undoButton = (text: string, el: Element) => {
     const slot = doc.createElement('div');
-    slot.className = `slot show${label.show ? '' : ' nolabels'}${
+    slot.className = `slot show ${undoSide(placement)}${label.show ? '' : ' nolabels'}${
       undoBelow(label, placement) ? ' below' : ''
     }`;
     for (const [k, v] of Object.entries(vars)) slot.style.setProperty(k, v);
