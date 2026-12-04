@@ -1,3 +1,4 @@
+import type { ButtonPlacement } from '../store/settings';
 import type { VeilShadow, VeilStyle } from '../store/veil-style';
 import { coloredGlyphSvg, svgUrl } from '../ui/ghost-art';
 
@@ -24,6 +25,9 @@ export const HIGHLIGHT_CSS = `
   font: 600 11px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; background: #7c5cff;
   box-shadow: 0 2px 6px rgba(30, 27, 75, 0.3);
 }
+/* A veil's undo label lines up with its button's outer edge, so it stays inside the post. */
+.undo-end .lbl { left: auto; right: 0; transform: none; }
+.undo-start .lbl { left: 0; transform: none; }
 .hl.ghost .hl-label::before {
   content: ""; width: 13px; height: 13px; flex: none;
   background: url("${LABEL_GLYPH}") center / contain no-repeat;
@@ -57,3 +61,7 @@ export function veilVars(v: VeilStyle): Record<`--gv-${string}`, string> {
     '--gv-shadow': VEIL_SHADOW[v.shadow](v.shadowColor),
   };
 }
+
+/** The class that lines a veil's undo label up with its button's edge nearest the post's side. */
+export const undoSide = (p: ButtonPlacement) =>
+  p.corner.endsWith('right') ? 'undo-end' : 'undo-start';
