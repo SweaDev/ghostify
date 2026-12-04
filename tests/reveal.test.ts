@@ -113,6 +113,28 @@ describe('veil', () => {
       expect(box?.style.getPropertyValue(k)).toBe(val);
     v.destroy();
   });
+  it('keeps hovers and clicks from the post under Show hidden, not under the picker', () => {
+    const { a } = setup();
+    const v = veil(document);
+    const host = () => a.querySelector<HTMLElement>('[data-ghostify-veil]') as HTMLElement;
+    const seen: string[] = [];
+    for (const t of ['click', 'mousedown', 'pointerover'])
+      a.addEventListener(t, () => seen.push(t));
+    const fire = (t: string) =>
+      rootOf(a)
+        ?.querySelector('.hl.ghost')
+        ?.dispatchEvent(new Event(t, { bubbles: true, composed: true }));
+    v.set([{ el: a, undo: { label: 'Later', onClick: () => {} } }], false);
+    expect(host().style.pointerEvents).toBe('auto');
+    for (const t of ['click', 'mousedown', 'pointerover']) fire(t);
+    expect(seen).toEqual(['pointerover']);
+    // The picker's veil: the post can be hovered and clicked to pick feeds.
+    v.set([{ el: a }]);
+    expect(host().style.pointerEvents).toBe('none');
+    fire('click');
+    expect(seen).toEqual(['pointerover', 'click']);
+    v.destroy();
+  });
 });
 
 describe('veil vars', () => {
