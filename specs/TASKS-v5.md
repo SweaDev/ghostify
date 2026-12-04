@@ -152,7 +152,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T121
   Done: the card edits every veil field with a live preview drawn with the page's CSS, applies presets, gives a site its own look and resets; the site picker lists a site's own veil; tests pass.
 
-- [ ] T123: Docs and version 5.2.0
+- [x] T123: Docs and version 5.2.0
   Refs: specs/PLAN-v5.md F19
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T122
