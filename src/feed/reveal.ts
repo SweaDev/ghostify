@@ -93,7 +93,8 @@ function undoBelow(l: LabelStyle, p: ButtonPlacement): boolean {
 /**
  * Blurred boxes labelled with the item's list, each in a layer feedgrab puts inside its item
  * (`overlayItem`): it covers the item in any layout, scrolls with it and stays under the site's
- * headers and menus. With Show hidden, the item's undo button lives in the same layer.
+ * headers and menus. With Show hidden, the item's undo button lives in the same layer, and the
+ * veil keeps the pointer from the post.
  */
 export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
@@ -172,6 +173,9 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           held = { layer: overlayItem(el, { attr: 'data-ghostify-veil' }), key: '' };
           layers.set(el, held);
         }
+        // Under Show hidden (an undo button), the veil keeps hovers and clicks from the post; the
+        // picker's veil lets them through to pick feeds.
+        held.layer.block(!!undo);
         if (held.key === key) continue;
         held.key = key;
         draw(el, held.layer, text, undo?.label);
