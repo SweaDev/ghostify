@@ -126,7 +126,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T117
   Done: with Show hidden on, each veiled post's undo button is in its veil at the ghost button's corner and unghostifies it; a press doesn't reach the site; no page-level undo pin is left; the picker's veil is labelled and has no button; tests pass.
 
-- [ ] T119: Docs and version 5.1.1
+- [x] T119: Docs and version 5.1.1
   Refs: specs/PLAN-v5.md F15-F18
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T118
