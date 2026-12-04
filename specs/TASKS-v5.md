@@ -146,7 +146,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T120
   Done: the veil's box takes its colour, opacity, blur, saturation, border, radius and outer shadow from the site's veil style; tests pass.
 
-- [ ] T122: The Veil card in Settings → Appearance
+- [x] T122: The Veil card in Settings → Appearance
   Refs: specs/PLAN-v5.md F19
   Files: src/ui/veil-presets.ts, src/ui/VeilStyleCard.tsx, src/ui/AppearanceSettings.tsx, tests/veil-style-card.test.tsx, tests/appearance-settings.test.tsx
   Depends: T121
