@@ -3,6 +3,7 @@ import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
 import { type ActionSettings, DEFAULT_ACTIONS, normalizeActions } from './actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
 import { DEFAULT_LABEL_STYLE, type LabelStyle, migrateLabel, normalizeLabel } from './label-style';
+import { DEFAULT_VEIL_STYLE, normalizeVeil, type VeilStyle } from './veil-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
 export type Provider = 'browser' | 'ollama' | 'openai' | 'openrouter' | 'gemini';
@@ -77,6 +78,10 @@ export interface Settings {
     labelStyle: LabelStyle;
     /** Per-site label styles (by site id) that replace `labelStyle` on that site. */
     siteLabelStyles: Record<string, LabelStyle>;
+    /** How the Show hidden veil looks. */
+    veilStyle: VeilStyle;
+    /** Per-site veil styles (by site id) that replace `veilStyle` on that site. */
+    siteVeilStyles: Record<string, VeilStyle>;
     sort: Sort;
     /** Ghostify page search uses semantic (AI) search. */
     semantic: boolean;
@@ -108,6 +113,8 @@ export const DEFAULT_SETTINGS: Settings = {
     siteButtonStyles: {},
     labelStyle: DEFAULT_LABEL_STYLE,
     siteLabelStyles: {},
+    veilStyle: DEFAULT_VEIL_STYLE,
+    siteVeilStyles: {},
     sort: { by: 'date', order: 'desc', seed: 0 },
     semantic: false,
   },
@@ -142,6 +149,10 @@ export function withDefaults(s: Partial<Settings>): Settings {
       siteLabelStyles: Object.fromEntries(
         Object.entries(s.ui?.siteLabelStyles ?? {}).map(([id, v]) => [id, normalizeLabel(v)]),
       ),
+      veilStyle: normalizeVeil(s.ui?.veilStyle),
+      siteVeilStyles: Object.fromEntries(
+        Object.entries(s.ui?.siteVeilStyles ?? {}).map(([id, v]) => [id, normalizeVeil(v)]),
+      ),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
@@ -160,6 +171,10 @@ export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
 /** The tray and pin label style on a site: its override, else the global one. */
 export const labelFor = (s: Settings, siteId?: string): LabelStyle =>
   (siteId && s.ui.siteLabelStyles[siteId]) || s.ui.labelStyle;
+
+/** The Show hidden veil style on a site: its override, else the global one. */
+export const veilFor = (s: Settings, siteId?: string): VeilStyle =>
+  (siteId && s.ui.siteVeilStyles[siteId]) || s.ui.veilStyle;
 
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
