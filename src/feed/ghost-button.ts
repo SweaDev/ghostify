@@ -37,6 +37,19 @@ export function buttonSpot(
   return { top, left };
 }
 
+/**
+ * The ghost button's spot as CSS offsets inside the item's own box (for a layer in the item):
+ * the same corner and distances as `buttonSpot`, with nothing to measure.
+ */
+export function buttonInset({ corner, vertical, horizontal }: ButtonPlacement): {
+  [side in 'top' | 'bottom' | 'left' | 'right']?: string;
+} {
+  return {
+    [corner.startsWith('top') ? 'top' : 'bottom']: `${vertical}px`,
+    [corner.endsWith('left') ? 'left' : 'right']: `${horizontal}px`,
+  };
+}
+
 /** Item mist thickens before removal, then lifts off the reflowed feed. */
 const VANISH_MS = 320;
 const LIFT_MS = 420;
