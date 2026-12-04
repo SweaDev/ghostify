@@ -166,7 +166,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T123; feedgrab T63 released as v0.13.0
   Done: feedgrab is installed from the v0.13.0 release tarball; tests pass.
 
-- [ ] T125: The veil blocks the pointer under Show hidden
+- [x] T125: The veil blocks the pointer under Show hidden
   Refs: specs/PLAN-v5.md F21
   Files: src/feed/reveal.ts, tests/reveal.test.ts
   Depends: T124
