@@ -1,5 +1,7 @@
 import { veil } from '@/src/feed/reveal';
+import { veilVars } from '@/src/sites/highlight';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
+import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
 
 function setup() {
   document.body.innerHTML = '<article id="a">A post</article><article id="b">B post</article>';
@@ -97,5 +99,40 @@ describe('veil', () => {
     fixed.set([{ el: a, undo }], false);
     expect(slotOf(a)?.classList.contains('below')).toBe(false);
     fixed.destroy();
+  });
+
+  it('draws each box in its veil style', () => {
+    const { a } = setup();
+    const look = { ...DEFAULT_VEIL_STYLE, color: '#ff0000', opacity: 30, shadow: 'soft' as const };
+    const v = veil(document, { look });
+    v.set([{ el: a }]);
+    const box = rootOf(a)?.querySelector<HTMLElement>('.hl.ghost');
+    for (const [k, val] of Object.entries(veilVars(look)))
+      expect(box?.style.getPropertyValue(k)).toBe(val);
+    v.destroy();
+  });
+});
+
+describe('veil vars', () => {
+  it('turn a veil style into CSS', () => {
+    expect(veilVars(DEFAULT_VEIL_STYLE)).toEqual({
+      '--gv-tint': 'color-mix(in srgb, #7c5cff 12%, transparent)',
+      '--gv-filter': 'blur(6px) saturate(60%)',
+      '--gv-border': '1px dashed #7c5cffcc',
+      '--gv-radius': '6px',
+      '--gv-shadow': 'none',
+    });
+    const plain = veilVars({
+      ...DEFAULT_VEIL_STYLE,
+      blur: 0,
+      saturation: 100,
+      borderStyle: 'none',
+      shadow: 'strong',
+      shadowColor: '#000000',
+    });
+    expect(plain['--gv-filter']).toBe('none');
+    expect(plain['--gv-border']).toBe('none');
+    expect(plain['--gv-shadow']).toContain('color-mix(in srgb, #000000 60%, transparent)');
+    expect(veilVars({ ...DEFAULT_VEIL_STYLE, borderWidth: 0 })['--gv-border']).toBe('none');
   });
 });
