@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-04
+### Added
+- **Settings → Appearance → Veil**: the Show hidden veil's tint colour and opacity, blur and colour of the post behind, border, corners and outer shadow, with presets and a live preview, for all sites or one.
+### Fixed
+- A veiled post's undo label lines up with its button, so it stays inside the post.
+
 ## [5.1.1] - 2026-12-04
 ### Fixed
 - With **Show hidden** on, the veil stays on its post on every site (DEV's signed-in feed included) and above the post's own parts, with nothing run on scroll.
@@ -360,7 +366,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.1.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/SweaDev/ghostify/compare/v5.1.1...v5.2.0
 [5.1.1]: https://github.com/SweaDev/ghostify/compare/v5.1.0...v5.1.1
 [5.1.0]: https://github.com/SweaDev/ghostify/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/SweaDev/ghostify/compare/v5.0.0...v5.0.1
