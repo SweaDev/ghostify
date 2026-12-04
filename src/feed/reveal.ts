@@ -1,9 +1,10 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
-import { HIGHLIGHT_CSS } from '../sites/highlight';
+import { HIGHLIGHT_CSS, veilVars } from '../sites/highlight';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
+import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
 import {
   BUTTON_CSS,
   glyphSvg,
@@ -56,6 +57,8 @@ export interface VeilOptions {
   placement?: ButtonPlacement;
   style?: ButtonStyle;
   label?: LabelStyle;
+  /** How the veil itself looks. */
+  look?: VeilStyle;
 }
 
 export interface Veil {
@@ -101,6 +104,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     ...labelVars(label),
     ...buttonInset(placement),
   };
+  const boxVars = Object.entries(veilVars(opts.look ?? DEFAULT_VEIL_STYLE));
   const layers = new Map<Element, { layer: ItemOverlay; key: string }>();
   /** The latest undo of each item, so a redraw isn't needed when only the callback changes. */
   const undos = new Map<Element, () => void>();
@@ -135,6 +139,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   const draw = (el: Element, { root }: ItemOverlay, text?: string, undo?: string) => {
     const box = doc.createElement('div');
     box.className = 'hl ghost';
+    for (const [k, v] of boxVars) box.style.setProperty(k, v);
     if (text) {
       const tag = doc.createElement('span');
       tag.className = 'hl-label';
