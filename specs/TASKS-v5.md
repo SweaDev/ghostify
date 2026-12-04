@@ -140,7 +140,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T119
   Done: `ui.veilStyle` and `ui.siteVeilStyles` are normalized (limits, bad and partial values, older settings get the default, which is today's look); `veilFor` picks a site's own look; tests pass.
 
-- [ ] T121: The page veil follows the style
+- [x] T121: The page veil follows the style
   Refs: specs/PLAN-v5.md F19
   Files: src/sites/highlight.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts
   Depends: T120
