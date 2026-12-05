@@ -50,7 +50,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T170
   Done: `pickPreferences` and `applyPreferences` round-trip preferences; applying leaves AI settings, sites and action steps alone, matches actions and tabs by id and adds none; `defaultPreferences` keeps custom names with the ghost button's glyph; tests pass.
 
-- [ ] T172: Preferences backups and reset in the store
+- [x] T172: Preferences backups and reset in the store
   Refs: specs/SPEC-v7.md L20-21; specs/PLAN-v7.md L44
   Files: src/store/backup.ts, src/store/reset.ts, tests/backup.test.ts, tests/reset.test.ts
   Depends: T171
