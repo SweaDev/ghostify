@@ -4,6 +4,7 @@ import { guard } from '@/src/background/guard';
 import { handlers } from '@/src/background/handlers';
 import { savePage } from '@/src/background/page';
 import { db, type GhostDraft } from '@/src/store/db';
+import { BUTTON } from '@/src/store/glyph';
 import { getItem, itemKey } from '@/src/store/items';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
 
@@ -100,6 +101,7 @@ describe('savePage', () => {
       id: 'custom-1',
       label: 'Read now',
       enabled: true,
+      glyph: BUTTON,
       steps: [
         { atomic: 'add-to-tab', params: { tab: 'viewed' }, wait: true },
         { atomic: 'open-tab', wait: true },
