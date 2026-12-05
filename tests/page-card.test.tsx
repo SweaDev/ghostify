@@ -5,6 +5,7 @@ import { savePage } from '@/src/background/page';
 import * as messaging from '@/src/messaging';
 import { DEFAULT_ACTIONS, pageFor, type TopAction } from '@/src/store/actions';
 import { db } from '@/src/store/db';
+import { BUTTON } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS, type Settings } from '@/src/store/settings';
 import { PageCardView } from '@/src/ui/PageCard';
 import type { OpenPage } from '@/src/ui/page-draft';
@@ -39,6 +40,7 @@ const mine: TopAction = {
   id: 'custom-1',
   label: 'Read it this weekend',
   enabled: true,
+  glyph: BUTTON,
   steps: [
     { atomic: 'hide', wait: true },
     { atomic: 'add-to-tab', params: { tab: 'later' }, wait: true },
@@ -204,6 +206,7 @@ describe('PageCardView', () => {
       id: 'custom-2',
       label: 'Recipe',
       enabled: true,
+      glyph: BUTTON,
       steps: [{ atomic: 'add-to-tab', params: { tab: 'tab-recipes' }, wait: true }],
     };
     settings = {
@@ -213,9 +216,10 @@ describe('PageCardView', () => {
           ...DEFAULT_SETTINGS.tabs.list.map((t) =>
             t.id === 'later' ? { ...t, label: 'Read later' } : t,
           ),
-          { id: 'tab-recipes', label: 'Recipes' },
+          { id: 'tab-recipes', label: 'Recipes', glyph: BUTTON },
         ],
         popup: DEFAULT_SETTINGS.tabs.popup,
+        inboxGlyph: DEFAULT_SETTINGS.tabs.inboxGlyph,
       },
     };
     render(<Card />);
