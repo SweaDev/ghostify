@@ -104,7 +104,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
 
 ## Phase 34: Glyphs in the app (v6.0.0)
 
-- [ ] T162: The React glyph
+- [x] T162: The React glyph
   Refs: specs/PLAN-v6.md L36, L49
   Files: src/ui/Glyph.tsx, src/ui/theme.css, tests/glyph-component.test.tsx
   Depends: T161
