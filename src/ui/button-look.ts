@@ -1,7 +1,8 @@
-import type { ButtonStyle, Glyph } from '../store/button-style';
+import type { ButtonStyle } from '../store/button-style';
+import type { ButtonGlyph } from '../store/glyph';
 import type { LabelShadow, LabelStyle } from '../store/label-style';
 import { MOTION_CSS } from './button-motion';
-import { EMOJI_GLYPH_SVG, GHOST_GLYPH_SVG } from './ghost-art';
+import { charGlyphSvg, GHOST_GLYPH_SVG } from './ghost-art';
 
 /**
  * The ghost button's look, for an element with class `gb` holding a glyph. Every customizable
@@ -27,6 +28,7 @@ export const BUTTON_CSS = `
 }
 .gb .g-body { fill: var(--gb-icon); }
 .gb .g-face { fill: var(--gb-face); }
+.gb .g-char { fill: var(--gb-icon); }
 .gb.close {
   background: #f4f4f5; border: 1px solid #d4d4d8; color: #3f3f46; opacity: 1;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
@@ -55,8 +57,9 @@ export function styleVars(s: ButtonStyle): Record<`--gb-${string}`, string> {
 /** The classes that pick a style's animations. */
 export const motionClasses = (s: ButtonStyle) => `hv-${s.hover} ck-${s.click}`;
 
-/** The glyph's SVG markup (a constant, never user input). */
-export const glyphSvg = (g: Glyph) => (g === 'emoji' ? EMOJI_GLYPH_SVG : GHOST_GLYPH_SVG);
+/** The glyph's SVG markup; a character is escaped. */
+export const glyphSvg = (g: ButtonGlyph) =>
+  g.kind === 'char' ? charGlyphSvg(g.char) : GHOST_GLYPH_SVG;
 
 /** The minimum gap the button, its tray and labels keep from the viewport edge. */
 export const EDGE = 8;
