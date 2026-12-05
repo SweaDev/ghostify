@@ -318,7 +318,7 @@ function PopupPreview({ actions }: { actions: TopAction[] }) {
         const s = shortLabel(a.label);
         return (
           <span key={a.id} title={s.title} className={PREVIEW_SLOT}>
-            <ActionIcon id={a.id} className="size-3.5 shrink-0" />
+            <ActionIcon action={a} className="size-3.5 shrink-0" />
             <span className="truncate">{s.text}</span>
           </span>
         );
