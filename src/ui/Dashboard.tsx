@@ -8,9 +8,10 @@ import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
 import { expireSnoozes, listLater, restore, snapshot, unghost } from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
+import { INBOX, pageTabs, tabLabel } from '../store/tabs';
 import { AiActivity } from './AiActivity';
 import { BulkBar } from './BulkBar';
-import { EMPTY, type View } from './empty-states';
+import { EMPTY, emptyFor, type View } from './empty-states';
 import { FilterBar, type Filters } from './FilterBar';
 import { GhostIcon, GhostMark } from './GhostIcon';
 import { ItemDetail, type ViewerTab } from './ItemDetail';
@@ -166,7 +167,7 @@ export function Dashboard() {
 function Feed() {
   const [activity, setActivity] = useState(false);
   const closeActivity = useCallback(() => setActivity(false), []);
-  const [tab, setTabState] = useState<View>('inbox');
+  const [chosen, setTabState] = useState<View>();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const setTab = (t: View) => {
     setTabState(t);
@@ -179,10 +180,14 @@ function Feed() {
       else next.delete(item.key);
       return next;
     });
-  const inbox = tab === 'inbox';
-  const state: ItemState = inbox ? 'later' : tab;
   const counts = useCounts();
   const [settings, setSettings] = useSettings();
+  const tabSettings = settings?.tabs ?? DEFAULT_SETTINGS.tabs;
+  const order = pageTabs(tabSettings);
+  // It opens on the popup's first tab (Inbox unless moved or turned off there).
+  const tab = chosen ?? ((order[0] ?? INBOX) as View);
+  const inbox = tab === INBOX;
+  const state: ItemState = inbox ? 'later' : tab;
   const [search, setSearch] = useState<Filters>({ text: '', host: '' });
   // The semantic toggle is saved in settings so the page reopens with it.
   const filters: Filters = { ...search, semantic: settings?.ui.semantic };
@@ -284,18 +289,14 @@ function Feed() {
             <Tabs<View>
               active={tab}
               onChange={setTab}
-              tabs={[
-                {
-                  key: 'inbox',
-                  label: 'Inbox',
-                  count: counts && Math.min(counts.later, inboxSize),
-                },
-                { key: 'bookmark', label: 'Bookmarked', count: counts?.bookmark },
-                { key: 'ghost', label: 'Ghostified', count: counts?.ghost },
-                { key: 'later', label: 'Later', count: counts?.later },
-                { key: 'snoozed', label: 'Snoozed', count: counts?.snoozed },
-                { key: 'viewed', label: 'Viewed', count: counts?.viewed },
-              ]}
+              tabs={order.map((id) => ({
+                key: id as View,
+                label: tabLabel(tabSettings, id),
+                count:
+                  id === INBOX
+                    ? counts && Math.min(counts.later, inboxSize)
+                    : counts?.[id as keyof typeof counts],
+              }))}
             />
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:ml-0">
@@ -385,7 +386,7 @@ function Feed() {
             empty={
               filtering
                 ? { title: 'No matches', hint: 'Try other words or another site.' }
-                : EMPTY[tab]
+                : emptyFor(tab, tabLabel(tabSettings, tab))
             }
             actions={actions}
             note={note}
