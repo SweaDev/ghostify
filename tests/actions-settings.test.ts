@@ -7,6 +7,7 @@ import {
   pageFor,
   trayFor,
 } from '@/src/store/actions';
+import { art, BUTTON } from '@/src/store/glyph';
 import { withDefaults } from '@/src/store/settings';
 
 describe('action settings', () => {
@@ -57,12 +58,14 @@ describe('action settings', () => {
       label: 'Read later',
       enabled: false,
       builtin: true,
+      glyph: art('later'),
       steps: [{ atomic: 'hide', wait: true }],
     });
     expect(a.list[2]).toEqual({
       id: 'mine',
       label: 'Mine',
       enabled: true,
+      glyph: BUTTON,
       steps: [{ atomic: 'x', params: { n: 2 }, wait: false }],
     });
     // The ghost button's action can't be turned off; a built-in without steps keeps its own.
@@ -117,5 +120,25 @@ describe('action settings', () => {
     });
     expect(a.list.at(-1)).toEqual(BUILTIN_ACTIONS.find((b) => b.id === 'view'));
     expect(a.tray).toEqual(['later', 'snooze']);
+  });
+  it('gives actions their glyphs and keeps a chosen one', () => {
+    expect(Object.fromEntries(BUILTIN_ACTIONS.map((a) => [a.id, a.glyph]))).toEqual({
+      [GHOSTIFY]: BUTTON,
+      'bookmark-hide': art('bookmark'),
+      'bookmark-only': art('bookmark-eye'),
+      later: art('later'),
+      view: art('eye'),
+      snooze: art('snooze'),
+    });
+    const a = normalizeActions({
+      list: [
+        { id: 'later', label: 'Later', glyph: { kind: 'char', char: '⏳', color: '#FF0000' } },
+        { id: 'view', label: 'View', glyph: { kind: 'art', id: 'nope' } },
+        { id: GHOSTIFY, label: 'Ghostify', glyph: art('star') },
+      ],
+    });
+    expect(a.list[0]?.glyph).toEqual({ kind: 'char', char: '⏳', color: '#ff0000' });
+    expect(a.list[1]?.glyph).toEqual(art('eye'));
+    expect(a.list[2]?.glyph).toEqual(art('star'));
   });
 });
