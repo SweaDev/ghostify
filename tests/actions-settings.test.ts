@@ -4,12 +4,13 @@ import {
   GHOSTIFY,
   MAX_TRAY,
   normalizeActions,
+  pageFor,
   trayFor,
 } from '@/src/store/actions';
 import { withDefaults } from '@/src/store/settings';
 
 describe('action settings', () => {
-  it('defaults to the six built-ins and a tray of five', () => {
+  it('defaults to the six built-ins, with the page card and tray in one order', () => {
     const a = withDefaults({}).actions;
     expect(a).toEqual(DEFAULT_ACTIONS);
     expect(a.list.map((x) => x.id)).toEqual([
@@ -20,13 +21,9 @@ describe('action settings', () => {
       'view',
       'snooze',
     ]);
-    expect(trayFor(a).map((x) => x.label)).toEqual([
-      'Bookmark',
-      'Bookmark only',
-      'Later',
-      'View',
-      'Snooze',
-    ]);
+    const order = ['Bookmark', 'Ghostify', 'Later', 'Snooze'];
+    expect(trayFor(a).map((x) => x.label)).toEqual(order);
+    expect(pageFor(a).map((x) => x.label)).toEqual(order);
     expect(a).toMatchObject({ inboxSize: 5, longPressMs: 500 });
   });
 
@@ -72,32 +69,40 @@ describe('action settings', () => {
     expect(a.list[3]).toEqual(BUILTIN_ACTIONS[0]);
   });
 
-  it('trays name known actions only, never Ghostify, at most eight', () => {
+  it('trays and the page card name known actions only, Ghostify too, at most eight', () => {
     const a = normalizeActions({
       list: [
         ...BUILTIN_ACTIONS,
         ...Array.from({ length: 10 }, (_, i) => ({ id: `c${i}`, label: `C${i}`, steps: [] })),
       ],
       tray: ['later', 'later', 'nope', GHOSTIFY, ...Array.from({ length: 10 }, (_, i) => `c${i}`)],
+      page: [GHOSTIFY, 'nope', 'view', GHOSTIFY],
       siteTrays: { s1: ['snooze', 'nope'], s2: 'bad' },
     });
     expect(a.tray).toHaveLength(MAX_TRAY);
-    expect(a.tray.slice(0, 2)).toEqual(['later', 'c0']);
+    expect(a.tray.slice(0, 3)).toEqual(['later', GHOSTIFY, 'c0']);
+    expect(a.page).toEqual([GHOSTIFY, 'view']);
     expect(a.siteTrays).toEqual({ s1: ['snooze'] });
     expect(trayFor(a, 's1').map((x) => x.id)).toEqual(['snooze']);
     expect(trayFor(a, 'other')).toHaveLength(MAX_TRAY);
   });
 
-  it('leaves turned-off actions out of the tray', () => {
+  it('leaves turned-off actions out of the tray and the page card', () => {
     const a = normalizeActions({
       list: BUILTIN_ACTIONS.map((b) => (b.id === 'later' ? { ...b, enabled: false } : b)),
     });
-    expect(trayFor(a).map((x) => x.id)).toEqual([
-      'bookmark-hide',
-      'bookmark-only',
-      'view',
-      'snooze',
-    ]);
+    const ids = ['bookmark-hide', GHOSTIFY, 'snooze'];
+    expect(trayFor(a).map((x) => x.id)).toEqual(ids);
+    expect(pageFor(a).map((x) => x.id)).toEqual(ids);
+  });
+
+  it('gives settings from before the page card the new tray when theirs was the old default', () => {
+    const old = ['bookmark-hide', 'bookmark-only', 'later', 'view', 'snooze'];
+    expect(normalizeActions({ tray: old }).tray).toEqual(DEFAULT_ACTIONS.tray);
+    // A tray set up later, or a changed one, is kept.
+    expect(normalizeActions({ tray: old, page: [] }).tray).toEqual(old);
+    expect(normalizeActions({ tray: old.slice(1) }).tray).toEqual(old.slice(1));
+    expect(normalizeActions({ tray: old, siteTrays: { s: old } }).siteTrays).toEqual({ s: old });
   });
 
   it('clamps the inbox size and long press', () => {
