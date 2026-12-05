@@ -69,3 +69,8 @@ queue and `browser.*` APIs.
 Set `hides: true` on an action that hides the item from the feed (as `hide` does). A top-level
 action with no hiding step leaves the item on the site with its button pinned on it, and running it
 again removes the item.
+
+## Opening
+
+Set `opens: true` on an action that opens the item's page (as `open-tab` does). When the popup's
+page card runs an action on the page that is already open, such steps are skipped.
