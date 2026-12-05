@@ -3,7 +3,7 @@ import { Ellipsis, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ButtonStyle } from '../store/button-style';
 import { db, type ItemState } from '../store/db';
-import type { Glyph } from '../store/glyph';
+import type { Glyph as GlyphValue } from '../store/glyph';
 import { moveState } from '../store/items';
 import {
   BUILTIN_TABS,
@@ -14,15 +14,16 @@ import {
   pageTabs,
   type TabDef,
   type TabSettings,
+  tabGlyph,
   tabLabel,
   targetTabs,
 } from '../store/tabs';
+import { Glyph } from './Glyph';
 import { GlyphPicker } from './GlyphPicker';
 import { IconButton } from './ItemCard';
 import { btn, btnDanger, card, field } from './kit';
 import { OrderList } from './OrderList';
 import { shortLabel } from './short-label';
-import { tabIcon } from './TabIcon';
 import { useSettings } from './useSettings';
 
 /** The popup's tab bar as it shows: three tabs, then More with the rest. */
@@ -39,11 +40,10 @@ function TabsPreview({ tabs }: { tabs: TabSettings }) {
       className="mt-3 flex w-[388px] max-w-full rounded-xl bg-zinc-100 p-2 dark:bg-zinc-900"
     >
       {shown.map((id) => {
-        const Icon = tabIcon(id);
         const s = shortLabel(tabLabel(tabs, id));
         return (
           <span key={id} title={s.title} className={SLOT}>
-            <Icon className="size-5" />
+            <Glyph glyph={tabGlyph(tabs, id)} className="size-5" />
             <span className="whitespace-nowrap">{s.text}</span>
           </span>
         );
@@ -72,7 +72,7 @@ function TabRow(props: {
   /** The ghost button's look, which the glyph shows in. */
   look: ButtonStyle;
   onRename(label: string): void;
-  onGlyph(glyph: Glyph): void;
+  onGlyph(glyph: GlyphValue): void;
   onDelete?(to: ItemState): Promise<void>;
 }) {
   const { tab } = props;
