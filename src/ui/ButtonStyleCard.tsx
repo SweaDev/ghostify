@@ -11,13 +11,12 @@ import {
   LIMITS,
   type Shadow,
 } from '../store/button-style';
-import { ART_IDS, type ArtId, art, EMOJI_GHOST } from '../store/glyph';
 import type { Settings } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
 import { CLICK, clickMs, HOVER } from './button-motion';
 import { hasLook, PRESETS } from './button-presets';
 import { ColorField } from './ColorField';
-import { ART } from './glyph-art';
+import { GlyphPicker } from './GlyphPicker';
 import { btnQuiet, card, field } from './kit';
 import { OwnSwitch } from './SiteScope';
 import { Switch } from './Switch';
@@ -211,7 +210,6 @@ export function ButtonStyleCard(props: {
   site?: Site;
 }) {
   const { ui, setUi, site } = props;
-  const glyphId = useId();
   const override = site && ui.siteButtonStyles[site.id];
   const value = override || ui.buttonStyle;
   const setOverride = (s?: ButtonStyle) => {
@@ -283,26 +281,14 @@ export function ButtonStyleCard(props: {
         <div className="grid gap-3 md:grid-cols-2">
           <Group title="Shape">
             <div className="flex items-center justify-between gap-3 text-sm">
-              <label htmlFor={glyphId} className="text-zinc-600 dark:text-zinc-300">
-                Glyph
-              </label>
-              <select
-                id={glyphId}
-                value={value.glyph.kind === 'char' ? 'emoji' : value.glyph.id}
-                onChange={(e) =>
-                  set({
-                    glyph: e.target.value === 'emoji' ? EMOJI_GHOST : art(e.target.value as ArtId),
-                  })
-                }
-                className={field}
-              >
-                {ART_IDS.map((id) => (
-                  <option key={id} value={id}>
-                    {ART[id].label}
-                  </option>
-                ))}
-                <option value="emoji">👻 Emoji</option>
-              </select>
+              <span className="text-zinc-600 dark:text-zinc-300">Glyph</span>
+              <GlyphPicker
+                label="Ghost button glyph"
+                value={value.glyph}
+                look={value}
+                disabled={!!site && !override}
+                onChange={(glyph) => glyph.kind !== 'button' && set({ glyph })}
+              />
             </div>
             <Range
               label="Size"
