@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.0] - 2026-12-05
+### Added
+- Each action has its own glyph on the ghost button's tray and pins: Bookmark a bookmark, Bookmark only a bookmark with an eye, Later a clock, Snooze an alarm clock, View an eye; Ghostify and actions of your own show the ghost button's glyph.
+- Sixteen drawn glyphs in the ghost's style; **Settings → Appearance → Ghost button** can give the ghost button any of them.
+### Changed
+- With **Show hidden** on, each hidden post's undo button shows its list's glyph.
+
 ## [5.5.0] - 2026-12-05
 ### Added
 - Tabs of your own: **Settings → Tabs → New tab** makes one, and deleting it moves its posts to a tab you pick.
@@ -396,7 +403,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.6.0...HEAD
+[5.6.0]: https://github.com/SweaDev/ghostify/compare/v5.5.0...v5.6.0
 [5.5.0]: https://github.com/SweaDev/ghostify/compare/v5.4.0...v5.5.0
 [5.4.0]: https://github.com/SweaDev/ghostify/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/SweaDev/ghostify/compare/v5.2.1...v5.3.0
