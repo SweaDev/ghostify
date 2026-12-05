@@ -6,8 +6,10 @@ import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
 import type { GhostDraft, GhostItem, ItemState } from '@/src/store/db';
+import { art } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
 import { normalizeTabs, type TabSettings } from '@/src/store/tabs';
+import { glyphSvg } from '@/src/ui/button-look';
 import { devtoDoc } from './devto-fixture';
 
 /** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
@@ -589,6 +591,21 @@ describe('tray actions and pins', () => {
     document
       .querySelector('[data-ghostify]')
       ?.shadowRoot?.querySelector(`.tray [aria-label="${label}"]`) as HTMLButtonElement;
+
+  it('shows each tray action’s glyph', async () => {
+    const { api } = fakeApi();
+    const rt = startWithTray(api);
+    await vi.waitFor(() => expect(trayItem('Later')).toBeTruthy());
+    const html = (markup: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = markup;
+      return d.innerHTML;
+    };
+    expect(trayItem('Bookmark').innerHTML).toBe(html(glyphSvg(art('bookmark'))));
+    expect(trayItem('Bookmark only').innerHTML).toBe(html(glyphSvg(art('bookmark-eye'))));
+    expect(trayItem('Later').innerHTML).toBe(html(glyphSvg(art('later'))));
+    rt.dispose();
+  });
 
   it('runs a tray action that hides the item', async () => {
     const { api, acts } = fakeApi();
