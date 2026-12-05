@@ -45,9 +45,9 @@ const mine: TopAction = {
   ],
 };
 let settings: Settings;
-const withPage = (ids: string[]): Settings => ({
+const withPage = (ids: string[], extra: TopAction[] = []): Settings => ({
   ...DEFAULT_SETTINGS,
-  actions: { ...DEFAULT_ACTIONS, list: [...DEFAULT_ACTIONS.list, mine], page: ids },
+  actions: { ...DEFAULT_ACTIONS, list: [...DEFAULT_ACTIONS.list, mine, ...extra], page: ids },
 });
 
 /** The card with a live item and a toast, as the popup gives it. */
@@ -61,6 +61,7 @@ function Card({ captureOffline = false }: { captureOffline?: boolean }) {
         item={item}
         captureOffline={captureOffline}
         actions={pageFor(settings.actions)}
+        tabs={settings.tabs}
         toast={toast}
       />
       {toast.view}
@@ -196,6 +197,34 @@ describe('PageCardView', () => {
     expect(screen.getAllByRole('menuitem').map((b) => b.textContent)).toEqual([
       'Remove from Viewed',
     ]);
+  });
+
+  it('names lists by the tab settings, and fills the action that adds to a tab of your own', async () => {
+    const recipes: TopAction = {
+      id: 'custom-2',
+      label: 'Recipe',
+      enabled: true,
+      steps: [{ atomic: 'add-to-tab', params: { tab: 'tab-recipes' }, wait: true }],
+    };
+    settings = {
+      ...withPage(['later', recipes.id], [recipes]),
+      tabs: {
+        list: [
+          ...DEFAULT_SETTINGS.tabs.list.map((t) =>
+            t.id === 'later' ? { ...t, label: 'Read later' } : t,
+          ),
+          { id: 'tab-recipes', label: 'Recipes' },
+        ],
+        popup: DEFAULT_SETTINGS.tabs.popup,
+      },
+    };
+    render(<Card />);
+    fireEvent.click(button(/^Later$/));
+    await vi.waitFor(() => expect(pressed()).toEqual(['Read later']));
+    expect(screen.getByRole('status').textContent).toContain('Saved to Read later.');
+    await act(() => db.items.update('blog.test:p1', { state: 'tab-recipes' }));
+    await vi.waitFor(() => expect(pressed()).toEqual(['Recipes']));
+    expect(button(/Recipes/).getAttribute('title')).toBe('In Recipes. Remove?');
   });
 
   it('keeps an offline copy when the setting or the checkbox asks for one', async () => {
