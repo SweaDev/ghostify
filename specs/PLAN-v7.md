@@ -39,3 +39,7 @@ type ResetScope = 'settings' | 'all';
 - R3: Restores and resets run `ensureDefaultSites()`, so built-in sites never keep an older version's selectors; the background's `sitesItem.watch` re-registers content scripts.
 - R4: v6's spec is about glyphs, so this is spec v7, released as v6.1.0 (settings backups, restore fixes) and v7.0.0 (factory reset).
 - R5: A settings backup has an empty `tables` object, so the file format and `parseBackup` stay one shape for every kind.
+- R6: The user's choices for v7.1: preferences as in `specs/SPEC-v7.md` L19; custom actions and tabs are matched by id on restore and reset, never added or deleted; work goes to the session branch.
+- R7: `src/store/preferences.ts` holds `Preferences` (`ui`, `page`, the actions' `page`/`tray`/`siteTrays`/`inboxSize`/`longPressMs` and each action's id, label, enabled and glyph, the tabs' `popup`/`inboxGlyph` and each tab's id, label and glyph), `PREFERENCE_KEYS` (`local:grabDock`, `local:showHidden`), `pickPreferences`, `applyPreferences` (merge by id, order by the backup's, then `withDefaults` so the normalizers drop unknown ids and bad values) and `defaultPreferences`.
+- R8: A preferences backup is `kind: 'preferences'` with an empty `tables`, a `preferences` object and `storage` of `PREFERENCE_KEYS`; `factoryReset('preferences')` applies `defaultPreferences` and removes `PREFERENCE_KEYS`, after a `before-reset` snapshot.
+- R9: Preferences extend v7's backups and reset, so they are Phase 37 of v7 and release as v7.1.0.
