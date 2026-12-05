@@ -47,6 +47,8 @@ export interface AtomicAction {
   params?: Record<string, ParamSpec>;
   /** It hides the item on the site (an action without such a step pins its button instead). */
   hides?: true;
+  /** It opens the item's page, so it is skipped for a page that is already open (the popup). */
+  opens?: true;
   run(ctx: ActionCtx, params: Params): Promise<void>;
 }
 
