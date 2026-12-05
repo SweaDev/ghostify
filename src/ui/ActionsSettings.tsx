@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Ellipsis, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { type CSSProperties, useId, useState } from 'react';
 import type { Params } from '../actions/define';
 import { ATOMIC_ACTIONS, paramsFor } from '../actions/registry';
@@ -14,24 +14,18 @@ import {
 } from '../store/actions';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
+import { ActionIcon } from './ActionMenu';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { IconButton } from './ItemCard';
 import { btn, btnQuiet, card, field } from './kit';
+import { type OrderEntry, OrderList, shift } from './OrderList';
 import { OwnSwitch, SiteScopePicker } from './SiteScope';
 import { useSites } from './SitesSettings';
 import { Switch } from './Switch';
+import { shortLabel } from './short-label';
 import { useSettings } from './useSettings';
 
 const ATOMS = [...ATOMIC_ACTIONS.values()];
-
-/** Moves `list[i]` by `by` places (clamped). */
-function shift<T>(list: T[], i: number, by: number): T[] {
-  const j = Math.max(0, Math.min(list.length - 1, i + by));
-  const next = [...list];
-  const [x] = next.splice(i, 1);
-  next.splice(j, 0, x as T);
-  return next;
-}
 
 function Num(props: {
   label: string;
@@ -280,6 +274,41 @@ function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CS
   );
 }
 
+/** The popup's page buttons as they show: three, then More with the rest. */
+function PopupPreview({ actions }: { actions: TopAction[] }) {
+  if (!actions.length)
+    return <p className="mt-3 text-sm text-zinc-500">No buttons: the popup shows the page only.</p>;
+  const shown = actions.length > 3 ? actions.slice(0, 3) : actions;
+  const more = actions.slice(shown.length);
+  return (
+    <div
+      role="img"
+      aria-label="Popup buttons preview"
+      className="mt-3 grid w-[388px] max-w-full gap-1 rounded-xl bg-zinc-100 p-2 dark:bg-zinc-900"
+      style={{ gridTemplateColumns: `repeat(${shown.length + (more.length ? 1 : 0)}, 1fr)` }}
+    >
+      {shown.map((a) => {
+        const s = shortLabel(a.label);
+        return (
+          <span key={a.id} title={s.title} className={PREVIEW_SLOT}>
+            <ActionIcon id={a.id} className="size-3.5 shrink-0" />
+            <span className="truncate">{s.text}</span>
+          </span>
+        );
+      })}
+      {more.length > 0 && (
+        <span title={more.map((a) => a.label).join(', ')} className={PREVIEW_SLOT}>
+          <Ellipsis className="size-3.5 shrink-0" />
+          <span>More</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+const PREVIEW_SLOT =
+  'flex h-[34px] min-w-0 items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-white px-0.5 font-medium text-[11px] dark:border-zinc-700 dark:bg-zinc-950';
+
 export function ActionsSettings() {
   const [settings, update] = useSettings();
   const sites = useSites();
@@ -302,7 +331,15 @@ export function ActionsSettings() {
   };
   const byId = (id: string) => acts.list.find((a) => a.id === id);
   const trayActions = tray.map(byId).filter((a): a is TopAction => !!a?.enabled);
-  const addable = acts.list.filter((a) => a.enabled && a.id !== GHOSTIFY && !tray.includes(a.id));
+  /** Entries of an ordered list of action ids, and the enabled actions it doesn't have. */
+  const entries = (ids: string[]): OrderEntry[] =>
+    ids.map((id) => {
+      const a = byId(id);
+      return { id, label: a?.label ?? id, note: a && !a.enabled ? 'turned off' : undefined };
+    });
+  const addable = (ids: string[]) =>
+    entries(acts.list.filter((a) => a.enabled && !ids.includes(a.id)).map((a) => a.id));
+  const pageActions = acts.page.map(byId).filter((a): a is TopAction => !!a?.enabled);
   const L = ACTION_LIMITS;
   const label = labelFor(settings, site?.id);
   return (
@@ -312,8 +349,8 @@ export function ActionsSettings() {
           <div>
             <h2 className="font-semibold">Actions</h2>
             <p className="text-sm text-zinc-500">
-              What the ghost button and the tray buttons do, each made of steps. Turned-off actions
-              aren’t offered anywhere.
+              What the ghost button, its tray and the popup’s buttons do, each made of steps.
+              Turned-off actions aren’t offered anywhere.
             </p>
           </div>
           <button
@@ -358,6 +395,7 @@ export function ActionsSettings() {
               onDelete={() =>
                 set({
                   list: acts.list.filter((x) => x.id !== a.id),
+                  page: acts.page.filter((id) => id !== a.id),
                   tray: acts.tray.filter((id) => id !== a.id),
                   siteTrays: Object.fromEntries(
                     Object.entries(acts.siteTrays).map(([k, t]) => [
@@ -372,7 +410,24 @@ export function ActionsSettings() {
         </ul>
       </div>
 
-      <div className={card}>
+      <section aria-label="Popup buttons" className={card}>
+        <h2 className="font-semibold">Popup buttons</h2>
+        <p className="mb-3 text-sm text-zinc-500">
+          What the popup offers for the open page: the first three as buttons, the rest under More
+          (up to {MAX_TRAY}).
+        </p>
+        <OrderList
+          items={entries(acts.page)}
+          addable={addable(acts.page)}
+          noun="the popup"
+          max={MAX_TRAY}
+          split={acts.page.length > 3 ? 3 : undefined}
+          onChange={(page) => set({ page })}
+        />
+        <PopupPreview actions={pageActions} />
+      </section>
+
+      <section aria-label="Long-press tray" className={card}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Long-press tray</h2>
@@ -392,53 +447,13 @@ export function ActionsSettings() {
           disabled={!!site && !own}
           className="mt-3 flex flex-col gap-2 disabled:opacity-60"
         >
-          <ol className="flex flex-col gap-1">
-            {tray.map((id, i) => {
-              const a = byId(id);
-              return (
-                <li key={id} className="flex items-center gap-2 text-sm">
-                  <span className="w-5 text-right text-zinc-400">{i + 1}.</span>
-                  <span className="flex-1">
-                    {a?.label ?? id}
-                    {a && !a.enabled && <span className="text-zinc-500"> (turned off)</span>}
-                  </span>
-                  <IconButton
-                    label={`Move ${a?.label ?? id} up`}
-                    onClick={() => setTray(shift(tray, i, -1))}
-                  >
-                    <ArrowUp className="size-4" />
-                  </IconButton>
-                  <IconButton
-                    label={`Move ${a?.label ?? id} down`}
-                    onClick={() => setTray(shift(tray, i, 1))}
-                  >
-                    <ArrowDown className="size-4" />
-                  </IconButton>
-                  <IconButton
-                    label={`Remove ${a?.label ?? id} from the tray`}
-                    onClick={() => setTray(tray.filter((x) => x !== id))}
-                  >
-                    <Trash2 className="size-4" />
-                  </IconButton>
-                </li>
-              );
-            })}
-          </ol>
-          {tray.length < MAX_TRAY && addable.length > 0 && (
-            <select
-              aria-label="Add to the tray"
-              value=""
-              onChange={(e) => e.target.value && setTray([...tray, e.target.value])}
-              className={`${field} self-start`}
-            >
-              <option value="">Add to the tray…</option>
-              {addable.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-          )}
+          <OrderList
+            items={entries(tray)}
+            addable={addable(tray)}
+            noun="the tray"
+            max={MAX_TRAY}
+            onChange={setTray}
+          />
         </fieldset>
         <div className="mt-4">
           <TrayPreview
@@ -454,7 +469,7 @@ export function ActionsSettings() {
             .
           </p>
         </div>
-      </div>
+      </section>
 
       <div className={`${card} flex flex-col gap-3`}>
         <h2 className="font-semibold">Inbox and long press</h2>
