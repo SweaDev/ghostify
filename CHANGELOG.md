@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-05
+### Added
+- Ghostify 6: the popup's tabs, the page card's buttons, action menus, the bulk bar and the Ghostify page's tabs show each action's and tab's glyph.
+### Changed
+- The app's action and tab icons are the glyphs you pick; Ghostify's ghost stays the colored sticker.
+
 ## [5.7.0] - 2026-12-05
 ### Added
 - A glyph picker: Ghostify's drawn glyphs, or any emoji or symbol found by name (star, arrow, eye…) or pasted.
@@ -410,7 +416,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.7.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v6.0.0...HEAD
+[6.0.0]: https://github.com/SweaDev/ghostify/compare/v5.7.0...v6.0.0
 [5.7.0]: https://github.com/SweaDev/ghostify/compare/v5.6.0...v5.7.0
 [5.6.0]: https://github.com/SweaDev/ghostify/compare/v5.5.0...v5.6.0
 [5.5.0]: https://github.com/SweaDev/ghostify/compare/v5.4.0...v5.5.0
