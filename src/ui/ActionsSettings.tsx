@@ -12,7 +12,8 @@ import {
   MAX_TRAY,
   type TopAction,
 } from '../store/actions';
-import { BUTTON, GHOST_GLYPH } from '../store/glyph';
+import type { ButtonStyle } from '../store/button-style';
+import { BUTTON, resolveGlyph } from '../store/glyph';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
 import { type TabDef, targetTabs } from '../store/tabs';
@@ -262,7 +263,7 @@ function ActionCard(props: {
 }
 
 /** The tray as it shows on a page; the first label stays shown so its look can be seen. */
-function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CSSProperties }) {
+function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; look: ButtonStyle }) {
   if (!props.actions.length)
     return <p className="text-sm text-zinc-500">The tray is empty: a long press does nothing.</p>;
   return (
@@ -272,7 +273,7 @@ function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CS
       className={`flex flex-wrap items-end gap-1.5 rounded-xl bg-zinc-100 p-3 pt-9 dark:bg-zinc-900 ${
         props.label.show ? '' : 'nolabels'
       }`}
-      style={{ ...props.style, ...(labelVars(props.label) as CSSProperties) }}
+      style={{ ...styleVars(props.look), ...labelVars(props.label) } as CSSProperties}
     >
       <style>{BUTTON_CSS + LABEL_CSS}</style>
       {props.actions.map((a, i) => (
@@ -281,7 +282,7 @@ function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CS
           <span
             className="gb inline-block"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: glyphSvg escapes a character glyph
-            dangerouslySetInnerHTML={{ __html: glyphSvg(GHOST_GLYPH) }}
+            dangerouslySetInnerHTML={{ __html: glyphSvg(resolveGlyph(a.glyph, props.look.glyph)) }}
           />
         </span>
       ))}
@@ -473,11 +474,7 @@ export function ActionsSettings() {
           />
         </fieldset>
         <div className="mt-4">
-          <TrayPreview
-            actions={trayActions}
-            label={label}
-            style={styleVars(styleFor(settings, site?.id)) as CSSProperties}
-          />
+          <TrayPreview actions={trayActions} label={label} look={styleFor(settings, site?.id)} />
           <p className="mt-2 text-sm text-zinc-500">
             Labels and their look (colors, outline, shadow, presets) are in{' '}
             <a href="#appearance" className="text-ghost-600 hover:underline dark:text-ghost-300">
