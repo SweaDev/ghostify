@@ -104,25 +104,80 @@ describe('Settings → Actions', () => {
     ]);
     render(<ActionsSettings />);
     await screen.findByText('Long-press tray');
-    await click(screen.getByLabelText('Move Snooze up'));
+    const tray = within(screen.getByRole('region', { name: 'Long-press tray' }));
+    await click(tray.getByLabelText('Move Snooze up'));
     await vi.waitFor(async () =>
       expect((await saved()).tray).toEqual(['bookmark-hide', 'ghostify', 'snooze', 'later']),
     );
-    await click(screen.getByLabelText('Remove Ghostify from the tray'));
+    await click(tray.getByLabelText('Remove Ghostify from the tray'));
     await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(3));
 
-    await vi.waitFor(() => expect(screen.getByRole('option', { name: 'DEV' })).toBeTruthy());
-    fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
-    expect(screen.getByLabelText('Move Later up').closest('fieldset')?.disabled).toBe(true);
-    await click(screen.getByRole('switch', { name: 'Own tray on DEV' }));
-    await click(screen.getByLabelText('Remove Later from the tray'));
+    await vi.waitFor(() => expect(tray.getByRole('option', { name: 'DEV' })).toBeTruthy());
+    fireEvent.change(tray.getByLabelText('Applies to'), { target: { value: 'devto' } });
+    expect(tray.getByLabelText('Move Later up').closest('fieldset')?.disabled).toBe(true);
+    await click(tray.getByRole('switch', { name: 'Own tray on DEV' }));
+    await click(tray.getByLabelText('Remove Later from the tray'));
     await vi.waitFor(async () => {
       const a = await saved();
       expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze']);
       expect(a.tray).toEqual(['bookmark-hide', 'snooze', 'later']);
     });
-    await click(screen.getByRole('switch', { name: 'Own tray on DEV' }));
+    await click(tray.getByRole('switch', { name: 'Own tray on DEV' }));
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
+  });
+
+  it('adds Ghostify and others to the tray', async () => {
+    render(<ActionsSettings />);
+    await screen.findByText('Long-press tray');
+    const tray = within(screen.getByRole('region', { name: 'Long-press tray' }));
+    await click(tray.getByLabelText('Remove Ghostify from the tray'));
+    await vi.waitFor(async () => expect((await saved()).tray).not.toContain('ghostify'));
+    const add = tray.getByLabelText('Add to the tray');
+    expect(
+      within(add)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Add to the tray…', 'Ghostify', 'Bookmark only', 'View']);
+    fireEvent.change(add, { target: { value: 'ghostify' } });
+    await vi.waitFor(async () => expect((await saved()).tray.at(-1)).toBe('ghostify'));
+  });
+
+  it('orders the popup buttons, three and More, and adds and removes them', async () => {
+    render(<ActionsSettings />);
+    await screen.findByText('Popup buttons');
+    const popup = within(screen.getByRole('region', { name: 'Popup buttons' }));
+    const preview = () =>
+      [...popup.getByRole('img', { name: 'Popup buttons preview' }).children].map(
+        (c) => c.textContent,
+      );
+    expect(preview()).toEqual(['Bookmark', 'Ghostify', 'Later', 'More']);
+    expect(popup.getByText('In More')).toBeTruthy();
+    await click(popup.getByLabelText('Move Snooze up'));
+    await vi.waitFor(async () =>
+      expect((await saved()).page).toEqual(['bookmark-hide', 'ghostify', 'snooze', 'later']),
+    );
+    expect(preview()).toEqual(['Bookmark', 'Ghostify', 'Snooze', 'More']);
+    await click(popup.getByLabelText('Remove Later from the popup'));
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(3));
+    expect(preview()).toEqual(['Bookmark', 'Ghostify', 'Snooze']);
+    expect(popup.queryByText('In More')).toBeNull();
+    fireEvent.change(popup.getByLabelText('Add to the popup'), { target: { value: 'view' } });
+    await vi.waitFor(async () => expect((await saved()).page.at(-1)).toBe('view'));
+    // The tray keeps its own order.
+    expect((await saved()).tray).toEqual(['bookmark-hide', 'ghostify', 'later', 'snooze']);
+  });
+
+  it('drops a deleted action from the popup and the trays', async () => {
+    render(<ActionsSettings />);
+    await screen.findByText('Actions');
+    await click(within(card('Bookmark')).getByLabelText('Duplicate Bookmark'));
+    const popup = within(screen.getByRole('region', { name: 'Popup buttons' }));
+    fireEvent.change(popup.getByLabelText('Add to the popup'), {
+      target: { value: (await saved()).list.at(-1)?.id },
+    });
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(5));
+    await click(within(card('Bookmark copy')).getByLabelText('Delete Bookmark copy'));
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(4));
   });
 
   it('edits the inbox size and long press, and points to Appearance for labels', async () => {
