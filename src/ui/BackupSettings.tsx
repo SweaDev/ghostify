@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Camera, Download, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { Camera, Download, RotateCcw, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { type Backup, createBackup, parseBackup } from '../store/backup';
+import { type Backup, type BackupKind, createBackup, parseBackup } from '../store/backup';
 import {
   deleteSnapshot,
   getSnapshot,
@@ -20,12 +20,13 @@ const REASONS: Record<SnapshotMeta['reason'], string> = {
 
 const stamp = (ts: number) => new Date(ts).toISOString().slice(0, 16).replace(':', '');
 
+const FILE: Record<BackupKind, string> = { data: 'data', settings: 'settings', full: 'snapshot' };
+
 export function downloadBackup(b: Backup) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
-  const name = b.kind === 'data' ? 'ghostify-data' : 'ghostify-snapshot';
   Object.assign(document.createElement('a'), {
     href: url,
-    download: `${name}-${stamp(b.createdAt)}.json`,
+    download: `ghostify-${FILE[b.kind]}-${stamp(b.createdAt)}.json`,
   }).click();
   URL.revokeObjectURL(url);
 }
@@ -37,12 +38,25 @@ const size = (n: number) =>
       ? `${Math.round(n / 1024)} KB`
       : `${(n / 1048576).toFixed(1)} MB`;
 
-const confirmText = (b: Backup) =>
-  b.kind === 'data'
-    ? `Add the ${b.tables.items?.length ?? 0} Ghostified items in this backup? Items you have stay, unless the backup's copy is newer.`
-    : `Restore the snapshot from ${new Date(b.createdAt).toLocaleString()}? Your Ghostified items, AI data, sites and settings are replaced by it. A snapshot of how things are now is taken first.`;
+const confirmText = (b: Backup) => {
+  const when = new Date(b.createdAt).toLocaleString();
+  switch (b.kind) {
+    case 'data':
+      return `Add the ${b.tables.items?.length ?? 0} Ghostified items in this backup? Items you have stay, unless the backup's copy is newer.`;
+    case 'settings':
+      return `Restore the settings from ${when}? Your sites, settings and preferences are replaced by them; Ghostified items and API keys stay, and items in tabs the backup doesn't have move to Ghostified. A snapshot of how things are now is taken first.`;
+    case 'full':
+      return `Restore the snapshot from ${when}? Your Ghostified items, AI data, sites, settings and preferences are replaced by it (API keys stay). A snapshot of how things are now is taken first.`;
+  }
+};
 
-/** Settings → General → Backups: data backups, full snapshots and restores. */
+const DONE: Record<BackupKind, string> = {
+  data: 'Backup added.',
+  settings: 'Settings restored.',
+  full: 'Snapshot restored.',
+};
+
+/** Settings → General → Backups: data and settings backups, full snapshots and restores. */
 export function BackupSettings() {
   const snapshots = useLiveQuery(listSnapshots, [], []);
   const [busy, setBusy] = useState(false);
@@ -65,7 +79,7 @@ export function BackupSettings() {
       const b = await get();
       if (!confirm(confirmText(b))) return;
       await restoreBackup(b);
-      return b.kind === 'data' ? 'Backup added.' : 'Snapshot restored.';
+      return DONE[b.kind];
     });
 
   return (
@@ -73,9 +87,10 @@ export function BackupSettings() {
       <div>
         <h3 className="font-semibold text-lg">Backups</h3>
         <p className="text-sm text-zinc-500">
-          A data backup is a file with your Ghostified items. A snapshot keeps everything else too
-          (AI summaries, read pages, sites and settings, but never API keys), so you can go back to
-          it in one click. Ghostify takes one before every restore and before it updates item links.
+          A data backup is a file with your Ghostified items, a settings backup one with your sites,
+          settings and preferences. A snapshot keeps both and AI summaries and read pages too (never
+          API keys), so you can go back to it in one click. Ghostify takes one before every restore
+          and before it updates item links. Restore from file takes any of them.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -86,6 +101,14 @@ export function BackupSettings() {
           onClick={() => run(async () => void downloadBackup(await createBackup('data')))}
         >
           <Download className="size-4" /> Download data backup
+        </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy}
+          onClick={() => run(async () => void downloadBackup(await createBackup('settings')))}
+        >
+          <SlidersHorizontal className="size-4" /> Download settings backup
         </button>
         <button
           type="button"
