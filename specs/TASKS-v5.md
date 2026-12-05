@@ -242,7 +242,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T135
   Done: by default the bar shows Inbox, Bookmarked, Ghostified and More (Later, Snoozed); a moved or turned-off Inbox follows; the popup opens on the first tab; long names are cut with a tooltip; tests pass.
 
-- [ ] T137: The Ghostify page's tabs follow the popup's order
+- [x] T137: The Ghostify page's tabs follow the popup's order
   Refs: specs/PLAN-v5.md L61 (F25)
   Files: src/ui/Dashboard.tsx, tests/dashboard.test.tsx
   Depends: T136
