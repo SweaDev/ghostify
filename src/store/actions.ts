@@ -20,6 +20,8 @@ export interface TopAction {
 export interface ActionSettings {
   /** Every top-level action; `ghostify` is the ghost button's own. */
   list: TopAction[];
+  /** Action ids the popup's page card offers, in order. */
+  page: string[];
   /** Action ids the long-press tray offers, in order. */
   tray: string[];
   /** Per-site trays (by site id) that replace `tray` on that site. */
@@ -95,9 +97,15 @@ export const BUILTIN_ACTIONS: TopAction[] = [
   },
 ];
 
+/** The default order of the page card and the tray; Bookmark only and View are left out. */
+export const DEFAULT_ORDER = ['bookmark-hide', GHOSTIFY, 'later', 'snooze'];
+/** The tray before 5.3; a stored one still equal to it gets the new default. */
+const OLD_TRAY = ['bookmark-hide', 'bookmark-only', 'later', 'view', 'snooze'];
+
 export const DEFAULT_ACTIONS: ActionSettings = {
   list: BUILTIN_ACTIONS,
-  tray: ['bookmark-hide', 'bookmark-only', 'later', 'view', 'snooze'],
+  page: DEFAULT_ORDER,
+  tray: DEFAULT_ORDER,
   siteTrays: {},
   inboxSize: 5,
   longPressMs: 500,
@@ -135,16 +143,22 @@ function normalizeAction(v: unknown): TopAction | undefined {
   };
 }
 
-function normalizeTray(v: unknown, ids: Set<string>): string[] {
+/** Known action ids, once each, at most `MAX_TRAY`. */
+function normalizeIds(v: unknown, ids: Set<string>): string[] {
   if (!Array.isArray(v)) return [];
-  return [...new Set(v.filter((id): id is string => typeof id === 'string' && ids.has(id)))]
-    .filter((id) => id !== GHOSTIFY)
-    .slice(0, MAX_TRAY);
+  return [...new Set(v.filter((id): id is string => typeof id === 'string' && ids.has(id)))].slice(
+    0,
+    MAX_TRAY,
+  );
 }
+
+const sameIds = (a: unknown, b: string[]) =>
+  Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
  * Stored action settings made safe to use: malformed actions and steps are dropped, missing
- * built-ins come back, trays only name known actions, and numbers and colors are clamped.
+ * built-ins come back, the page card and trays only name known actions, and numbers are clamped.
+ * Settings from before the page card (no `page`) with the old default tray get the new one.
  */
 export function normalizeActions(v: unknown): ActionSettings {
   const s = isObj(v) ? v : {};
@@ -158,11 +172,15 @@ export function normalizeActions(v: unknown): ActionSettings {
   const L = ACTION_LIMITS;
   return {
     list,
-    tray: Array.isArray(s.tray) ? normalizeTray(s.tray, ids) : d.tray,
+    page: Array.isArray(s.page) ? normalizeIds(s.page, ids) : d.page,
+    tray:
+      Array.isArray(s.tray) && !(!('page' in s) && sameIds(s.tray, OLD_TRAY))
+        ? normalizeIds(s.tray, ids)
+        : d.tray,
     siteTrays: Object.fromEntries(
       Object.entries(isObj(s.siteTrays) ? s.siteTrays : {})
         .filter(([, t]) => Array.isArray(t))
-        .map(([site, t]) => [site, normalizeTray(t, ids)]),
+        .map(([site, t]) => [site, normalizeIds(t, ids)]),
     ),
     inboxSize: Math.round(num(s.inboxSize, L.inboxSize, d.inboxSize)),
     longPressMs: Math.round(num(s.longPressMs, L.longPressMs, d.longPressMs)),
@@ -171,11 +189,15 @@ export function normalizeActions(v: unknown): ActionSettings {
 
 export const actionById = (a: ActionSettings, id: string) => a.list.find((x) => x.id === id);
 
+const enabled = (a: ActionSettings, ids: string[]) =>
+  ids.map((id) => actionById(a, id)).filter((x): x is TopAction => !!x?.enabled);
+
 /** The tray on a site: its own, else the global one; enabled actions only. */
-export function trayFor(a: ActionSettings, siteId?: string): TopAction[] {
-  const ids = (siteId && a.siteTrays[siteId]) || a.tray;
-  return ids.map((id) => actionById(a, id)).filter((x): x is TopAction => !!x?.enabled);
-}
+export const trayFor = (a: ActionSettings, siteId?: string): TopAction[] =>
+  enabled(a, (siteId && a.siteTrays[siteId]) || a.tray);
+
+/** The popup page card's actions, in order; enabled actions only. */
+export const pageFor = (a: ActionSettings): TopAction[] => enabled(a, a.page);
 
 /**
  * Whether an action hides the item, as feeds guess it before the background answers (the `hide`
