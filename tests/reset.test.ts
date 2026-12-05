@@ -59,6 +59,29 @@ beforeEach(async () => {
 });
 
 describe('factoryReset', () => {
+  it('preferences only: looks and layout reset; sites, AI, keys, items and tabs stay', async () => {
+    const tab = await customise();
+    await saveSettings({
+      ...(await getSettings()),
+      ai: { ...DEFAULT_SETTINGS.ai, enabled: true },
+      ui: { ...DEFAULT_SETTINGS.ui, theme: 'dark' },
+    });
+    await storage.setItem('local:aiPaused', true);
+    await factoryReset('preferences', 10);
+    const s = await getSettings();
+    expect(s.ui).toEqual(DEFAULT_SETTINGS.ui);
+    expect(s.page).toEqual(DEFAULT_SETTINGS.page);
+    expect(s.ai.enabled).toBe(true);
+    expect(s.tabs.list.map((t) => t.id)).toContain(tab);
+    expect(await storage.getItem('local:showHidden')).toBeNull();
+    expect(await storage.getItem('local:grabDock')).toBeNull();
+    expect(await storage.getItem('local:aiPaused')).toBe(true);
+    expect((await storage.getItem<Site[]>('local:sites'))?.[0]?.enabled).toBe(false);
+    expect(await db.secrets.count()).toBe(1);
+    expect(await db.items.get('dev.to:a')).toMatchObject({ state: tab });
+    expect((await listSnapshots())[0]).toMatchObject({ reason: 'before-reset' });
+  });
+
   it('settings only: sites, settings, preferences and keys go; items and AI data stay', async () => {
     await customise();
     await factoryReset('settings', 10);
