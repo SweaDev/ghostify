@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { db } from '@/src/store/db';
-import { BUTTON } from '@/src/store/glyph';
+import { art, BUTTON } from '@/src/store/glyph';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { INBOX, MAX_TABS, newTab } from '@/src/store/tabs';
@@ -135,5 +135,19 @@ describe('Settings → Tabs', () => {
     render(<TabsSettings />);
     await vi.waitFor(() => expect(screen.getByDisplayValue(`T${MAX_TABS - 1}`)).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'New tab' })).toBeNull();
+  });
+  it('picks each tab’s glyph, Inbox’s too', async () => {
+    render(<TabsSettings />);
+    const inbox = await screen.findByLabelText('Inbox glyph: Inbox');
+    await click(inbox);
+    await click(screen.getByRole('button', { name: 'Star' }));
+    await vi.waitFor(async () => expect((await saved()).inboxGlyph).toEqual(art('star')));
+    await click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByLabelText('Ghostified glyph: Same as ghost button')).toBeTruthy();
+    await click(screen.getByLabelText('Viewed glyph: Eye'));
+    await click(screen.getByRole('button', { name: 'Heart' }));
+    await vi.waitFor(async () =>
+      expect((await saved()).list.find((t) => t.id === 'viewed')?.glyph).toEqual(art('heart')),
+    );
   });
 });
