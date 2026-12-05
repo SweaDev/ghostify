@@ -1,7 +1,7 @@
 import { Dexie, type EntityTable } from 'dexie';
 import { applyBackup, type Backup, createBackup } from './backup';
 
-export type SnapshotReason = 'manual' | 'before-restore' | 'before-rekey';
+export type SnapshotReason = 'manual' | 'before-restore' | 'before-rekey' | 'before-reset';
 
 /** What the Backups list shows; the backup itself is stored apart so listing stays cheap. */
 export interface SnapshotMeta {
