@@ -262,9 +262,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 31: Your own tabs (v5.5.0)
 
-- [ ] T140: Items in custom tabs
+- [x] T140: Items in custom tabs
   Refs: specs/PLAN-v5.md L62 (F26)
-  Files: src/store/db.ts, src/store/items.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, tests/items.test.ts
+  Files: src/store/db.ts, src/store/items.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, src/ui/PageCard.tsx, tests/items.test.ts, tests/page-card.test.tsx
   Depends: T139
   Done: an item's state may be a custom tab id; counts cover every tab; `moveState` and `rehomeOrphans` move items between tabs; the current action of an item in a custom tab is the action that fills it; tests pass.
 
