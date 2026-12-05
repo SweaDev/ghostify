@@ -1,4 +1,5 @@
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
@@ -31,7 +32,7 @@ export interface PinsOptions {
 
 export interface Pins {
   /** Pins `action`'s button on an item element (again: moves it to a new element). */
-  set(id: string, el: Element, action: { id: string; label: string }): void;
+  set(id: string, el: Element, action: { id: string; label: string; glyph?: Glyph }): void;
   remove(id: string): void;
   has(id: string): boolean;
   /** Hides every pin (e.g. while the picker runs). */
@@ -113,7 +114,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
       b.title = `${action.label} (click to undo)`;
       b.setAttribute('aria-label', `${action.label}: click to undo`);
       b.setAttribute('aria-pressed', 'true');
-      b.innerHTML = glyphSvg(look.glyph);
+      b.innerHTML = glyphSvg(resolveGlyph(action.glyph ?? BUTTON, look.glyph));
       b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
