@@ -230,9 +230,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T133
   Done: `tabs` defaults to the built-in tabs with the popup order Inbox, Bookmarked, Ghostified, Later, Snoozed; bad, unknown and duplicate entries are dropped, missing built-ins come back, labels are bounded; tests pass.
 
-- [ ] T135: Tab names from settings
+- [x] T135: Tab names from settings
   Refs: specs/PLAN-v5.md L61 (F25)
-  Files: src/ui/empty-states.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts
+  Files: src/ui/empty-states.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/empty-states.test.ts, tests/reveal.test.ts, tests/runtime.test.ts
   Depends: T134
   Done: a renamed tab shows its name in empty states and on Show hidden labels; tests pass.
 
