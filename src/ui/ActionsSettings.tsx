@@ -19,6 +19,7 @@ import { labelFor, styleFor } from '../store/settings';
 import { type TabDef, targetTabs } from '../store/tabs';
 import { ActionIcon } from './ActionMenu';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
+import { GlyphPicker } from './GlyphPicker';
 import { IconButton } from './ItemCard';
 import { btn, btnQuiet, card, field } from './kit';
 import { type OrderEntry, OrderList, shift } from './OrderList';
@@ -154,6 +155,8 @@ function StepRow(props: {
 function ActionCard(props: {
   action: TopAction;
   tabs: TabDef[];
+  /** The ghost button's look, which the glyph shows in. */
+  look: ButtonStyle;
   onChange(a: TopAction): void;
   onDuplicate(): void;
   onDelete(): void;
@@ -171,6 +174,14 @@ function ActionCard(props: {
           checked={action.enabled}
           label={`${action.label} on`}
           onChange={(on) => !main && props.onChange({ ...action, enabled: on })}
+        />
+        <GlyphPicker
+          label={`${action.label} glyph`}
+          value={action.glyph}
+          look={props.look}
+          allowButton
+          colors
+          onChange={(glyph) => props.onChange({ ...action, glyph })}
         />
         <input
           aria-label="Action label"
@@ -396,6 +407,7 @@ export function ActionsSettings() {
               key={a.id}
               action={a}
               tabs={targetTabs(settings.tabs)}
+              look={settings.ui.buttonStyle}
               onChange={setAction}
               onDuplicate={() =>
                 set({
