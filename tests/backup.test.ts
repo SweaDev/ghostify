@@ -1,6 +1,8 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { storage } from 'wxt/utils/storage';
-import { applyBackup, createBackup, parseBackup } from '@/src/store/backup';
+import { DEFAULT_SITES } from '@/src/sites/defaults';
+import type { Site } from '@/src/sites/model';
+import { applyBackup, createBackup, parseBackup, SETTINGS_KEYS } from '@/src/store/backup';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
@@ -69,22 +71,93 @@ describe('backups', () => {
     expect(await db.items.get('dev.to:a')).toMatchObject({ state: 'ghost' });
   });
 
-  it('full backups replace every table but secrets, plus sites and settings', async () => {
+  it('full backups replace every table but secrets, plus sites, settings and preferences', async () => {
     await ghostify(draft('a'), 1);
     await db.secrets.add({ id: 'openai', value: 'sk' });
     await storage.setItem('local:settings', { ui: { semantic: true } });
+    await storage.setItem('local:showHidden', true);
     const b = await createBackup('full', 5);
     expect(b.tables.secrets).toBeUndefined();
+    expect(b.tables.thumbs).toBeUndefined();
     expect(b.tables.items).toHaveLength(1);
+    expect(Object.keys(b.storage ?? {})).toEqual([...SETTINGS_KEYS]);
     expect(b.storage?.['local:settings']).toEqual({ ui: { semantic: true } });
 
     await ghostify(draft('b'), 2);
     await storage.setItem('local:settings', { ui: { semantic: false } });
+    await storage.setItem('local:aiPaused', true);
     await applyBackup(b);
     expect((await db.items.toArray()).map((i) => i.id)).toEqual(['a']);
     expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
-    expect(await storage.getItem('local:sites')).toBeNull();
+    expect(await storage.getItem('local:showHidden')).toBe(true);
+    expect(await storage.getItem('local:aiPaused')).toBeNull();
+    expect((await storage.getItem<Site[]>('local:sites'))?.map((s) => s.id)).toEqual(
+      DEFAULT_SITES.map((s) => s.id),
+    );
     expect(await db.secrets.get('openai')).toBeDefined();
+  });
+
+  it('settings backups hold sites, settings and preferences, and leave items and keys', async () => {
+    await ghostify(draft('a'), 1);
+    await db.secrets.add({ id: 'openai', value: 'sk' });
+    await storage.setItem('local:settings', { ui: { semantic: true } });
+    await storage.setItem('local:grabDock', { mode: 'window' });
+    const b = parseBackup(JSON.stringify(await createBackup('settings', 5)));
+    expect(b).toMatchObject({ kind: 'settings', tables: {} });
+    expect(b.storage?.['local:grabDock']).toEqual({ mode: 'window' });
+    expect(JSON.stringify(b)).not.toContain('sk');
+
+    await ghostify(draft('b'), 2);
+    await storage.setItem('local:settings', { ui: { semantic: false } });
+    await storage.removeItem('local:grabDock');
+    await storage.setItem('local:showHidden', true);
+    await restoreBackup(b, 10);
+    expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
+    expect(await storage.getItem('local:grabDock')).toEqual({ mode: 'window' });
+    expect(await storage.getItem('local:showHidden')).toBeNull();
+    expect(await db.items.count()).toBe(2);
+    expect(await db.secrets.get('openai')).toBeDefined();
+  });
+
+  it('restores bring built-in sites up to date and keep preferences an older backup lacks', async () => {
+    await ghostify(draft('a'), 1);
+    const [devto] = DEFAULT_SITES;
+    const stale = { ...devto, profiles: [], shippedPages: [] } as unknown as Site;
+    const b = await createBackup('full', 5);
+    const old = { ...b, storage: { 'local:sites': [stale], 'local:settings': null } };
+    await storage.setItem('local:showHidden', true);
+    await applyBackup(old);
+    const [site] = (await storage.getItem<Site[]>('local:sites')) ?? [];
+    expect(site?.profiles).toHaveLength(devto?.profiles.length ?? -1);
+    expect(await storage.getItem('local:showHidden')).toBe(true);
+  });
+
+  it('every kind restores from its downloaded file', async () => {
+    await ghostify(draft('a'), 1);
+    await db.kept.add({ key: 'dev.to:k', at: 1 });
+    await db.embeddings.add({ key: 'dev.to:a', model: 'm', dim: 2, vector: [0.5, 1] });
+    await storage.setItem('local:settings', { ui: { semantic: true } });
+    const file = async (kind: 'data' | 'settings' | 'full') =>
+      parseBackup(JSON.stringify(await createBackup(kind, 5)));
+    const [data, settings, full] = [await file('data'), await file('settings'), await file('full')];
+
+    await Promise.all(db.tables.map((t) => t.clear()));
+    await storage.removeItem('local:settings');
+    await restoreBackup(data, 10);
+    expect(await db.items.get('dev.to:a')).toMatchObject({ title: 'Post a' });
+    expect(await db.kept.count()).toBe(1);
+    expect(await db.embeddings.count()).toBe(0);
+    expect(await storage.getItem('local:settings')).toBeNull();
+
+    await restoreBackup(settings, 11);
+    expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
+
+    await Promise.all(db.tables.map((t) => t.clear()));
+    await storage.removeItem('local:settings');
+    await restoreBackup(full, 12);
+    expect(await db.items.count()).toBe(1);
+    expect(await db.embeddings.get('dev.to:a')).toMatchObject({ vector: [0.5, 1] });
+    expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
   });
 
   it('moves items of tabs the settings no longer have to Ghostified', async () => {
