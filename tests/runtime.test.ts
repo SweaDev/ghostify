@@ -7,6 +7,7 @@ import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
 import type { GhostDraft, GhostItem, ItemState } from '@/src/store/db';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
+import { normalizeTabs, type TabSettings } from '@/src/store/tabs';
 import { devtoDoc } from './devto-fixture';
 
 /** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
@@ -86,8 +87,8 @@ const veilBoxes = () =>
   ]);
 const button = () =>
   document.querySelector('[data-ghostify]')?.shadowRoot?.querySelector('.btn') as HTMLButtonElement;
-const start = (api: RuntimeApi, url = 'https://dev.to/') =>
-  startFeedRuntime({ doc: document, url, sites: [DEVTO_SITE], api });
+const start = (api: RuntimeApi, url = 'https://dev.to/', tabs?: TabSettings) =>
+  startFeedRuntime({ doc: document, url, sites: [DEVTO_SITE], api, tabs });
 
 /** The feedgrab id the runtime uses for an element, found by ghostifying through the button. */
 async function ghostViaButton(el: Element) {
@@ -240,17 +241,23 @@ describe('feed runtime', () => {
     const { api, state } = fakeApi();
     state.ghostAll = true;
     // The first story seen is in Later; the rest are Ghostified.
-    const rt = start({
-      ...api,
-      isGhosted: async (host, ids) => {
-        if (ids[0] && !Object.keys(state.lists).length) state.lists[ids[0]] = 'later';
-        return api.isGhosted(host, ids);
+    // Later has a name of the user's own.
+    const tabs = normalizeTabs({ list: [{ id: 'later', label: 'Read later' }] });
+    const rt = start(
+      {
+        ...api,
+        isGhosted: async (host, ids) => {
+          if (ids[0] && !Object.keys(state.lists).length) state.lists[ids[0]] = 'later';
+          return api.isGhosted(host, ids);
+        },
       },
-    });
+      undefined,
+      tabs,
+    );
     await vi.waitFor(() => expect(stories().every(isHidden)).toBe(true));
     setPicking(document, true);
     const labels = veilBoxes().map((b) => b.querySelector('.hl-label')?.textContent);
-    expect(labels.filter((l) => l === 'Later')).toHaveLength(1);
+    expect(labels.filter((l) => l === 'Read later')).toHaveLength(1);
     expect(labels.filter((l) => l === 'Ghostified')).toHaveLength(labels.length - 1);
     setPicking(document, false);
     rt.dispose();
