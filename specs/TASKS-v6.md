@@ -60,7 +60,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
 
 ## Phase 33: Picking glyphs (v5.7.0)
 
-- [ ] T155: Names table
+- [x] T155: Names table
   Refs: specs/SPEC-v6.md L12; specs/PLAN-v6.md L32
   Files: scripts/gen-glyph-names.ts, src/ui/glyph-names.json, package.json, bun.lock
   Depends: T154
