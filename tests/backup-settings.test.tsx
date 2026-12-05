@@ -35,7 +35,7 @@ describe('BackupSettings', () => {
     await vi.waitFor(async () => expect(await listSnapshots()).toHaveLength(1));
   });
 
-  it('downloads data and settings backups that Restore from file takes back', async () => {
+  it('downloads data, settings and preferences backups that Restore from file takes back', async () => {
     const files: { name: string; blob: Blob }[] = [];
     let last: Blob | undefined;
     vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
@@ -53,7 +53,11 @@ describe('BackupSettings', () => {
     await storage.setItem('local:settings', { ui: { semantic: true } });
     window.confirm = () => true;
     render(<BackupSettings />);
-    for (const name of [/Download data backup/, /Download settings backup/]) {
+    for (const name of [
+      /Download data backup/,
+      /Download settings backup/,
+      /Download preferences backup/,
+    ]) {
       const n = files.length;
       await click(screen.getByRole('button', { name }));
       await vi.waitFor(() => expect(files).toHaveLength(n + 1));
@@ -63,6 +67,7 @@ describe('BackupSettings', () => {
     }
     expect(files[0]?.name).toMatch(/^ghostify-data-.*\.json$/);
     expect(files[1]?.name).toMatch(/^ghostify-settings-.*\.json$/);
+    expect(files[2]?.name).toMatch(/^ghostify-preferences-.*\.json$/);
 
     await db.items.clear();
     await storage.removeItem('local:settings');
@@ -82,5 +87,14 @@ describe('BackupSettings', () => {
     await restore(files[0]?.blob as Blob);
     await screen.findByText('Backup added.');
     expect(await db.items.count()).toBe(1);
+
+    await storage.setItem('local:settings', { ui: { semantic: false }, ai: { enabled: true } });
+    await restore(files[2]?.blob as Blob);
+    await screen.findByText('Preferences restored.');
+    const s = await storage.getItem<{ ui: { semantic: boolean }; ai: { enabled: boolean } }>(
+      'local:settings',
+    );
+    expect(s?.ui.semantic).toBe(true);
+    expect(s?.ai.enabled).toBe(true);
   });
 });
