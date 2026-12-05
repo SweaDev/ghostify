@@ -38,8 +38,29 @@ export const CLOSE_GLYPH_SVG =
 export const EMOJI_FONT =
   '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
 
-/** The 👻 emoji as a glyph, for those who prefer it on the ghost button. */
-export const EMOJI_GLYPH_SVG = `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><text x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='${EMOJI_FONT}'>👻</text></svg>`;
+/** Symbol fonts first, so a symbol that also has an emoji form (✔, ☀) keeps its text form. */
+export const SYMBOL_FONT =
+  '"Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+
+/** Characters shown as emoji: those that are by default, or that ask to be (VS16). */
+const EMOJI = /\p{Emoji_Presentation}|\ufe0f/u;
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const escapeXml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
+
+/**
+ * One character as a glyph, escaped (it is user input). Emoji keep their colors; other symbols
+ * are filled by CSS (`.g-char`), so the button can recolor them.
+ */
+export const charGlyphSvg = (c: string) =>
+  `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><text class="g-char" x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='${
+    EMOJI.test(c) ? EMOJI_FONT : SYMBOL_FONT
+  }'>${escapeXml(c)}</text></svg>`;
 
 /** A full-color ghost with a soft outline, readable on light and dark backgrounds. */
 export const STICKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4dcff"/></linearGradient></defs><g fill="url(#b)" stroke="#8b6dff" stroke-width=".9" stroke-linejoin="round">${SHAPE}</g><g fill="#f9a8d4" opacity=".85">${BLUSH}</g><g fill="#1e1b4b">${FACE}</g><g fill="#fff">${SHINE}</g></svg>`;
