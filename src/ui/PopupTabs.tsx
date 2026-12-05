@@ -87,7 +87,7 @@ export function PopupTabs<K extends string>(props: {
         <div
           role="menu"
           aria-label="More lists"
-          className="absolute top-full right-2 z-20 mt-1 w-40 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+          className="absolute top-full right-2 z-20 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
         >
           {props.more.map((t) => (
             <button
