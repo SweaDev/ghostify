@@ -96,7 +96,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T157
   Done: each tab's glyph, Inbox's too, can be picked; tests pass.
 
-- [ ] T161: Docs and version 5.7.0
+- [x] T161: Docs and version 5.7.0
   Refs: specs/PLAN-v6.md L43
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T158, T159, T160
