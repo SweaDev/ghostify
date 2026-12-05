@@ -81,7 +81,7 @@ function Preview(props: {
               <span className="lbl">Ghostified</span>
               <span
                 className="gb inline-block"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant SVG from ghost-art
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: glyphSvg escapes a character glyph
                 dangerouslySetInnerHTML={{ __html: glyphSvg(button.glyph) }}
               />
             </span>
