@@ -286,7 +286,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T142
   Done: a new tab is named and added to the popup; deleting one asks where its items go (default Ghostified) and moves them; tests pass.
 
-- [ ] T144: Items of missing tabs after a backup import
+- [x] T144: Items of missing tabs after a backup import
   Refs: specs/PLAN-v5.md L62 (F26)
   Files: src/store/backup.ts, tests/backup.test.ts
   Depends: T143
