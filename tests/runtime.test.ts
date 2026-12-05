@@ -637,6 +637,9 @@ describe('tray actions and pins', () => {
     await vi.waitFor(() => expect(pinButtons()).toHaveLength(1));
     expect(isHidden(first)).toBe(false);
     expect(pinRoot()?.querySelector('.lbl')?.textContent).toBe('Bookmark only');
+    const html = document.createElement('div');
+    html.innerHTML = glyphSvg(art('bookmark-eye'));
+    expect(pinButtons()[0]?.innerHTML).toBe(html.innerHTML);
     // At the ghost button's own spot, which shows no ghost button on the pinned item.
     const slot = pinRoot()?.querySelector<HTMLElement>('.slot');
     const spot = buttonSpot(rect, DEFAULT_SETTINGS.ui.ghostButton, 36);
