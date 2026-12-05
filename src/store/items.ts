@@ -1,6 +1,7 @@
 import { Dexie } from 'dexie';
 import type { ContentKind } from 'feedgrab';
 import {
+  type BuiltinState,
   type ContentRow,
   db,
   type Embedding,
@@ -236,11 +237,48 @@ export async function listItems(q: ListQuery = {}): Promise<GhostItem[]> {
   return (q.limit ? items.limit(q.limit) : items).toArray();
 }
 
-export async function countByState(): Promise<Record<ItemState, number>> {
-  const counts = await Promise.all(
-    ITEM_STATES.map((s) => db.items.where('state').equals(s).count()),
-  );
-  return Object.fromEntries(ITEM_STATES.map((s, n) => [s, counts[n]])) as Record<ItemState, number>;
+/** How many items each list holds: every built-in list, and every other state items are in. */
+export async function countByState(): Promise<
+  Record<BuiltinState, number> & Partial<Record<string, number>>
+> {
+  const stored = (await db.items.orderBy('state').uniqueKeys()) as string[];
+  const states = [...new Set<string>([...ITEM_STATES, ...stored])];
+  const counts = await Promise.all(states.map((s) => db.items.where('state').equals(s).count()));
+  return Object.fromEntries(states.map((s, n) => [s, counts[n]])) as Record<BuiltinState, number>;
+}
+
+/**
+ * Moves every item of one list to another (not Snoozed, which needs a time), as when a tab is
+ * deleted; items moved to Later go to its end. Returns how many moved.
+ */
+export async function moveState(from: ItemState, to: ItemState, now = Date.now()): Promise<number> {
+  if (to === 'snoozed') throw new Error('Items can not be moved to Snoozed without a time');
+  if (from === to) return 0;
+  return db.transaction('rw', db.items, async () => {
+    const keys = (await db.items.where('state').equals(from).primaryKeys()) as string[];
+    let order = to === 'later' ? await laterEnd() : undefined;
+    for (const key of keys) {
+      await db.items.update(key, {
+        state: to,
+        snoozeUntil: undefined,
+        snoozeEnd: undefined,
+        order,
+        pin: undefined,
+        updatedAt: now,
+      });
+      if (order !== undefined) order++;
+    }
+    return keys.length;
+  });
+}
+
+/** Moves items whose list is gone (not built in, not in `known`) to Ghostified. */
+export async function rehomeOrphans(known: Iterable<string>, now = Date.now()): Promise<number> {
+  const keep = new Set<string>([...ITEM_STATES, ...known]);
+  const stored = (await db.items.orderBy('state').uniqueKeys()) as ItemState[];
+  let n = 0;
+  for (const s of stored) if (!keep.has(s)) n += await moveState(s, 'ghost', now);
+  return n;
 }
 
 /** Distinct hosts that have items, sorted. */
