@@ -35,3 +35,4 @@ v5.4.0 3e69e9243942890dc2005dc87ea0329b7f041f4c v5.4.0: the popup's tabs in your
 v5.5.0 8768b71ad1ef6b522b8730e886cc1d82e47fb017 v5.5.0: tabs of your own in Settings → Tabs, filled by an action's Add to a tab step; deleting one moves its posts
 v5.6.0 e879d5045aceb12e605e6a7484a16dca3d3a9906 v5.6.0: each action's own glyph on the tray and pins (bookmark, bookmark with an eye, clock, alarm clock, eye), sixteen drawn glyphs for the ghost button
 v5.7.0 de0bb37dbf6ee9bdc98baa7eae63bdad1d50ef26 v5.7.0: a glyph picker (drawn glyphs, any emoji or symbol by name or pasted, own colors) for each action, each tab (Inbox too) and the ghost button
+v6.0.0 16edf00a9fd1bbe6b97a0046f7547994b4e62a68 v6.0.0: Ghostify 6, glyphs everywhere: each action's and tab's glyph in the tray, pins, popup, page card, menus, bulk bar and the Ghostify page
