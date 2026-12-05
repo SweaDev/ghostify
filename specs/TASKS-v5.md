@@ -268,7 +268,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T139
   Done: an item's state may be a custom tab id; counts cover every tab; `moveState` and `rehomeOrphans` move items between tabs; the current action of an item in a custom tab is the action that fills it; tests pass.
 
-- [ ] T141: Custom tabs in settings
+- [x] T141: Custom tabs in settings
   Refs: specs/PLAN-v5.md L62 (F26)
   Files: src/store/tabs.ts, tests/tabs.test.ts
   Depends: T140
