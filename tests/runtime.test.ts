@@ -575,7 +575,7 @@ describe('tray actions and pins', () => {
       sites: [DEVTO_SITE],
       api,
       actions: DEFAULT_ACTIONS.list,
-      tray: trayFor(DEFAULT_ACTIONS),
+      tray: trayFor({ ...DEFAULT_ACTIONS, tray: ['bookmark-hide', 'bookmark-only', 'later'] }),
       longPressMs: 10,
     });
   const trayItem = (label: string) =>
