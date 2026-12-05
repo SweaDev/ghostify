@@ -36,7 +36,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T168
   Done: Settings → General has a Factory reset card with Settings only and Settings + data, each behind a confirm; the snapshot list names "Before a factory reset"; tests pass.
 
-- [ ] T170: Docs and version 7.0.0
+- [x] T170: Docs and version 7.0.0
   Refs: specs/PLAN-v7.md L28, L34
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt, AGENTS.md
   Depends: T169
