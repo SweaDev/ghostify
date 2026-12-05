@@ -91,7 +91,7 @@ const SECTIONS: {
   {
     key: 'general',
     label: 'General',
-    hint: 'Backups, snapshots and about Ghostify',
+    hint: 'Backups, snapshots, factory reset and about Ghostify',
     icon: Info,
     Body: GeneralSettings,
   },
