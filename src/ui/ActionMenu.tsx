@@ -1,18 +1,7 @@
-import { AlarmClock, Bookmark, BookmarkCheck, Eye, ListPlus, Zap } from 'lucide-react';
-import type { ComponentType } from 'react';
 import type { TopAction } from '../store/actions';
 import type { BuiltinState, GhostItem } from '../store/db';
-import { GhostIcon } from './GhostIcon';
+import { Glyph } from './Glyph';
 import { IconButton } from './ItemCard';
-
-const ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  ghostify: GhostIcon,
-  'bookmark-hide': BookmarkCheck,
-  'bookmark-only': Bookmark,
-  later: ListPlus,
-  view: Eye,
-  snooze: AlarmClock,
-};
 
 /** The built-in action an item's tab stands for, so its button isn't offered again. */
 const CURRENT: Record<BuiltinState, string> = {
@@ -35,10 +24,10 @@ export const currentAction = (item: GhostItem, actions: TopAction[] = []): strin
       a.enabled && a.steps.some((s) => s.atomic === 'add-to-tab' && s.params?.tab === item.state),
   )?.id;
 
-export const ActionIcon = ({ id, className }: { id: string; className?: string }) => {
-  const Icon = ICONS[id] ?? Zap;
-  return <Icon className={className} />;
-};
+/** An action's glyph, sized like an icon. */
+export const ActionIcon = ({ action, className }: { action: TopAction; className?: string }) => (
+  <Glyph glyph={action.glyph} className={className} />
+);
 
 /** One button per enabled top-level action, except the one the item is in (unless `all`). */
 export function ActionMenu(props: {
@@ -55,7 +44,7 @@ export function ActionMenu(props: {
         .filter((a) => a.enabled && a.id !== now)
         .map((a) => (
           <IconButton key={a.id} label={a.label} onClick={() => props.onRun(props.item, a)}>
-            <ActionIcon id={a.id} className="size-4" />
+            <ActionIcon action={a} className="size-4" />
           </IconButton>
         ))}
     </>
