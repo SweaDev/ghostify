@@ -21,6 +21,8 @@ export interface ActionCtx {
   now: number;
   /** The tab the action came from (a feed's page or the Ghostify page); unset from the popup. */
   tabId?: number;
+  /** A snooze end the user picked (the popup's snooze times); it replaces the step's days. */
+  snoozeUntil?: number;
   /** Writes to the item (undefined removes a field) and updates `ctx.item`. */
   patch(p: Partial<GhostItem>): Promise<GhostItem>;
   services: ActionServices;
