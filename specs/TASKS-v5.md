@@ -248,7 +248,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T136
   Done: the page lists the popup's tabs in order, then the rest, with their names; tests pass.
 
-- [ ] T138: Settings → Tabs
+- [x] T138: Settings → Tabs
   Refs: specs/PLAN-v5.md L61 (F25)
   Files: src/ui/TabsSettings.tsx, entrypoints/options/App.tsx, tests/tabs-settings.test.tsx
   Depends: T137
