@@ -72,7 +72,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T155
   Done: every word of a query must match a name or keyword; exact, then prefix, then contains matches; results are capped; "eye" finds 👁 and "right arrow" finds →; tests pass.
 
-- [ ] T157: Glyph picker
+- [x] T157: Glyph picker
   Refs: specs/SPEC-v6.md L11-13; specs/PLAN-v6.md L34
   Files: src/ui/GlyphPicker.tsx, tests/glyph-picker.test.tsx
   Depends: T156
