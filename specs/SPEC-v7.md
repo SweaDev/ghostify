@@ -14,3 +14,8 @@ v6 (`specs/SPEC-v6.md`) gives every action and tab its own glyph. v7 makes **Set
 
 ## Ownership
 All of v7 is Ghostify's product UI and storage; feedgrab is unchanged.
+
+## Preferences (v7.1)
+- **Preferences** are the visible part of settings: the theme; the ghost button's place and look, its labels and the Show hidden veil (for all sites or one); sort and semantic search; which actions the tray, per-site trays and the page card show and in what order, the long-press time and Inbox size; each action's and tab's name, glyph and on/off; the popup's tabs and their order; the offline-copy default; the Grab panel's dock; Show hidden. Sites, AI settings and AI pause, API keys, what actions do, and which actions and tabs of your own exist are not preferences.
+- **Preferences backup.** Settings → General → Backups downloads one, and Restore from file applies it to the actions and tabs this install has (matched by id); it adds and deletes none, and leaves the rest of the settings as they are.
+- **Reset preferences.** A third factory reset option puts preferences back to how they were installed: built-in actions and tabs get their names and glyphs back, your own keep their names and get the ghost button's glyph. A snapshot is taken first.
