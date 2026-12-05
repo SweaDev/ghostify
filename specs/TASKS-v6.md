@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: none
   Done: `normalizeGlyph` keeps valid art, char and `button` glyphs and their colours, refuses `button` where not allowed, unknown art, bad colours, several graphemes and control or blank chars; `resolveGlyph` turns `button` into the look's glyph; tests pass.
 
-- [ ] T147: The look's glyph
+- [x] T147: The look's glyph
   Refs: specs/PLAN-v6.md L16, L20, L27
   Files: src/store/button-style.ts, src/ui/button-look.ts, src/ui/ghost-art.ts, src/ui/ButtonStyleCard.tsx, tests/button-style.test.ts, tests/ghost-button.test.ts, tests/appearance-settings.test.tsx
   Depends: T146
