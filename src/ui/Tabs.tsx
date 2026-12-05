@@ -1,6 +1,10 @@
+import type { Glyph as GlyphValue } from '../store/glyph';
+import { Glyph } from './Glyph';
+
 export interface Tab<K extends string> {
   key: K;
   label: string;
+  glyph?: GlyphValue;
   count?: number;
 }
 
@@ -26,6 +30,7 @@ export function Tabs<K extends string>(props: {
                 : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
             }`}
           >
+            {t.glyph && <Glyph glyph={t.glyph} className="size-4" />}
             {t.label}
             {t.count !== undefined && (
               <span
