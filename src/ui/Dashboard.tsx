@@ -8,7 +8,7 @@ import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
 import { expireSnoozes, listLater, restore, snapshot, unghost } from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
-import { INBOX, pageTabs, tabLabel } from '../store/tabs';
+import { INBOX, pageTabs, tabGlyph, tabLabel } from '../store/tabs';
 import { AiActivity } from './AiActivity';
 import { BulkBar } from './BulkBar';
 import { EMPTY, emptyFor, type View } from './empty-states';
@@ -292,6 +292,7 @@ function Feed() {
               tabs={order.map((id) => ({
                 key: id as View,
                 label: tabLabel(tabSettings, id),
+                glyph: tabGlyph(tabSettings, id),
                 count:
                   id === INBOX
                     ? counts && Math.min(counts.later, inboxSize)
