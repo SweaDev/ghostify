@@ -1,4 +1,5 @@
 import type { ItemState } from './db';
+import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 import type { Settings } from './settings';
 
 /** Inbox: the first Later items. It is a popup tab, but no list of its own. */
@@ -17,6 +18,8 @@ export interface TabDef {
   id: ItemState;
   label: string;
   builtin?: true;
+  /** What its tab shows beside the name. */
+  glyph: Glyph;
 }
 
 export interface TabSettings {
@@ -24,19 +27,22 @@ export interface TabSettings {
   list: TabDef[];
   /** The popup's tabs in order, Inbox too; tabs not in it are off in the popup. */
   popup: string[];
+  /** Inbox's glyph (Inbox is not in `list`). */
+  inboxGlyph: Glyph;
 }
 
 export const BUILTIN_TABS: TabDef[] = [
-  { id: 'bookmark', label: 'Bookmarked', builtin: true },
-  { id: 'ghost', label: 'Ghostified', builtin: true },
-  { id: 'later', label: 'Later', builtin: true },
-  { id: 'snoozed', label: 'Snoozed', builtin: true },
-  { id: 'viewed', label: 'Viewed', builtin: true },
+  { id: 'bookmark', label: 'Bookmarked', builtin: true, glyph: art('bookmark') },
+  { id: 'ghost', label: 'Ghostified', builtin: true, glyph: BUTTON },
+  { id: 'later', label: 'Later', builtin: true, glyph: art('later') },
+  { id: 'snoozed', label: 'Snoozed', builtin: true, glyph: art('snooze') },
+  { id: 'viewed', label: 'Viewed', builtin: true, glyph: art('eye') },
 ];
 
 export const DEFAULT_TABS: TabSettings = {
   list: BUILTIN_TABS,
   popup: [INBOX, 'bookmark', 'ghost', 'later', 'snoozed'],
+  inboxGlyph: art('inbox'),
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
@@ -47,8 +53,10 @@ function normalizeTab(v: unknown): TabDef | undefined {
   if (!builtin && !isCustom(v.id)) return undefined;
   // Kept as typed (a trailing space may be the next word); a blank one gets a name.
   const label = typeof v.label === 'string' ? v.label.slice(0, MAX_TAB_LABEL) : '';
-  if (builtin) return { ...builtin, label: label.trim() ? label : builtin.label };
-  return { id: v.id as TabDef['id'], label: label.trim() ? label : 'Tab' };
+  // Before 5.6 tabs had no glyph: built-ins get theirs, others the ghost button's.
+  const glyph = normalizeGlyph(v.glyph, builtin?.glyph ?? BUTTON, true);
+  if (builtin) return { ...builtin, label: label.trim() ? label : builtin.label, glyph };
+  return { id: v.id as TabDef['id'], label: label.trim() ? label : 'Tab', glyph };
 }
 
 /**
@@ -69,7 +77,8 @@ export function normalizeTabs(v: unknown): TabSettings {
   const popup = Array.isArray(s.popup)
     ? [...new Set(s.popup.filter((id): id is string => typeof id === 'string' && ids.has(id)))]
     : DEFAULT_TABS.popup;
-  return { list, popup };
+  const inboxGlyph = normalizeGlyph(s.inboxGlyph, DEFAULT_TABS.inboxGlyph, true);
+  return { list, popup, inboxGlyph };
 }
 
 /** A tab's name: its own, else the built-in one, else its id. */
@@ -77,6 +86,14 @@ export function tabLabel(t: TabSettings, id: string): string {
   if (id === INBOX) return INBOX_LABEL;
   return (
     t.list.find((x) => x.id === id)?.label ?? BUILTIN_TABS.find((x) => x.id === id)?.label ?? id
+  );
+}
+
+/** A tab's glyph: its own, else the built-in one, else the ghost button's. */
+export function tabGlyph(t: TabSettings, id: string): Glyph {
+  if (id === INBOX) return t.inboxGlyph;
+  return (
+    t.list.find((x) => x.id === id)?.glyph ?? BUILTIN_TABS.find((x) => x.id === id)?.glyph ?? BUTTON
   );
 }
 
@@ -89,8 +106,8 @@ export const pageTabs = (t: TabSettings): string[] => [
 /** Adds a tab of the user's own, at the end of the list and of the popup; returns it too. */
 export function newTab(t: TabSettings, label = 'New tab'): { tabs: TabSettings; id: ItemState } {
   const id = `tab-${crypto.randomUUID().slice(0, 8)}` as const;
-  const tab: TabDef = { id, label: label.slice(0, MAX_TAB_LABEL) };
-  return { tabs: { list: [...t.list, tab], popup: [...t.popup, id] }, id };
+  const tab: TabDef = { id, label: label.slice(0, MAX_TAB_LABEL), glyph: BUTTON };
+  return { tabs: { ...t, list: [...t.list, tab], popup: [...t.popup, id] }, id };
 }
 
 /** Tabs `add-to-tab` steps and deleted tabs' items can go to (not Snoozed, which needs a time). */
@@ -106,6 +123,7 @@ export function deleteTab(s: Settings, id: string, to: ItemState): Settings {
   return {
     ...s,
     tabs: {
+      ...s.tabs,
       list: s.tabs.list.filter((x) => x.id !== id),
       popup: s.tabs.popup.filter((x) => x !== id),
     },
