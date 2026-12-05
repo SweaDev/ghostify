@@ -204,9 +204,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T129
   Done: the page is stored once, its article written, then the action runs with `openPage`; an unknown or disabled action is refused; tests pass.
 
-- [ ] T131: The page card shows the page actions as three and More
+- [x] T131: The page card shows the page actions as three and More
   Refs: specs/PLAN-v5.md L60 (F24)
-  Files: src/ui/short-label.ts, src/ui/SnoozeMenu.tsx, src/ui/PageCard.tsx, tests/short-label.test.ts, tests/page-card.test.tsx
+  Files: src/ui/short-label.ts, src/ui/useDismiss.ts, src/ui/SnoozeMenu.tsx, src/ui/PageCard.tsx, tests/short-label.test.ts, tests/page-card.test.tsx
   Depends: T130
   Done: by default the card shows Bookmark, Ghostify, Later and More (Snooze, with its times); a custom action runs; a long name is cut with its full name as the tooltip; the pressed button removes the page with Undo; tests pass.
 
