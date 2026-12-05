@@ -1,11 +1,15 @@
 import { ChevronDown, Ellipsis } from 'lucide-react';
 import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import type { Glyph as GlyphValue } from '../store/glyph';
+import { Glyph } from './Glyph';
 import { shortLabel } from './short-label';
 
 export interface PopupTab<K extends string> {
   key: K;
   label: string;
-  Icon: ComponentType<{ className?: string }>;
+  /** A list's glyph; the More slot has an icon instead. */
+  glyph?: GlyphValue;
+  Icon?: ComponentType<{ className?: string }>;
   count?: number;
 }
 
@@ -98,7 +102,7 @@ export function PopupTabs<K extends string>(props: {
               onClick={() => choose(t.key)}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 aria-checked:bg-ghost-50 aria-checked:text-ghost-700 dark:text-zinc-300 dark:aria-checked:bg-ghost-900/50 dark:aria-checked:text-ghost-200 dark:hover:bg-zinc-800"
             >
-              <t.Icon className="size-4 text-zinc-400" />
+              <TabIcon tab={t} className="size-4 text-zinc-400" />
               <span className="min-w-0 flex-1 truncate" title={t.label}>
                 {t.label}
               </span>
@@ -111,6 +115,11 @@ export function PopupTabs<K extends string>(props: {
       )}
     </div>
   );
+}
+
+function TabIcon<K extends string>({ tab, className }: { tab: PopupTab<K>; className: string }) {
+  if (tab.glyph) return <Glyph glyph={tab.glyph} className={className} />;
+  return tab.Icon ? <tab.Icon className={className} /> : null;
 }
 
 /** One tab, or (with `menu` set) the More slot that opens the menu. */
@@ -141,7 +150,7 @@ function Slot<K extends string>(props: {
       }`}
     >
       <span className="relative">
-        <tab.Icon className="size-5" />
+        <TabIcon tab={tab} className="size-5" />
         {tab.count !== undefined && (
           <span
             className={`-top-1.5 -right-3.5 absolute rounded-full px-1 text-[10px] leading-4 tabular-nums ${
