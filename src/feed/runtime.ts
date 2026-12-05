@@ -14,7 +14,7 @@ import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import type { LabelStyle } from '../store/label-style';
 import type { ButtonPlacement } from '../store/settings';
-import { DEFAULT_TABS, type TabSettings, tabLabel } from '../store/tabs';
+import { DEFAULT_TABS, type TabSettings, tabGlyph, tabLabel } from '../store/tabs';
 import type { VeilStyle } from '../store/veil-style';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
@@ -168,11 +168,14 @@ function startFeed({
     const undo = showing && !picking;
     veiled?.set(
       [...shown.values()].map((i) => {
-        const list = tabLabel(tabs, states.get(i.id) ?? 'ghost');
+        const state = states.get(i.id) ?? 'ghost';
+        const list = tabLabel(tabs, state);
         return {
           el: i.element,
           list,
-          undo: undo ? { label: list, onClick: () => void unhide(i) } : undefined,
+          undo: undo
+            ? { label: list, glyph: tabGlyph(tabs, state), onClick: () => void unhide(i) }
+            : undefined,
         };
       }),
       !undo,
@@ -205,7 +208,7 @@ function startFeed({
   const pinOn = (item: FeedItem, actionId: string) => {
     pinned.set(item.id, actionId);
     const a = actions.find((x) => x.id === actionId);
-    pins.set(item.id, item.element, { id: actionId, label: a?.label ?? 'Saved' });
+    pins.set(item.id, item.element, { id: actionId, label: a?.label ?? 'Saved', glyph: a?.glyph });
   };
   const pinOff = (id: string) => {
     pinned.delete(id);
