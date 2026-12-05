@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-05
+### Added
+- **Settings → Actions → Popup buttons** picks and orders the popup's page buttons from any enabled action, custom ones too: the first three are buttons, the rest are under **More**.
+- Ghostify can be in the long-press tray, and is by default.
+- A name too long for a popup button is cut, with the full name on hover.
+### Changed
+- The page buttons and the tray share one default order: Bookmark, Ghostify, Later, Snooze (Bookmark only and View can be added). A tray left as the old default gets the new one.
+- The page card runs actions, so saving a page does what the action does; Snooze is under More, and the icons match the action menus.
+
 ## [5.2.1] - 2026-12-04
 ### Fixed
 - With **Show hidden** on, hovering or clicking a veiled post no longer reaches the post's links underneath.
@@ -370,7 +379,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.2.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.3.0...HEAD
+[5.3.0]: https://github.com/SweaDev/ghostify/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/SweaDev/ghostify/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/SweaDev/ghostify/compare/v5.1.1...v5.2.0
 [5.1.1]: https://github.com/SweaDev/ghostify/compare/v5.1.0...v5.1.1
