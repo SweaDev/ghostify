@@ -46,7 +46,7 @@ function Tray(props: { label: LabelStyle; button: ButtonStyle; text: string; siz
           {slot === 'first' && <span className="lbl">{props.text}</span>}
           <span
             className="gb on inline-block"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant SVG from ghost-art
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: glyphSvg escapes a character glyph
             dangerouslySetInnerHTML={{ __html: glyphSvg(button.glyph) }}
           />
         </span>
