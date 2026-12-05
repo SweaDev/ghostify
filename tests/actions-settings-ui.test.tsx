@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { sitesItem } from '@/src/sites/registry';
 import { BUILTIN_ACTIONS } from '@/src/store/actions';
+import { art, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { newTab } from '@/src/store/tabs';
 import { ActionsSettings } from '@/src/ui/ActionsSettings';
+import { glyphSvg } from '@/src/ui/button-look';
 
 afterEach(cleanup);
 
@@ -38,6 +40,27 @@ describe('Settings → Actions', () => {
     await click(screen.getByLabelText('Reset Later to default'));
     await vi.waitFor(async () =>
       expect((await saved()).list.find((a) => a.id === 'later')).toEqual(BUILTIN_ACTIONS[3]),
+    );
+  });
+
+  it('previews the tray with each action’s glyph in the look', async () => {
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      ui: {
+        ...DEFAULT_SETTINGS.ui,
+        buttonStyle: { ...DEFAULT_SETTINGS.ui.buttonStyle, glyph: EMOJI_GHOST },
+      },
+    });
+    render(<ActionsSettings />);
+    const tray = await screen.findByRole('img', { name: 'Tray preview' });
+    const html = (markup: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = markup;
+      return d.innerHTML;
+    };
+    // Bookmark, Ghostify (the look's glyph), Later, Snooze.
+    expect([...tray.querySelectorAll('.gb')].map((b) => b.innerHTML)).toEqual(
+      [art('bookmark'), EMOJI_GHOST, art('later'), art('snooze')].map((g) => html(glyphSvg(g))),
     );
   });
 
