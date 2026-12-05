@@ -110,9 +110,9 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T161
   Done: `Glyph` draws any glyph at the given size in `currentColor`, the ghost as the sticker, `button` as the global look's glyph; tests pass.
 
-- [ ] T163: Action and tab glyphs in the app
+- [x] T163: Action and tab glyphs in the app
   Refs: specs/SPEC-v6.md L14; specs/PLAN-v6.md L37
-  Files: src/ui/ActionMenu.tsx, src/ui/TabIcon.tsx, src/ui/PageCard.tsx, src/ui/BulkBar.tsx, src/ui/ActionsSettings.tsx, src/ui/TabsSettings.tsx, entrypoints/popup/App.tsx, tests/page-card.test.tsx
+  Files: src/ui/ActionMenu.tsx, src/ui/TabIcon.tsx (removed), src/ui/PageCard.tsx, src/ui/BulkBar.tsx, src/ui/ActionsSettings.tsx, src/ui/TabsSettings.tsx, src/ui/PopupTabs.tsx, src/ui/Tabs.tsx, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, tests/page-card.test.tsx, tests/tabs-settings.test.tsx
   Depends: T162
   Done: action menus, the page card, the bulk bar, Settings lists and the tab bars show the action's or tab's glyph; tests pass.
 
