@@ -30,7 +30,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T167
   Done: `factoryReset('settings')` clears settings, sites, preferences and API keys and keeps items; `factoryReset('all')` also clears every main-database table; both take a `before-reset` snapshot first and keep snapshots and downloaded models; tests pass.
 
-- [ ] T169: Factory reset in the UI
+- [x] T169: Factory reset in the UI
   Refs: specs/SPEC-v7.md L9-13; specs/PLAN-v7.md L27
   Files: src/ui/ResetSettings.tsx, src/ui/GeneralSettings.tsx, src/ui/BackupSettings.tsx, tests/reset-settings.test.tsx
   Depends: T168
