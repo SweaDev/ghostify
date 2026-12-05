@@ -1,8 +1,9 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
-import { EMOJI_GHOST } from '@/src/store/glyph';
+import { art, BUTTON, char, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '@/src/store/label-style';
 import type { ButtonPlacement } from '@/src/store/settings';
+import { glyphSvg } from '@/src/ui/button-look';
 
 function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
   document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul><footer>x</footer>';
@@ -280,6 +281,37 @@ describe('action tray', () => {
     expect(tray.style.getPropertyValue('--lb-size')).toBe('12px');
     expect(tray.style.getPropertyValue('--gb-size')).toBe('36px');
     expect(btn.getAttribute('aria-haspopup')).toBe('menu');
+    gb.destroy();
+  });
+
+  it('draws each tray button with its action’s glyph, the look’s for the ghost button’s', () => {
+    document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul>';
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      onGhost: vi.fn(),
+      onAction: vi.fn(),
+      style: { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST },
+      tray: [
+        { id: 'view', label: 'View', hides: true, glyph: art('eye') },
+        { id: 'ghostify', label: 'Ghostify', hides: true, glyph: BUTTON },
+        { id: 'mine', label: 'Mine', hides: true },
+        { id: 'star', label: 'Star', hides: false, glyph: { ...char('★'), color: '#ff0000' } },
+      ],
+    });
+    const root = gb.host.shadowRoot as ShadowRoot;
+    const items = [...root.querySelectorAll<HTMLButtonElement>('.tray .gb')];
+    // As the DOM serializes it.
+    const html = (markup: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = markup;
+      return d.innerHTML;
+    };
+    expect(items.map((b) => b.innerHTML)).toEqual(
+      [art('eye'), EMOJI_GHOST, EMOJI_GHOST, { ...char('★'), color: '#ff0000' }].map((g) =>
+        html(glyphSvg(g)),
+      ),
+    );
+    expect((root.querySelector('.btn') as HTMLElement).innerHTML).toBe(html(glyphSvg(EMOJI_GHOST)));
     gb.destroy();
   });
 
