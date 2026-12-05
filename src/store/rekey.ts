@@ -1,6 +1,6 @@
 import { canonicalUrl, permalinkId } from 'feedgrab';
 import type { Site } from '../sites/model';
-import { db, type GhostItem, type ItemState } from './db';
+import { type BuiltinState, db, type GhostItem, type ItemState } from './db';
 import { itemKey } from './items';
 import { takeSnapshot } from './snapshots';
 
@@ -48,7 +48,7 @@ export async function pendingRekeys(sites: Site[]): Promise<Map<string, RekeyMov
   return byHost;
 }
 
-const ACTIVE: Record<ItemState, number> = {
+const ACTIVE: Record<BuiltinState, number> = {
   ghost: 0,
   viewed: 1,
   bookmark: 2,
@@ -59,7 +59,9 @@ const ACTIVE: Record<ItemState, number> = {
 /** One item from two that now share a key: the earlier one, the more active state, all tags. */
 export function mergeItems(a: GhostItem, b: GhostItem): GhostItem {
   const [base, other] = a.createdAt <= b.createdAt ? [a, b] : [b, a];
-  const active = ACTIVE[other.state] > ACTIVE[base.state] ? other : base;
+  // A tab of the user's own counts like Bookmarked.
+  const rank = (s: ItemState) => ACTIVE[s as BuiltinState] ?? ACTIVE.bookmark;
+  const active = rank(other.state) > rank(base.state) ? other : base;
   const tags = [...new Set([...(base.tags ?? []), ...(other.tags ?? [])])];
   const { snoozeUntil: _, snoozeEnd: __, pin: ___, order: ____, ...rest } = base;
   return {
