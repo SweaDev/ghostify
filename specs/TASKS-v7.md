@@ -44,7 +44,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
 
 ## Phase 37: Preferences (v7.1.0)
 
-- [ ] T171: The preferences model
+- [x] T171: The preferences model
   Refs: specs/SPEC-v7.md L19-21; specs/PLAN-v7.md L42-43
   Files: src/store/preferences.ts, tests/preferences.test.ts
   Depends: T170
