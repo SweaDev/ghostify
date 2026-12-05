@@ -40,8 +40,8 @@ export interface ProtocolMap {
   autoGhostify(data: GhostDraft): GhostItem | null;
   setState(data: { key: string; state: ItemState; snoozeUntil?: number }): GhostItem;
   listItems(data: ListQuery): GhostItem[];
-  /** From the popup: keeps the open page in a list (moving it when it is stored already). */
-  savePage(data: SavePageRequest): GhostItem;
+  /** From the popup: runs an action on the open page (on its stored item when there is one). */
+  savePage(data: SavePageRequest): { key: string; item: GhostItem | null };
   openDashboard(): void;
   /** Feeds of a site (on the sender's page) that need a fresh selector-check sample. */
   samplesNeeded(data: { siteId: string; feedIds: string[]; url: string }): string[];
