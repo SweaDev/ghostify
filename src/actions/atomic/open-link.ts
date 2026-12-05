@@ -7,6 +7,7 @@ export default defineAtomic({
   id: 'open-link',
   label: 'Open link',
   description: 'Opens the item’s original page in the tab you ran the action from.',
+  opens: true,
   run: async (ctx) => {
     const url = safeUrl(ctx.item.url);
     if (!url) return;
