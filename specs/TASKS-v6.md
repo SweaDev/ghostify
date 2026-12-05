@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T146
   Done: `ButtonStyle.glyph` is a `ButtonGlyph`; stored `'ghost'` and `'emoji'` (global and per site) migrate; the button and previews render it; the look card's select offers the ghost and 👻; tests pass.
 
-- [ ] T148: Action and tab glyphs
+- [x] T148: Action and tab glyphs
   Refs: specs/PLAN-v6.md L15, L18, L20, L28, L48
   Files: src/store/actions.ts, src/store/tabs.ts, tests/actions-settings.test.ts, tests/tabs.test.ts
   Depends: T146
