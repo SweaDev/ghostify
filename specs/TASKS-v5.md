@@ -198,7 +198,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T128
   Done: `ctx.snoozeUntil` replaces the snooze step's days; tests pass.
 
-- [ ] T130: savePage runs an action
+- [x] T130: savePage runs an action
   Refs: specs/PLAN-v5.md L59 (F23)
   Files: src/messaging.ts, src/background/guard.ts, src/background/page.ts, src/background/handlers.ts, tests/save-page.test.ts, tests/guard.test.ts
   Depends: T129
