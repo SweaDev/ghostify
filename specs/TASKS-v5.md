@@ -210,7 +210,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T130
   Done: by default the card shows Bookmark, Ghostify, Later and More (Snooze, with its times); a custom action runs; a long name is cut with its full name as the tooltip; the pressed button removes the page with Undo; tests pass.
 
-- [ ] T132: Popup buttons in Settings → Actions
+- [x] T132: Popup buttons in Settings → Actions
   Refs: specs/PLAN-v5.md L58, L60 (F22, F24)
   Files: src/ui/OrderList.tsx, src/ui/ActionsSettings.tsx, tests/actions-settings-ui.test.tsx
   Depends: T131
