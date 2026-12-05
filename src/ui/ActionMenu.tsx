@@ -1,7 +1,7 @@
 import { AlarmClock, Bookmark, BookmarkCheck, Eye, ListPlus, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { TopAction } from '../store/actions';
-import type { GhostItem, ItemState } from '../store/db';
+import type { BuiltinState, GhostItem } from '../store/db';
 import { GhostIcon } from './GhostIcon';
 import { IconButton } from './ItemCard';
 
@@ -15,7 +15,7 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 /** The built-in action an item's tab stands for, so its button isn't offered again. */
-const CURRENT: Record<ItemState, string> = {
+const CURRENT: Record<BuiltinState, string> = {
   ghost: 'ghostify',
   bookmark: 'bookmark-hide',
   later: 'later',
@@ -23,8 +23,17 @@ const CURRENT: Record<ItemState, string> = {
   viewed: 'view',
 };
 
-/** The action an item is in now: its pinned one, else the one of its tab. */
-export const currentAction = (item: GhostItem) => item.pin ?? CURRENT[item.state];
+/**
+ * The action an item is in now: its pinned one, else the one of its tab; for a tab of the user's
+ * own, the first of `actions` that adds to it.
+ */
+export const currentAction = (item: GhostItem, actions: TopAction[] = []): string | undefined =>
+  item.pin ??
+  CURRENT[item.state as BuiltinState] ??
+  actions.find(
+    (a) =>
+      a.enabled && a.steps.some((s) => s.atomic === 'add-to-tab' && s.params?.tab === item.state),
+  )?.id;
 
 export const ActionIcon = ({ id, className }: { id: string; className?: string }) => {
   const Icon = ICONS[id] ?? Zap;
@@ -39,7 +48,7 @@ export function ActionMenu(props: {
   /** Offer the item's own action too (Inbox: Later sends it to the end of Later). */
   all?: boolean;
 }) {
-  const now = props.all ? undefined : currentAction(props.item);
+  const now = props.all ? undefined : currentAction(props.item, props.actions);
   return (
     <>
       {props.actions
