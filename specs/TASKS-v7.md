@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: none
   Done: `createBackup('settings')` holds `SETTINGS_KEYS` and no tables; full backups hold the preferences too; restores write storage (missing keys stay, `null` removes), then refresh built-in sites, then rehome orphans; every kind survives a JSON file round trip through `restoreBackup`; tests pass.
 
-- [ ] T166: Settings backup in the UI
+- [x] T166: Settings backup in the UI
   Refs: specs/SPEC-v7.md L7-8; specs/PLAN-v7.md L24
   Files: src/ui/BackupSettings.tsx, tests/backup-settings.test.tsx
   Depends: T165
