@@ -1,5 +1,6 @@
 import type { Params } from '../actions/define';
 import { num } from './button-style';
+import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 
 /** One atomic action in a top-level action; `wait: false` starts it without waiting for it. */
 export interface ActionStep {
@@ -14,6 +15,8 @@ export interface TopAction {
   label: string;
   enabled: boolean;
   builtin?: true;
+  /** What its tray button, pin and menu entries show. */
+  glyph: Glyph;
   steps: ActionStep[];
 }
 
@@ -53,6 +56,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'Ghostify',
     enabled: true,
     builtin: true,
+    glyph: BUTTON,
     steps: [step('hide'), step('add-to-tab', { tab: 'ghost' })],
   },
   {
@@ -60,6 +64,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'Bookmark',
     enabled: true,
     builtin: true,
+    glyph: art('bookmark'),
     steps: [step('hide'), step('add-to-tab', { tab: 'bookmark' }), ...ai],
   },
   {
@@ -67,6 +72,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'Bookmark only',
     enabled: true,
     builtin: true,
+    glyph: art('bookmark-eye'),
     steps: [step('add-to-tab', { tab: 'bookmark' }), ...ai],
   },
   {
@@ -74,6 +80,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'Later',
     enabled: true,
     builtin: true,
+    glyph: art('later'),
     steps: [step('hide'), step('add-to-tab', { tab: 'later' }), ...ai],
   },
   {
@@ -81,6 +88,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'View',
     enabled: true,
     builtin: true,
+    glyph: art('eye'),
     steps: [
       step('hide'),
       step('add-to-tab', { tab: 'viewed' }),
@@ -93,6 +101,7 @@ export const BUILTIN_ACTIONS: TopAction[] = [
     label: 'Snooze',
     enabled: true,
     builtin: true,
+    glyph: art('snooze'),
     steps: [step('hide'), step('snooze', { days: 3 })],
   },
 ];
@@ -139,6 +148,8 @@ function normalizeAction(v: unknown): TopAction | undefined {
     // The ghost button's own action is always on.
     enabled: v.id === GHOSTIFY || v.enabled !== false,
     ...(builtin && { builtin: true as const }),
+    // Before 5.6 actions had no glyph: built-ins get theirs, others the ghost button's.
+    glyph: normalizeGlyph(v.glyph, builtin?.glyph ?? BUTTON, true),
     steps: Array.isArray(v.steps) ? normalizeSteps(v.steps) : (builtin?.steps ?? []),
   };
 }
