@@ -46,11 +46,11 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T151
   Done: a pin and an undo button draw the glyph of the action that was taken; tests pass.
 
-- [ ] T153: Previews of the tray in Settings
+- [x] T153: Previews of the tray in Settings
   Refs: specs/PLAN-v6.md L35
-  Files: src/ui/ActionsSettings.tsx, tests/actions-settings-ui.test.tsx
+  Files: src/ui/ActionsSettings.tsx, src/ui/ButtonStyleCard.tsx, tests/actions-settings-ui.test.tsx, tests/appearance-settings.test.tsx
   Depends: T151
-  Done: the tray preview draws each action's glyph; tests pass.
+  Done: the tray preview draws each action's glyph; the look card's select lists the drawn glyphs; tests pass.
 
 - [ ] T154: Docs and version 5.6.0
   Refs: specs/PLAN-v6.md L42
