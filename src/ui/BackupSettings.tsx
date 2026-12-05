@@ -1,5 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Camera, Download, RotateCcw, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
+import {
+  Camera,
+  Download,
+  Palette,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { type Backup, type BackupKind, createBackup, parseBackup } from '../store/backup';
 import {
@@ -21,7 +29,12 @@ const REASONS: Record<SnapshotMeta['reason'], string> = {
 
 const stamp = (ts: number) => new Date(ts).toISOString().slice(0, 16).replace(':', '');
 
-const FILE: Record<BackupKind, string> = { data: 'data', settings: 'settings', full: 'snapshot' };
+const FILE: Record<BackupKind, string> = {
+  data: 'data',
+  preferences: 'preferences',
+  settings: 'settings',
+  full: 'snapshot',
+};
 
 export function downloadBackup(b: Backup) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
@@ -44,6 +57,8 @@ const confirmText = (b: Backup) => {
   switch (b.kind) {
     case 'data':
       return `Add the ${b.tables.items?.length ?? 0} Ghostified items in this backup? Items you have stay, unless the backup's copy is newer.`;
+    case 'preferences':
+      return `Restore the preferences from ${when}? Looks, what shows where and in what order, and the names and glyphs of the actions and tabs you have are replaced by them; sites, AI settings and what actions do stay. A snapshot of how things are now is taken first.`;
     case 'settings':
       return `Restore the settings from ${when}? Your sites, settings and preferences are replaced by them; Ghostified items and API keys stay, and items in tabs the backup doesn't have move to Ghostified. A snapshot of how things are now is taken first.`;
     case 'full':
@@ -53,6 +68,7 @@ const confirmText = (b: Backup) => {
 
 const DONE: Record<BackupKind, string> = {
   data: 'Backup added.',
+  preferences: 'Preferences restored.',
   settings: 'Settings restored.',
   full: 'Snapshot restored.',
 };
@@ -88,10 +104,12 @@ export function BackupSettings() {
       <div>
         <h3 className="font-semibold text-lg">Backups</h3>
         <p className="text-sm text-zinc-500">
-          A data backup is a file with your Ghostified items, a settings backup one with your sites,
-          settings and preferences. A snapshot keeps both and AI summaries and read pages too (never
-          API keys), so you can go back to it in one click. Ghostify takes one before every restore,
-          factory reset and update of item links. Restore from file takes any of them.
+          A data backup is a file with your Ghostified items. A preferences backup holds what you
+          see (looks, which buttons and tabs show and in what order, their names and glyphs); a
+          settings backup holds those and your sites and other settings. A snapshot keeps items,
+          settings and AI summaries and read pages too (never API keys), so you can go back to it in
+          one click. Ghostify takes one before every restore, factory reset and update of item
+          links. Restore from file takes any of them.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -110,6 +128,14 @@ export function BackupSettings() {
           onClick={() => run(async () => void downloadBackup(await createBackup('settings')))}
         >
           <SlidersHorizontal className="size-4" /> Download settings backup
+        </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy}
+          onClick={() => run(async () => void downloadBackup(await createBackup('preferences')))}
+        >
+          <Palette className="size-4" /> Download preferences backup
         </button>
         <button
           type="button"
