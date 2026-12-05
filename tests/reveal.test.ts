@@ -1,7 +1,10 @@
 import { veil } from '@/src/feed/reveal';
 import { veilVars } from '@/src/sites/highlight';
+import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
+import { art, BUTTON, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
+import { glyphSvg } from '@/src/ui/button-look';
 
 function setup() {
   document.body.innerHTML = '<article id="a">A post</article><article id="b">B post</article>';
@@ -46,6 +49,31 @@ describe('veil', () => {
     expect(slot.classList.contains('undo-start')).toBe(true);
     expect(slot.textContent).toBe('Snoozed');
     expect(slot.querySelector('button')?.getAttribute('aria-label')).toBe('Snoozed: click to undo');
+    v.destroy();
+  });
+
+  it('draws the undo button with its list’s glyph, the look’s for the ghost button’s', () => {
+    const { a, b } = setup();
+    const v = veil(document, { style: { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST } });
+    const onClick = () => {};
+    v.set(
+      [
+        { el: a, undo: { label: 'Later', glyph: art('later'), onClick } },
+        { el: b, undo: { label: 'Ghostified', glyph: BUTTON, onClick } },
+      ],
+      false,
+    );
+    const html = (markup: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = markup;
+      return d.innerHTML;
+    };
+    const button = (el: Element) => slotOf(el)?.querySelector('button')?.innerHTML;
+    expect(button(a)).toBe(html(glyphSvg(art('later'))));
+    expect(button(b)).toBe(html(glyphSvg(EMOJI_GHOST)));
+    // A new glyph redraws the button.
+    v.set([{ el: a, undo: { label: 'Later', glyph: art('star'), onClick } }], false);
+    expect(button(a)).toBe(html(glyphSvg(art('star'))));
     v.destroy();
   });
 
