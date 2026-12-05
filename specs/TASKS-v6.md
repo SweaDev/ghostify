@@ -84,7 +84,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T157
   Done: the look card picks any drawn or Unicode glyph (no "Same as ghost button" or colours); Face is off for a char; tests pass.
 
-- [ ] T159: Action glyphs in Settings → Actions
+- [x] T159: Action glyphs in Settings → Actions
   Refs: specs/SPEC-v6.md L9; specs/PLAN-v6.md L35
   Files: src/ui/ActionsSettings.tsx, tests/actions-settings-ui.test.tsx
   Depends: T157
