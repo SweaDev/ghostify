@@ -90,9 +90,9 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T157
   Done: each action's glyph can be picked and its colours set; the previews follow; tests pass.
 
-- [ ] T160: Tab glyphs in Settings → Tabs
+- [x] T160: Tab glyphs in Settings → Tabs
   Refs: specs/SPEC-v6.md L10; specs/PLAN-v6.md L35
-  Files: src/store/tabs.ts, src/ui/TabsSettings.tsx, tests/tabs-settings.test.tsx
+  Files: src/ui/TabsSettings.tsx, tests/tabs-settings.test.tsx
   Depends: T157
   Done: each tab's glyph, Inbox's too, can be picked; tests pass.
 
