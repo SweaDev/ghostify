@@ -8,7 +8,8 @@ const ROWS: GlyphRow[] = [
   ['⇒', 'rightwards double arrow', ''],
   ['★', 'black star', ''],
 ];
-const chars = (q: string, rows: readonly GlyphRow[] = ROWS) => searchGlyphs(rows, q).map((h) => h.char);
+const chars = (q: string, rows: readonly GlyphRow[] = ROWS) =>
+  searchGlyphs(rows, q).map((h) => h.char);
 
 describe('glyph search', () => {
   it('puts an exact name first, then whole words and prefixes', () => {
