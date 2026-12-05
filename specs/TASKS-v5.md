@@ -236,7 +236,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T134
   Done: a renamed tab shows its name in empty states and on Show hidden labels; tests pass.
 
-- [ ] T136: The popup's tab bar follows the settings
+- [x] T136: The popup's tab bar follows the settings
   Refs: specs/PLAN-v5.md L60-61 (F24, F25)
   Files: src/ui/TabIcon.tsx, src/ui/PopupTabs.tsx, entrypoints/popup/App.tsx, tests/popup.test.tsx
   Depends: T135
