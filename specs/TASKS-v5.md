@@ -192,7 +192,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T127
   Done: with `openPage`, steps flagged `opens` don't run and the others do; tests pass.
 
-- [ ] T129: A picked snooze time
+- [x] T129: A picked snooze time
   Refs: specs/PLAN-v5.md L59 (F23)
   Files: src/actions/define.ts, src/actions/atomic/snooze.ts, src/actions/run.ts, tests/actions/snooze.test.ts
   Depends: T128
