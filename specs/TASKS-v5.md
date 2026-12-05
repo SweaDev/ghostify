@@ -280,7 +280,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T141
   Done: the step's tab param lists the tabs in settings (not Snoozed) and a custom tab is filled; an unknown tab falls back to Ghostified; tests pass.
 
-- [ ] T143: Create and delete tabs in Settings → Tabs
+- [x] T143: Create and delete tabs in Settings → Tabs
   Refs: specs/PLAN-v5.md L62 (F26)
   Files: src/ui/TabsSettings.tsx, tests/tabs-settings.test.tsx
   Depends: T142
