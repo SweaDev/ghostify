@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
 
 ## Phase 32: A glyph per action on pages (v5.6.0)
 
-- [ ] T146: Glyph model
+- [x] T146: Glyph model
   Refs: specs/PLAN-v6.md L5-21, L26, L51
   Files: src/store/glyph.ts, tests/glyph.test.ts
   Depends: none
