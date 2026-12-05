@@ -14,6 +14,7 @@ import {
 } from '../store/actions';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
+import { type TabDef, targetTabs } from '../store/tabs';
 import { ActionIcon } from './ActionMenu';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { IconButton } from './ItemCard';
@@ -58,9 +59,17 @@ function Num(props: {
   );
 }
 
+/** A tab option's choices; a tab that is gone stays listed, so the select shows it. */
+const optionsOf = (tabs: TabDef[], value: string) => [
+  ...tabs.map((t) => ({ value: t.id as string, label: t.label })),
+  ...(tabs.some((t) => t.id === value) ? [] : [{ value, label: 'A deleted tab (Ghostified)' }]),
+];
+
 /** One step: its atomic action, options, and whether the next step waits for it. */
 function StepRow(props: {
   step: ActionStep;
+  /** The tabs a `tab` option offers. */
+  tabs: TabDef[];
   index: number;
   count: number;
   onChange(s: ActionStep): void;
@@ -81,7 +90,7 @@ function StepRow(props: {
       </span>
       {atom &&
         Object.entries(atom.params ?? {}).map(([k, spec]) =>
-          spec.type === 'select' ? (
+          spec.type === 'select' || spec.type === 'tab' ? (
             <select
               key={k}
               aria-label={`${atom.label}: ${spec.label}`}
@@ -89,7 +98,10 @@ function StepRow(props: {
               onChange={(e) => setParam(k, e.target.value)}
               className={field}
             >
-              {spec.options?.map((o) => (
+              {(spec.type === 'tab'
+                ? optionsOf(props.tabs, String(params[k]))
+                : (spec.options ?? [])
+              ).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
@@ -139,6 +151,7 @@ function StepRow(props: {
 
 function ActionCard(props: {
   action: TopAction;
+  tabs: TabDef[];
   onChange(a: TopAction): void;
   onDuplicate(): void;
   onDelete(): void;
@@ -204,6 +217,7 @@ function ActionCard(props: {
                 // biome-ignore lint/suspicious/noArrayIndexKey: steps have no ids and may repeat
                 key={i}
                 step={s}
+                tabs={props.tabs}
                 index={i}
                 count={action.steps.length}
                 onChange={(n) => setSteps(action.steps.map((x, j) => (j === i ? n : x)))}
@@ -378,6 +392,7 @@ export function ActionsSettings() {
             <ActionCard
               key={a.id}
               action={a}
+              tabs={targetTabs(settings.tabs)}
               onChange={setAction}
               onDuplicate={() =>
                 set({
