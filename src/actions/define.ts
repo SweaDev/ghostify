@@ -28,9 +28,12 @@ export interface ActionCtx {
   services: ActionServices;
 }
 
-/** One option of an atomic action, rendered by Settings → Actions. */
+/**
+ * One option of an atomic action, rendered by Settings → Actions. `tab` is a tab id, picked from
+ * the tabs in settings (`targetTabs`); the action checks it when it runs.
+ */
 export interface ParamSpec {
-  type: 'number' | 'select' | 'text';
+  type: 'number' | 'select' | 'text' | 'tab';
   label: string;
   default: string | number;
   min?: number;
