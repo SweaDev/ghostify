@@ -14,12 +14,13 @@ import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import type { LabelStyle } from '../store/label-style';
 import type { ButtonPlacement } from '../store/settings';
+import { DEFAULT_TABS, type TabSettings, tabLabel } from '../store/tabs';
 import type { VeilStyle } from '../store/veil-style';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
 import { mountPins } from './pins';
-import { isPicking, onPicking, STATE_LABEL, type Veil, veil } from './reveal';
+import { isPicking, onPicking, type Veil, veil } from './reveal';
 import { watchSamples } from './samples';
 
 /** Time after which a feed whose items all lack its structure gets a warning. */
@@ -58,6 +59,8 @@ export interface RuntimeOptions {
   label?: LabelStyle;
   /** How the veil over hidden items looks. */
   veilStyle?: VeilStyle;
+  /** The lists' names, for the veil's labels. */
+  tabs?: TabSettings;
   longPressMs?: number;
   /** Start with hidden items shown under the veil. */
   showHidden?: boolean;
@@ -136,6 +139,7 @@ function startFeed({
   label,
   veilStyle,
   longPressMs,
+  tabs = DEFAULT_TABS,
   showHidden = false,
 }: RuntimeOptions): FeedRuntime {
   const resolved = resolveProfile(sites, url, doc);
@@ -163,13 +167,14 @@ function startFeed({
   const drawVeil = () => {
     const undo = showing && !picking;
     veiled?.set(
-      [...shown.values()].map((i) => ({
-        el: i.element,
-        state: states.get(i.id),
-        undo: undo
-          ? { label: STATE_LABEL[states.get(i.id) ?? 'ghost'], onClick: () => void unhide(i) }
-          : undefined,
-      })),
+      [...shown.values()].map((i) => {
+        const list = tabLabel(tabs, states.get(i.id) ?? 'ghost');
+        return {
+          el: i.element,
+          list,
+          undo: undo ? { label: list, onClick: () => void unhide(i) } : undefined,
+        };
+      }),
       !undo,
     );
   };
