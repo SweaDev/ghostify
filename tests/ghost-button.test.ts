@@ -1,5 +1,6 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
+import { EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '@/src/store/label-style';
 import type { ButtonPlacement } from '@/src/store/settings';
 
@@ -49,7 +50,7 @@ describe('ghost button', () => {
   });
 
   it('can show the emoji glyph', () => {
-    const { gb, btn } = setup(undefined, { ...DEFAULT_BUTTON_STYLE, glyph: 'emoji' });
+    const { gb, btn } = setup(undefined, { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST });
     expect(btn.querySelector('text')?.textContent).toBe('👻');
     expect(btn.querySelector('.g-body')).toBeNull();
     gb.destroy();
