@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
@@ -145,12 +145,19 @@ describe('appearance settings', () => {
     );
   });
 
-  it('lists the drawn glyphs for the ghost button', async () => {
+  it('picks a drawn glyph for the ghost button, with no ghost button option or colors', async () => {
     render(<AppearanceSettings />);
-    const select = (await screen.findByLabelText('Glyph')) as HTMLSelectElement;
-    expect(select.value).toBe('ghost');
-    expect(select.options).toHaveLength(ART_IDS.length + 1);
-    fireEvent.change(select, { target: { value: 'eye' } });
+    const trigger = await screen.findByLabelText('Ghost button glyph: Ghost');
+    await act(async () => void fireEvent.click(trigger));
+    const dialog = screen.getByRole('dialog', { name: 'Ghost button glyph' });
+    expect(within(dialog).getAllByRole('button', { pressed: false })).toHaveLength(
+      ART_IDS.length - 1,
+    );
+    expect(within(dialog).queryByRole('button', { name: 'Same as ghost button' })).toBeNull();
+    expect(within(dialog).queryByLabelText('Glyph color')).toBeNull();
+    await act(
+      async () => void fireEvent.click(within(dialog).getByRole('button', { name: 'Eye' })),
+    );
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.buttonStyle.glyph).toEqual(art('eye')),
     );
@@ -158,12 +165,18 @@ describe('appearance settings', () => {
 
   it('picks the 👻 emoji glyph, which has no face color', async () => {
     render(<AppearanceSettings />);
-    fireEvent.change(await screen.findByLabelText('Glyph'), { target: { value: 'emoji' } });
+    const trigger = await screen.findByLabelText('Ghost button glyph: Ghost');
+    await act(async () => void fireEvent.click(trigger));
+    await act(async () => void fireEvent.click(screen.getByRole('tab', { name: 'Unicode' })));
+    fireEvent.change(screen.getByLabelText('Search glyphs'), { target: { value: 'ghost' } });
+    const ghost = await screen.findByRole('button', { name: 'ghost' });
+    await act(async () => void fireEvent.click(ghost));
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.buttonStyle.glyph).toEqual(EMOJI_GHOST),
     );
     const fig = await screen.findByRole('figure', { name: 'Light page' });
     await vi.waitFor(() => expect(fig.querySelector('.gb svg text')?.textContent).toBe('👻'));
+    expect((screen.getByLabelText('Face') as HTMLInputElement).disabled).toBe(true);
   });
 
   it('picks animations and the item mist, and previews them', async () => {
