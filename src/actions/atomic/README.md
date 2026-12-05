@@ -57,12 +57,20 @@ of this folder (e.g. in a sub-folder), so the registry doesn't load them as acti
 - `ctx.settings`, `ctx.now`.
 - `ctx.tabId`: the tab the action came from (a site's page or the Ghostify page); unset from the
   popup, where the active tab is the one the user sees.
+- `ctx.snoozeUntil`: a snooze end the user picked (the popup's snooze times), if any.
 - `ctx.services`: background work, `enrich(key)` (summary and tags) and `embed(key)` (semantic index).
   Check `ctx.settings.ai.enabled` first; AI steps do nothing while AI is off. `copy(text)` writes
   the clipboard (the service worker has none of its own).
 
 Steps run in the background service worker, never in a page, so they may use IndexedDB, the AI
 queue and `browser.*` APIs.
+
+## Options
+
+An option's `type` is `number` (clamped to `min` and `max`), `select` (one of `options`), `text`,
+or `tab`: a tab id, picked in Settings from the tabs there (the built-in ones but Snoozed, and the
+user's own). A tab can be deleted after a step names it, so check it when the action runs, as
+`add-to-tab` does with `targetTabs(ctx.settings.tabs)`.
 
 ## Hiding
 
