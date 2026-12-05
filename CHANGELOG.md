@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.0] - 2026-12-05
+### Added
+- A glyph picker: Ghostify's drawn glyphs, or any emoji or symbol found by name (star, arrow, eye…) or pasted.
+- **Settings → Actions** picks each action's glyph, and **Settings → Tabs** each tab's (Inbox too); a glyph can have its own colors.
+### Changed
+- **Settings → Appearance → Ghost button** picks the ghost button's glyph with the same picker, any emoji or symbol too.
+
 ## [5.6.0] - 2026-12-05
 ### Added
 - Each action has its own glyph on the ghost button's tray and pins: Bookmark a bookmark, Bookmark only a bookmark with an eye, Later a clock, Snooze an alarm clock, View an eye; Ghostify and actions of your own show the ghost button's glyph.
@@ -403,7 +410,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.6.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.7.0...HEAD
+[5.7.0]: https://github.com/SweaDev/ghostify/compare/v5.6.0...v5.7.0
 [5.6.0]: https://github.com/SweaDev/ghostify/compare/v5.5.0...v5.6.0
 [5.5.0]: https://github.com/SweaDev/ghostify/compare/v5.4.0...v5.5.0
 [5.4.0]: https://github.com/SweaDev/ghostify/compare/v5.3.0...v5.4.0
