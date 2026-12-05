@@ -66,7 +66,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T154
   Done: `bun run gen:glyphs` writes a compact table of emoji (names and keywords) and symbol-block characters (names); the table is committed.
 
-- [ ] T156: Glyph search
+- [x] T156: Glyph search
   Refs: specs/PLAN-v6.md L33
   Files: src/ui/glyph-search.ts, tests/glyph-search.test.ts
   Depends: T155
