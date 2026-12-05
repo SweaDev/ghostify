@@ -1,5 +1,4 @@
-/** The ghost button's glyph: Ghostify's ghost (recolorable) or the 👻 emoji. */
-export type Glyph = 'ghost' | 'emoji';
+import { type ButtonGlyph, EMOJI_GHOST, GHOST_GLYPH, isHex, normalizeGlyph } from './glyph';
 
 /** Hover animations (played while the button is shown); see `src/ui/button-motion.ts`. */
 export const HOVER_MOTIONS = ['none', 'pulse', 'spin'] as const;
@@ -17,7 +16,8 @@ export interface Shadow {
 
 /** How the floating ghost button looks; its structure (a glyph on a tile) never changes. */
 export interface ButtonStyle {
-  glyph: Glyph;
+  /** Its own glyph; tray buttons, pins and tabs may use it too (`button`). */
+  glyph: ButtonGlyph;
   /** Width and height in px. */
   size: number;
   /** Opacity while not hovered (hover shows it fully). */
@@ -57,7 +57,7 @@ export const LIMITS = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 export const DEFAULT_BUTTON_STYLE: ButtonStyle = {
-  glyph: 'ghost',
+  glyph: GHOST_GLYPH,
   size: 36,
   opacity: 1,
   radius: 50,
@@ -77,11 +77,8 @@ export const DEFAULT_BUTTON_STYLE: ButtonStyle = {
   aura: true,
 };
 
-const HEX = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
-
 /** A stored color if it is `#rrggbb(aa)` (lowercased), else the fallback. */
-export const color = (v: unknown, fallback: string) =>
-  typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : fallback;
+export const color = (v: unknown, fallback: string) => (isHex(v) ? v.toLowerCase() : fallback);
 
 export const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
@@ -103,7 +100,8 @@ export function normalizeStyle(v: unknown): ButtonStyle {
   const s = (v && typeof v === 'object' ? v : {}) as Partial<ButtonStyle>;
   const d = DEFAULT_BUTTON_STYLE;
   return {
-    glyph: s.glyph === 'emoji' ? 'emoji' : 'ghost',
+    // Before 5.6 the glyph was 'ghost' or 'emoji'.
+    glyph: (s.glyph as unknown) === 'emoji' ? EMOJI_GHOST : normalizeGlyph(s.glyph, d.glyph),
     size: Math.round(num(s.size, LIMITS.size, d.size)),
     opacity: num(s.opacity, LIMITS.opacity, d.opacity),
     radius: num(s.radius, LIMITS.radius, d.radius),
