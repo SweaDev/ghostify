@@ -402,7 +402,7 @@ function startFeed({
       const item = byElement.get(el);
       if (item) await perform(item, GHOSTIFY);
     },
-    tray: tray.map((a) => ({ id: a.id, label: a.label, hides: hidesItem(a) })),
+    tray: tray.map((a) => ({ id: a.id, label: a.label, hides: hidesItem(a), glyph: a.glyph })),
     async onAction(el, actionId) {
       const item = byElement.get(el);
       if (item) await perform(item, actionId);
