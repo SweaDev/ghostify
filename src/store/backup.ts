@@ -1,5 +1,7 @@
 import { storage } from 'wxt/utils/storage';
 import { db, type GhostItem, upgradeItem } from './db';
+import { rehomeOrphans } from './items';
+import { getSettings } from './settings';
 
 /** `data`: Ghostified items only. `full`: every table but secrets, plus sites and settings. */
 export type BackupKind = 'data' | 'full';
@@ -90,9 +92,15 @@ function rowsOf(b: Backup, name: string): Record<string, unknown>[] {
 /**
  * Applies a backup to the main database. Data backups merge by key (a row replaces an existing
  * one only when its `updatedAt` is newer); full backups replace every table but secrets, and
- * the sites and settings. Tables this version doesn't know are skipped.
+ * the sites and settings. Tables this version doesn't know are skipped. Items in a tab that the
+ * settings don't have (any more) move to Ghostified.
  */
 export async function applyBackup(b: Backup): Promise<void> {
+  await applyTables(b);
+  await rehomeOrphans((await getSettings()).tabs.list.map((t) => t.id));
+}
+
+async function applyTables(b: Backup): Promise<void> {
   if (b.kind === 'data') {
     const items = rowsOf(b, 'items');
     const kept = keyed('kept', b.tables.kept ?? []);
