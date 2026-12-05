@@ -7,6 +7,7 @@ export default defineAtomic({
   id: 'open-window',
   label: 'Open in a new window',
   description: 'Opens the item’s original page in a new window.',
+  opens: true,
   run: async (ctx) => {
     const url = safeUrl(ctx.item.url);
     if (url) await browser.windows.create({ url, focused: true });
