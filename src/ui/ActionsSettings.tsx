@@ -12,7 +12,7 @@ import {
   MAX_TRAY,
   type TopAction,
 } from '../store/actions';
-import { GHOST_GLYPH } from '../store/glyph';
+import { BUTTON, GHOST_GLYPH } from '../store/glyph';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
 import { type TabDef, targetTabs } from '../store/tabs';
@@ -379,6 +379,7 @@ export function ActionsSettings() {
                     id: `custom-${crypto.randomUUID().slice(0, 8)}`,
                     label: 'New action',
                     enabled: true,
+                    glyph: BUTTON,
                     steps: [{ atomic: 'hide', wait: true }],
                   },
                 ],
