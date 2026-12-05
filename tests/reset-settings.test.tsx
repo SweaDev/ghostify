@@ -30,6 +30,21 @@ describe('ResetSettings', () => {
     expect(await listSnapshots()).toHaveLength(0);
   });
 
+  it('Reset preferences keeps API keys, items and AI settings', async () => {
+    await storage.setItem('local:settings', { ui: { semantic: true }, ai: { enabled: true } });
+    window.confirm = () => true;
+    render(<ResetSettings />);
+    await click(screen.getByRole('button', { name: 'Reset preferences' }));
+    await screen.findByText(/Ghostify is reset/);
+    const s = await storage.getItem<{ ui: { semantic: boolean }; ai: { enabled: boolean } }>(
+      'local:settings',
+    );
+    expect(s?.ui.semantic).toBe(false);
+    expect(s?.ai.enabled).toBe(true);
+    expect(await db.secrets.count()).toBe(1);
+    expect(await db.items.count()).toBe(1);
+  });
+
   it('Reset settings keeps items; the snapshot list names the reset', async () => {
     window.confirm = () => true;
     render(
