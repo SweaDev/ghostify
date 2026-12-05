@@ -224,7 +224,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 30: Popup tabs in your order (v5.4.0)
 
-- [ ] T134: Tab settings
+- [x] T134: Tab settings
   Refs: specs/PLAN-v5.md L61 (F25)
   Files: src/store/tabs.ts, src/store/settings.ts, tests/tabs.test.ts
   Depends: T133
