@@ -4,6 +4,7 @@ import { art, BUTTON } from '@/src/store/glyph';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { INBOX, MAX_TABS, newTab } from '@/src/store/tabs';
+import { glyphSvg } from '@/src/ui/button-look';
 import { TabsSettings } from '@/src/ui/TabsSettings';
 
 afterEach(cleanup);
@@ -144,6 +145,14 @@ describe('Settings → Tabs', () => {
     await vi.waitFor(async () => expect((await saved()).inboxGlyph).toEqual(art('star')));
     await click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByLabelText('Ghostified glyph: Same as ghost button')).toBeTruthy();
+    // The popup preview shows the new Inbox glyph.
+    const inboxSlot = popup().getByRole('img', { name: 'Popup tabs preview' }).children[0];
+    expect(inboxSlot?.querySelector('.glyph svg')?.innerHTML).toBe(
+      document
+        .createRange()
+        .createContextualFragment(glyphSvg(art('star')))
+        .querySelector('svg')?.innerHTML,
+    );
     await click(screen.getByLabelText('Viewed glyph: Eye'));
     await click(screen.getByRole('button', { name: 'Heart' }));
     await vi.waitFor(async () =>
