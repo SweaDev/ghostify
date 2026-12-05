@@ -1,5 +1,6 @@
 import { DEFAULT_ACTIONS } from '../store/actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
@@ -113,6 +114,8 @@ export interface TrayAction {
   label: string;
   /** It hides the item (the item mists away); else the item stays. */
   hides: boolean;
+  /** What the button shows; the ghost button's glyph when unset. */
+  glyph?: Glyph;
 }
 
 export interface GhostButtonOptions {
@@ -200,7 +203,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     b.dataset.action = a.id;
     b.setAttribute('role', 'menuitem');
     b.setAttribute('aria-label', a.label);
-    b.innerHTML = glyphSvg(look.glyph);
+    b.innerHTML = glyphSvg(resolveGlyph(a.glyph ?? BUTTON, look.glyph));
     slot.append(lbl, b);
     tray.append(slot);
     reveal.add(slot, b);
