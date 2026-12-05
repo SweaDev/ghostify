@@ -3,7 +3,9 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { App } from '@/entrypoints/popup/App';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
+import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
 import { getShowHidden } from '@/src/store/show-hidden';
+import { normalizeTabs } from '@/src/store/tabs';
 import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
 
 const draft = (id: string) => ({
@@ -28,7 +30,10 @@ async function seed() {
 const titles = () => screen.queryAllByRole('link').map((l) => l.textContent);
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 
-beforeEach(() => db.items.clear());
+beforeEach(async () => {
+  await db.items.clear();
+  await saveSettings(DEFAULT_SETTINGS);
+});
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -80,6 +85,44 @@ describe('popup', () => {
     // Back on a main tab, the slot says More again.
     fireEvent.click(tab(/Inbox/));
     expect(screen.getByRole('button', { name: 'More: more lists' })).toBeTruthy();
+  });
+
+  it('follows the tab settings: order, names, Inbox moved, and More only when needed', async () => {
+    await seed();
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      tabs: normalizeTabs({
+        list: [{ id: 'later', label: 'Read it this weekend' }],
+        popup: ['later', 'bookmark', 'inbox', 'viewed'],
+      }),
+    });
+    render(<App />);
+    // It opens on its first tab, which is cut to fit, with its full name on hover.
+    await vi.waitFor(() =>
+      expect(tab(/Read it this weekend/).getAttribute('aria-selected')).toBe('true'),
+    );
+    expect(tab(/Read it this weekend/).textContent).toContain('Read it t…');
+    expect(tab(/Read it this weekend/).getAttribute('title')).toBe('Read it this weekend');
+    await vi.waitFor(() => expect(titles()).toEqual(['Post a', 'Post b']));
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('title') ?? t.textContent)).toEqual(
+      [
+        'Read it this weekend',
+        expect.stringContaining('Bookmarked'),
+        expect.stringContaining('Inbox'),
+      ],
+    );
+    fireEvent.click(screen.getByRole('button', { name: /more lists/ }));
+    expect(screen.getAllByRole('menuitemradio').map((b) => b.textContent)).toEqual(['Viewed0']);
+    cleanup();
+    // Three tabs or fewer: no More; Inbox turned off.
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      tabs: normalizeTabs({ popup: ['ghost', 'bookmark'] }),
+    });
+    render(<App />);
+    await vi.waitFor(() => expect(tab(/Ghostified/).getAttribute('aria-selected')).toBe('true'));
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /more lists/ })).toBeNull();
   });
 
   it('shows each tab’s empty state', async () => {
