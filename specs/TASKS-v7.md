@@ -62,7 +62,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T172
   Done: Download preferences backup saves `ghostify-preferences-<time>.json` and Restore from file takes it back; the Factory reset card offers Reset preferences; tests pass.
 
-- [ ] T174: Docs and version 7.1.0
+- [x] T174: Docs and version 7.1.0
   Refs: specs/PLAN-v7.md L45
   Files: CHANGELOG.md, README.md, AGENTS.md, package.json, scripts/release-tags.txt
   Depends: T173
