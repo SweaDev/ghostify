@@ -49,3 +49,4 @@ ButtonStyle.glyph: ButtonGlyph;                            // was 'ghost' | 'emo
 - G3: In the app, `art:ghost` keeps the coloured sticker the app already shows; other drawn glyphs use `currentColor` with a surface-coloured face, like the line icons they replace.
 - G4: Pins and undo buttons show the glyph of the action that was taken, since they stand for it.
 - G5: A `char` is written into page DOM (the tray's shadow root), so it is limited to one grapheme and escaped; colours are validated hex, so inline style overrides are safe.
+- G6: The Show hidden undo button names the item's list, not an action, so it shows that tab's glyph (`tabGlyph`); a pin shows its action's.
