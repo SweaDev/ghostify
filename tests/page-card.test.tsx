@@ -109,6 +109,17 @@ describe('PageCardView', () => {
     expect(screen.getAllByRole('menuitem').map((b) => b.textContent)).toEqual(['Snooze']);
   });
 
+  it('shows each action’s glyph, Ghostify’s as the ghost button’s', () => {
+    render(<Card />);
+    const svgOf = (name: RegExp) => button(name).querySelector('.glyph svg');
+    expect(svgOf(/^Bookmark$/)?.innerHTML).toContain('g-body');
+    expect(svgOf(/^Later$/)?.innerHTML).toContain('<circle cx="12" cy="12" r="9.2"');
+    // The default look's ghost stays the sticker.
+    expect(button(/^Ghostify$/).querySelector('img')).toBeTruthy();
+    fireEvent.click(more());
+    expect(menuItem(/Snooze/).querySelector('.glyph svg')).toBeTruthy();
+  });
+
   it('runs an action, fills its button and moves to another', async () => {
     render(<Card />);
     fireEvent.click(button(/^Bookmark$/));
