@@ -2,12 +2,15 @@ import { Dexie, type EntityTable } from 'dexie';
 import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
 import type { View } from '../sites/model';
 
-export type ItemState = 'ghost' | 'bookmark' | 'later' | 'snoozed' | 'viewed';
+/** The built-in lists. */
+export type BuiltinState = 'ghost' | 'bookmark' | 'later' | 'snoozed' | 'viewed';
+/** The list an item is in: a built-in one, or a tab of the user's own (`tab-…`). */
+export type ItemState = BuiltinState | `tab-${string}`;
 
 /** What a page saved from the popup is (feedgrab `describePageItem`): a feed, an item of one, or neither. */
 export type PageRole = 'item' | 'feed' | 'page';
 
-export const ITEM_STATES: readonly ItemState[] = [
+export const ITEM_STATES: readonly BuiltinState[] = [
   'ghost',
   'bookmark',
   'later',
