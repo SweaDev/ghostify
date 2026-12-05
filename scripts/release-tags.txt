@@ -33,3 +33,4 @@ v5.2.1 3c9a46ac3e08a4311dcfbd561ac28f1e665d5c39 v5.2.1: with Show hidden on, the
 v5.3.0 7dbe2a7d0841587ecb71ed46685e9e6b1daeedcd v5.3.0: the popup's page buttons from any action, three then More, in your order; Ghostify in the tray; one default order: Bookmark, Ghostify, Later, Snooze
 v5.4.0 3e69e9243942890dc2005dc87ea0329b7f041f4c v5.4.0: the popup's tabs in your order in Settings → Tabs (Inbox too), three then More, and your names for the lists
 v5.5.0 8768b71ad1ef6b522b8730e886cc1d82e47fb017 v5.5.0: tabs of your own in Settings → Tabs, filled by an action's Add to a tab step; deleting one moves its posts
+v5.6.0 e879d5045aceb12e605e6a7484a16dca3d3a9906 v5.6.0: each action's own glyph on the tray and pins (bookmark, bookmark with an eye, clock, alarm clock, eye), sixteen drawn glyphs for the ghost button
