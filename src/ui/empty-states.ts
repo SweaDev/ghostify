@@ -30,3 +30,10 @@ export const EMPTY: Record<View, { title: string; hint: string }> = {
     hint: 'Long-press the ghost on a post and pick View to open it and keep it here.',
   },
 };
+
+/** What an empty list says; a list of the user's own is named by its tab. */
+export const emptyFor = (view: string, label: string): { title: string; hint: string } =>
+  (EMPTY as Record<string, { title: string; hint: string }>)[view] ?? {
+    title: `Nothing in ${label} yet`,
+    hint: `Actions that add to ${label} keep posts here.`,
+  };
