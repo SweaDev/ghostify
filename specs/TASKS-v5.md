@@ -274,9 +274,9 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T140
   Done: custom tabs are kept (bounded count), `newTab` makes one, `deleteTab` drops it from the popup and points add-to-tab steps at the chosen tab; tests pass.
 
-- [ ] T142: add-to-tab fills any tab
+- [x] T142: add-to-tab fills any tab
   Refs: specs/PLAN-v5.md L62 (F26)
-  Files: src/actions/define.ts, src/actions/registry.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/README.md, src/ui/ActionsSettings.tsx, tests/actions/add-to-tab.test.ts
+  Files: src/actions/define.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/README.md, src/ui/ActionsSettings.tsx, tests/actions/add-to-tab.test.ts, tests/actions-settings-ui.test.tsx
   Depends: T141
   Done: the step's tab param lists the tabs in settings (not Snoozed) and a custom tab is filled; an unknown tab falls back to Ghostified; tests pass.
 
