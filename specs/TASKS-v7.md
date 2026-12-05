@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T165
   Done: Download settings backup saves `ghostify-settings-<time>.json`; Restore from file takes data, settings and snapshot files with a confirm text per kind; tests pass.
 
-- [ ] T167: Docs and version 6.1.0
+- [x] T167: Docs and version 6.1.0
   Refs: specs/PLAN-v7.md L33
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt, AGENTS.md
   Depends: T166
