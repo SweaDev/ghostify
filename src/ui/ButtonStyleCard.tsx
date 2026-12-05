@@ -11,6 +11,7 @@ import {
   LIMITS,
   type Shadow,
 } from '../store/button-style';
+import { EMOJI_GHOST, GHOST_GLYPH } from '../store/glyph';
 import type { Settings } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
 import { CLICK, clickMs, HOVER } from './button-motion';
@@ -26,7 +27,7 @@ export function ButtonPreview(props: { style: ButtonStyle; className?: string })
     <span
       className={`gb inline-block shrink-0 ${props.className ?? ''}`}
       style={styleVars(props.style) as CSSProperties}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant SVG from ghost-art
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: glyphSvg escapes a character glyph
       dangerouslySetInnerHTML={{ __html: glyphSvg(props.style.glyph) }}
     />
   );
@@ -220,7 +221,7 @@ export function ButtonStyleCard(props: {
   const onChange = (s: ButtonStyle) => (site ? setOverride(s) : setUi({ buttonStyle: s }));
   const set = (p: Partial<ButtonStyle>) => onChange({ ...value, ...p });
   const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_BUTTON_STYLE);
-  const emoji = value.glyph === 'emoji';
+  const char = value.glyph.kind === 'char';
   return (
     <div className={card}>
       <style>{BUTTON_CSS}</style>
@@ -286,8 +287,10 @@ export function ButtonStyleCard(props: {
               </label>
               <select
                 id={glyphId}
-                value={value.glyph}
-                onChange={(e) => set({ glyph: e.target.value as ButtonStyle['glyph'] })}
+                value={char ? 'emoji' : 'ghost'}
+                onChange={(e) =>
+                  set({ glyph: e.target.value === 'emoji' ? EMOJI_GHOST : GHOST_GLYPH })
+                }
                 className={field}
               >
                 <option value="ghost">Ghost</option>
@@ -351,13 +354,13 @@ export function ButtonStyleCard(props: {
           <Group title="Ghost and border">
             <ColorField
               label="Ghost"
-              disabled={emoji}
+              disabled={char}
               value={value.icon}
               onChange={(icon) => set({ icon })}
             />
             <ColorField
               label="Face"
-              disabled={emoji}
+              disabled={char}
               value={value.face}
               onChange={(face) => set({ face })}
             />
