@@ -177,3 +177,123 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T125
   Done: CHANGELOG 5.2.1 and links; README Latest; version 5.2.1; build rule 5 from a clean state; tag v5.2.1 (listed in release-tags.txt).
+
+## Phase 29: Page buttons and tray in one order (v5.3.0)
+
+- [ ] T127: Page actions, a shared default order, Ghostify in trays
+  Refs: specs/PLAN-v5.md L58 (F22)
+  Files: src/store/actions.ts, tests/actions-settings.test.ts
+  Depends: T126
+  Done: `actions.page` and `actions.tray` default to Bookmark, Ghostify, Later, Snooze; `pageFor` gives the enabled page actions; trays may hold Ghostify; a stored tray equal to the old default becomes the new one only when `page` is missing; tests pass.
+
+- [ ] T128: Steps that open the item skip an open page
+  Refs: specs/PLAN-v5.md L59 (F23)
+  Files: src/actions/define.ts, src/actions/atomic/open-link.ts, src/actions/atomic/open-tab.ts, src/actions/atomic/open-window.ts, src/actions/run.ts, tests/action-run.test.ts
+  Depends: T127
+  Done: with `openPage`, steps flagged `opens` don't run and the others do; tests pass.
+
+- [ ] T129: A picked snooze time
+  Refs: specs/PLAN-v5.md L59 (F23)
+  Files: src/actions/define.ts, src/actions/atomic/snooze.ts, src/actions/run.ts, tests/actions/snooze.test.ts
+  Depends: T128
+  Done: `ctx.snoozeUntil` replaces the snooze step's days; tests pass.
+
+- [ ] T130: savePage runs an action
+  Refs: specs/PLAN-v5.md L59 (F23)
+  Files: src/messaging.ts, src/background/guard.ts, src/background/page.ts, src/background/handlers.ts, tests/save-page.test.ts, tests/guard.test.ts
+  Depends: T129
+  Done: the page is stored once, its article written, then the action runs with `openPage`; an unknown or disabled action is refused; tests pass.
+
+- [ ] T131: The page card shows the page actions as three and More
+  Refs: specs/PLAN-v5.md L60 (F24)
+  Files: src/ui/short-label.ts, src/ui/SnoozeMenu.tsx, src/ui/PageCard.tsx, tests/short-label.test.ts, tests/page-card.test.tsx
+  Depends: T130
+  Done: by default the card shows Bookmark, Ghostify, Later and More (Snooze, with its times); a custom action runs; a long name is cut with its full name as the tooltip; the pressed button removes the page with Undo; tests pass.
+
+- [ ] T132: Popup buttons in Settings → Actions
+  Refs: specs/PLAN-v5.md L58, L60 (F22, F24)
+  Files: src/ui/OrderList.tsx, src/ui/ActionsSettings.tsx, tests/actions-settings-ui.test.tsx
+  Depends: T131
+  Done: one ordered-list editor serves the popup buttons and the trays (move, add, remove); Ghostify can be added to a tray; deleting an action drops it from both; tests pass.
+
+- [ ] T133: Docs and version 5.3.0
+  Refs: specs/PLAN-v5.md L58-60 (F22-F24)
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T132
+  Done: CHANGELOG 5.3.0 and links; README Updates and Latest; version 5.3.0; build rule 5 from a clean state; tag v5.3.0 (listed in release-tags.txt).
+
+## Phase 30: Popup tabs in your order (v5.4.0)
+
+- [ ] T134: Tab settings
+  Refs: specs/PLAN-v5.md L61 (F25)
+  Files: src/store/tabs.ts, src/store/settings.ts, tests/tabs.test.ts
+  Depends: T133
+  Done: `tabs` defaults to the built-in tabs with the popup order Inbox, Bookmarked, Ghostified, Later, Snoozed; bad, unknown and duplicate entries are dropped, missing built-ins come back, labels are bounded; tests pass.
+
+- [ ] T135: Tab names from settings
+  Refs: specs/PLAN-v5.md L61 (F25)
+  Files: src/ui/empty-states.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts
+  Depends: T134
+  Done: a renamed tab shows its name in empty states and on Show hidden labels; tests pass.
+
+- [ ] T136: The popup's tab bar follows the settings
+  Refs: specs/PLAN-v5.md L60-61 (F24, F25)
+  Files: src/ui/TabIcon.tsx, src/ui/PopupTabs.tsx, entrypoints/popup/App.tsx, tests/popup.test.tsx
+  Depends: T135
+  Done: by default the bar shows Inbox, Bookmarked, Ghostified and More (Later, Snoozed); a moved or turned-off Inbox follows; the popup opens on the first tab; long names are cut with a tooltip; tests pass.
+
+- [ ] T137: The Ghostify page's tabs follow the popup's order
+  Refs: specs/PLAN-v5.md L61 (F25)
+  Files: src/ui/Dashboard.tsx, tests/dashboard.test.tsx
+  Depends: T136
+  Done: the page lists the popup's tabs in order, then the rest, with their names; tests pass.
+
+- [ ] T138: Settings → Tabs
+  Refs: specs/PLAN-v5.md L61 (F25)
+  Files: src/ui/TabsSettings.tsx, entrypoints/options/App.tsx, tests/tabs-settings.test.tsx
+  Depends: T137
+  Done: the popup's tabs are ordered, added and removed (Inbox too); built-in tabs are renamed and reset; tests pass.
+
+- [ ] T139: Docs and version 5.4.0
+  Refs: specs/PLAN-v5.md L61 (F25)
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T138
+  Done: CHANGELOG 5.4.0 and links; README Updates and Latest; version 5.4.0; build rule 5 from a clean state; tag v5.4.0 (listed in release-tags.txt).
+
+## Phase 31: Your own tabs (v5.5.0)
+
+- [ ] T140: Items in custom tabs
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: src/store/db.ts, src/store/items.ts, src/store/rekey.ts, src/ui/ActionMenu.tsx, tests/items.test.ts
+  Depends: T139
+  Done: an item's state may be a custom tab id; counts cover every tab; `moveState` and `rehomeOrphans` move items between tabs; the current action of an item in a custom tab is the action that fills it; tests pass.
+
+- [ ] T141: Custom tabs in settings
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: src/store/tabs.ts, tests/tabs.test.ts
+  Depends: T140
+  Done: custom tabs are kept (bounded count), `newTab` makes one, `deleteTab` drops it from the popup and points add-to-tab steps at the chosen tab; tests pass.
+
+- [ ] T142: add-to-tab fills any tab
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: src/actions/define.ts, src/actions/registry.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/README.md, src/ui/ActionsSettings.tsx, tests/actions/add-to-tab.test.ts
+  Depends: T141
+  Done: the step's tab param lists the tabs in settings (not Snoozed) and a custom tab is filled; an unknown tab falls back to Ghostified; tests pass.
+
+- [ ] T143: Create and delete tabs in Settings → Tabs
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: src/ui/TabsSettings.tsx, tests/tabs-settings.test.tsx
+  Depends: T142
+  Done: a new tab is named and added to the popup; deleting one asks where its items go (default Ghostified) and moves them; tests pass.
+
+- [ ] T144: Items of missing tabs after a backup import
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: src/store/backup.ts, tests/backup.test.ts
+  Depends: T143
+  Done: imported items whose tab isn't in settings move to Ghostified; tests pass.
+
+- [ ] T145: Docs and version 5.5.0
+  Refs: specs/PLAN-v5.md L62 (F26)
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T144
+  Done: CHANGELOG 5.5.0 and links; README Updates and Latest; version 5.5.0; build rule 5 from a clean state; tag v5.5.0 (listed in release-tags.txt).
