@@ -16,7 +16,7 @@ describe('veil', () => {
   it('covers each item in its own layer, labelled with its list', () => {
     const { a, b } = setup();
     const v = veil(document);
-    v.set([{ el: a, state: 'later' }, { el: b }]);
+    v.set([{ el: a, list: 'Later' }, { el: b }]);
     expect(rootOf(a)?.querySelector('.hl-label')?.textContent).toBe('Later');
     expect(rootOf(b)?.querySelector('.hl-label')?.textContent).toBe('Ghostified');
     expect(slotOf(a)).toBeFalsy();
@@ -35,7 +35,7 @@ describe('veil', () => {
     const v = veil(document, {
       placement: { corner: 'bottom-left', vertical: 20, horizontal: 12 },
     });
-    v.set([{ el: a, state: 'snoozed', undo: { label: 'Snoozed', onClick } }], false);
+    v.set([{ el: a, list: 'Snoozed', undo: { label: 'Snoozed', onClick } }], false);
     const slot = slotOf(a) as HTMLElement;
     expect(rootOf(a)?.querySelector('.hl-label')).toBeNull();
     expect(slot.style.getPropertyValue('bottom')).toBe('20px');
