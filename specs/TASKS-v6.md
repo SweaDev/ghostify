@@ -116,7 +116,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T162
   Done: action menus, the page card, the bulk bar, Settings lists and the tab bars show the action's or tab's glyph; tests pass.
 
-- [ ] T164: Docs and version 6.0.0
+- [x] T164: Docs and version 6.0.0
   Refs: specs/PLAN-v6.md L44
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt, AGENTS.md
   Depends: T163
