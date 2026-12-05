@@ -35,6 +35,8 @@ export interface RunOptions {
   tabId?: number;
   /** The item is the page open in the active tab (the popup): steps that open it are skipped. */
   openPage?: boolean;
+  /** A snooze end the user picked, for snooze steps. */
+  snoozeUntil?: number;
 }
 
 const UNDO_MS = 60_000;
@@ -80,6 +82,7 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
     settings: o.settings,
     now,
     tabId: o.tabId,
+    snoozeUntil: o.snoozeUntil,
     services: o.services,
     patch: async (p) => {
       ctx.item = await patchItem(key, p, now);
