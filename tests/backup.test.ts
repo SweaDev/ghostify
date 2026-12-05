@@ -2,7 +2,8 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { storage } from 'wxt/utils/storage';
 import { applyBackup, createBackup, parseBackup } from '@/src/store/backup';
 import { db } from '@/src/store/db';
-import { ghostify } from '@/src/store/items';
+import { ghostify, setState } from '@/src/store/items';
+import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
 import {
   deleteSnapshot,
   getSnapshot,
@@ -11,6 +12,7 @@ import {
   restoreBackup,
   takeSnapshot,
 } from '@/src/store/snapshots';
+import { newTab } from '@/src/store/tabs';
 
 const draft = (id: string) => ({
   id,
@@ -83,6 +85,19 @@ describe('backups', () => {
     expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
     expect(await storage.getItem('local:sites')).toBeNull();
     expect(await db.secrets.get('openai')).toBeDefined();
+  });
+
+  it('moves items of tabs the settings no longer have to Ghostified', async () => {
+    const { tabs, id } = newTab(DEFAULT_SETTINGS.tabs, 'Recipes');
+    await saveSettings({ ...DEFAULT_SETTINGS, tabs });
+    for (const k of ['a', 'b']) await ghostify(draft(k), 1);
+    await setState('dev.to:a', id);
+    await setState('dev.to:b', 'tab-gone');
+    const b = await createBackup('data', 5);
+    await db.items.clear();
+    await applyBackup(b);
+    expect((await db.items.get('dev.to:a'))?.state).toBe(id);
+    expect((await db.items.get('dev.to:b'))?.state).toBe('ghost');
   });
 
   it('rejects files that are not Ghostify backups or carry secrets', () => {
