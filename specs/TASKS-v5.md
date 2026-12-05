@@ -254,7 +254,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T137
   Done: the popup's tabs are ordered, added and removed (Inbox too); built-in tabs are renamed and reset; tests pass.
 
-- [ ] T139: Docs and version 5.4.0
+- [x] T139: Docs and version 5.4.0
   Refs: specs/PLAN-v5.md L61 (F25)
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T138
