@@ -5,6 +5,7 @@ import { sendMessage } from '../messaging';
 import { pageFor, type TopAction } from '../store/actions';
 import { db, type GhostItem, type ItemState } from '../store/db';
 import { restore, snapshot, unghost } from '../store/items';
+import { DEFAULT_TABS, type TabSettings, tabLabel } from '../store/tabs';
 import { ActionIcon, currentAction } from './ActionMenu';
 import { GhostIcon } from './GhostIcon';
 import { KIND_INFO } from './kinds';
@@ -19,15 +20,6 @@ import { useSettings } from './useSettings';
 import { useThumb } from './useThumb';
 
 type Toast = ReturnType<typeof useToast>;
-
-/** A list's name, for a saved page's button and the toasts. */
-const LIST: Record<ItemState, string> = {
-  bookmark: 'Bookmarked',
-  ghost: 'Ghostified',
-  later: 'Later',
-  snoozed: 'Snoozed',
-  viewed: 'Viewed',
-};
 
 /** Buttons in the card's row; past them the last slot is More. */
 const SLOTS = 4;
@@ -50,6 +42,7 @@ export function PageCard({ toast }: { toast: Toast }) {
       favIconUrl={favIconUrl}
       captureOffline={settings.page.captureOffline}
       actions={pageFor(settings.actions)}
+      tabs={settings.tabs}
       toast={toast}
     />
   );
@@ -85,9 +78,12 @@ export function PageCardView(props: {
   favIconUrl?: string;
   captureOffline: boolean;
   actions: TopAction[];
+  /** The lists' names. */
+  tabs?: TabSettings;
   toast: Toast;
 }) {
   const { page, item, actions, toast } = props;
+  const listName = (s: ItemState) => tabLabel(props.tabs ?? DEFAULT_TABS, s);
   const [offline, setOffline] = useState<boolean>();
   const capture = offline ?? props.captureOffline;
   const d = page.draft;
@@ -99,8 +95,8 @@ export function PageCardView(props: {
   const kind = item?.kind ?? d.kind;
   const chip = ROLE_CHIP[page.role];
 
-  const current = item && currentAction(item);
-  const list = item ? LIST[item.state] : '';
+  const current = item && currentAction(item, actions);
+  const list = item ? listName(item.state) : '';
   const until = item?.state === 'snoozed' ? item.snoozeUntil : undefined;
   const where = until ? `Snoozed until ${snoozeTime.format(until)}` : `In ${list}`;
   const shown = actions.slice(0, actions.length < SLOTS ? actions.length : SLOTS - 1);
@@ -119,7 +115,9 @@ export function PageCardView(props: {
         article: capture ? page.article() : undefined,
       });
       toast.show(
-        r.item ? `${item ? 'Moved' : 'Saved'} to ${LIST[r.item.state]}.` : `Removed from ${list}.`,
+        r.item
+          ? `${item ? 'Moved' : 'Saved'} to ${listName(r.item.state)}.`
+          : `Removed from ${list}.`,
         { label: 'Undo', run: () => void (before ? restore(before) : unghost(r.key)) },
       );
     } catch (e) {
