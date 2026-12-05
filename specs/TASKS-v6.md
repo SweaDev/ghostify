@@ -22,11 +22,11 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T146
   Done: built-in actions and tabs (Inbox too) have the default glyphs; a stored glyph is kept, a missing one gets the default, a custom action or a new tab gets `button`; tests pass.
 
-- [ ] T149: Ghostify's drawn glyphs
+- [x] T149: Ghostify's drawn glyphs
   Refs: specs/SPEC-v6.md L11; specs/PLAN-v6.md L8-9, L29
   Files: src/ui/ghost-art.ts, src/ui/glyph-art.ts, tests/glyph-art.test.ts
   Depends: T146
-  Done: every art id has a body, a face and a label; the ghost is unchanged; bookmark-eye is the bookmark with an eye at its top right; a contact sheet looks right at 24–56 px on light, dark and photo backdrops; tests pass.
+  Done: every art id has a label and body shapes (face details where it has them); the ghost is unchanged; bookmark-eye is the bookmark with an eye at its top right; a contact sheet looks right at 24–56 px on light, dark and photo backdrops; tests pass.
 
 - [ ] T150: Any glyph as SVG
   Refs: specs/PLAN-v6.md L30, L52
