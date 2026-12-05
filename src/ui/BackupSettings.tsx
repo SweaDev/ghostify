@@ -16,6 +16,7 @@ const REASONS: Record<SnapshotMeta['reason'], string> = {
   manual: 'Taken by you',
   'before-restore': 'Before a restore',
   'before-rekey': 'Before updating item links',
+  'before-reset': 'Before a factory reset',
 };
 
 const stamp = (ts: number) => new Date(ts).toISOString().slice(0, 16).replace(':', '');
