@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-12-05
+### Added
+- Preferences backups, restore and a Reset preferences option in Settings → General, for looks, which buttons and tabs show and in what order, and their names and glyphs, apart from sites and other settings.
+
 ## [7.0.0] - 2026-12-05
 ### Added
 - Ghostify 7: factory reset in Settings → General, for settings only (sites, settings, preferences, API keys) or settings and data, after a snapshot that can undo it.
@@ -428,7 +432,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.1.0...HEAD
+[7.1.0]: https://github.com/SweaDev/ghostify/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/SweaDev/ghostify/compare/v6.1.0...v7.0.0
 [6.1.0]: https://github.com/SweaDev/ghostify/compare/v6.0.0...v6.1.0
 [6.0.0]: https://github.com/SweaDev/ghostify/compare/v5.7.0...v6.0.0
