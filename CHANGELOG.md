@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-05
+### Added
+- Settings → General → Backups downloads a settings backup (sites, settings and preferences, never API keys), and Restore from file takes it back.
+### Changed
+- Snapshots also keep the Grab panel's dock, Show hidden and AI paused.
+### Fixed
+- After a restore, built-in sites get this version's feeds and pages at once, not at the next browser start.
+
 ## [6.0.0] - 2026-12-05
 ### Added
 - Ghostify 6: the popup's tabs, the page card's buttons, action menus, the bulk bar and the Ghostify page's tabs show each action's and tab's glyph.
@@ -416,7 +424,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v6.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v6.1.0...HEAD
+[6.1.0]: https://github.com/SweaDev/ghostify/compare/v6.0.0...v6.1.0
 [6.0.0]: https://github.com/SweaDev/ghostify/compare/v5.7.0...v6.0.0
 [5.7.0]: https://github.com/SweaDev/ghostify/compare/v5.6.0...v5.7.0
 [5.6.0]: https://github.com/SweaDev/ghostify/compare/v5.5.0...v5.6.0
