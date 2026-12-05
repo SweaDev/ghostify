@@ -1,7 +1,6 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
 import { HIGHLIGHT_CSS, undoSide, veilVars } from '../sites/highlight';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
-import type { ItemState } from '../store/db';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
@@ -14,15 +13,6 @@ import {
   styleVars,
 } from '../ui/button-look';
 import { buttonInset } from './ghost-button';
-
-/** The veil's label for each list a hidden item can be in. */
-export const STATE_LABEL: Record<ItemState, string> = {
-  ghost: 'Ghostified',
-  bookmark: 'Bookmarked',
-  later: 'Later',
-  snoozed: 'Snoozed',
-  viewed: 'Viewed',
-};
 
 const PICKING_ATTR = 'data-ghostify-picking';
 const PICKING_EVENT = 'ghostify:picking';
@@ -48,7 +38,8 @@ export function onPicking(doc: Document, cb: (active: boolean) => void): () => v
 /** A veiled item; with `undo`, it gets a button at the ghost button's spot that runs it. */
 export interface VeilItem {
   el: Element;
-  state?: ItemState;
+  /** The name of the item's list (unset: Ghostified). */
+  list?: string;
   undo?: { label: string; onClick(): void };
 }
 
@@ -162,8 +153,8 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           layers.delete(el);
           undos.delete(el);
         }
-      for (const { el, state, undo } of items) {
-        const text = labelled ? STATE_LABEL[state ?? 'ghost'] : undefined;
+      for (const { el, list, undo } of items) {
+        const text = labelled ? (list ?? 'Ghostified') : undefined;
         const key = `${text ?? ''}|${undo ? `undo:${undo.label}` : ''}`;
         if (undo) undos.set(el, undo.onClick);
         else undos.delete(el);
