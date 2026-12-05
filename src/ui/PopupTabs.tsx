@@ -1,5 +1,6 @@
 import { ChevronDown, Ellipsis } from 'lucide-react';
 import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { shortLabel } from './short-label';
 
 export interface PopupTab<K extends string> {
   key: K;
@@ -9,8 +10,9 @@ export interface PopupTab<K extends string> {
 }
 
 /**
- * The popup's tabs: icon over label, with a count badge, underlined when active. The last slot is
- * a menu of more lists; while one of them is shown, the slot shows it (its icon and name).
+ * The popup's tabs: icon over label, with a count badge, underlined when active. With `more`, the
+ * last slot is a menu of more lists; while one of them is shown, the slot shows it (its icon and
+ * name). A name too long for a slot is cut, with the full name on hover.
  */
 export function PopupTabs<K extends string>(props: {
   tabs: PopupTab<K>[];
@@ -73,12 +75,14 @@ export function PopupTabs<K extends string>(props: {
           <Slot key={t.key} tab={t} on={t.key === props.active} onClick={() => choose(t.key)} />
         ))}
       </div>
-      <Slot
-        tab={picked ?? { key: 'more' as K, label: 'More', Icon: Ellipsis }}
-        on={!!picked}
-        menu={open}
-        onClick={() => setOpen(!open)}
-      />
+      {props.more.length > 0 && (
+        <Slot
+          tab={picked ?? { key: 'more' as K, label: 'More', Icon: Ellipsis }}
+          on={!!picked}
+          menu={open}
+          onClick={() => setOpen(!open)}
+        />
+      )}
       {open && (
         <div
           role="menu"
@@ -95,7 +99,9 @@ export function PopupTabs<K extends string>(props: {
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 aria-checked:bg-ghost-50 aria-checked:text-ghost-700 dark:text-zinc-300 dark:aria-checked:bg-ghost-900/50 dark:aria-checked:text-ghost-200 dark:hover:bg-zinc-800"
             >
               <t.Icon className="size-4 text-zinc-400" />
-              <span className="flex-1">{t.label}</span>
+              <span className="min-w-0 flex-1 truncate" title={t.label}>
+                {t.label}
+              </span>
               {t.count !== undefined && (
                 <span className="text-xs text-zinc-500 tabular-nums">{t.count}</span>
               )}
@@ -116,6 +122,7 @@ function Slot<K extends string>(props: {
 }) {
   const { tab, on } = props;
   const isMenu = props.menu !== undefined;
+  const name = shortLabel(tab.label);
   return (
     <button
       type="button"
@@ -123,10 +130,11 @@ function Slot<K extends string>(props: {
       {...(isMenu
         ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': props.menu }
         : { role: 'tab', 'aria-selected': on })}
-      aria-label={isMenu ? `${tab.label}: more lists` : undefined}
+      aria-label={isMenu ? `${tab.label}: more lists` : name.title}
+      title={name.title}
       tabIndex={isMenu || on ? 0 : -1}
       onClick={props.onClick}
-      className={`flex flex-1 flex-col items-center gap-0.5 border-b-2 pt-2 pb-1.5 text-xs transition focus-visible:outline-2 focus-visible:outline-ghost-500 focus-visible:-outline-offset-2 ${
+      className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-b-2 pt-2 pb-1.5 text-xs transition focus-visible:outline-2 focus-visible:outline-ghost-500 focus-visible:-outline-offset-2 ${
         on
           ? 'border-ghost-500 font-semibold text-ghost-700 dark:text-ghost-200'
           : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -146,8 +154,8 @@ function Slot<K extends string>(props: {
           </span>
         )}
       </span>
-      <span className="flex items-center gap-0.5">
-        {tab.label}
+      <span className="flex max-w-full items-center gap-0.5 whitespace-nowrap">
+        {name.text}
         {isMenu && <ChevronDown className="size-3" />}
       </span>
     </button>
