@@ -3,6 +3,7 @@ import type { ActionServices } from '@/src/actions/define';
 import { runAction, undoAction, unghostItem } from '@/src/actions/run';
 import { normalizeActions } from '@/src/store/actions';
 import { db, type GhostDraft } from '@/src/store/db';
+import { BUTTON } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS, type Settings } from '@/src/store/settings';
 
 const draft: GhostDraft = {
@@ -114,6 +115,7 @@ describe('action runner', () => {
           id: 'mine',
           label: 'Mine',
           enabled: true,
+          glyph: BUTTON,
           steps: [
             { atomic: 'ai-summarize', wait: false },
             { atomic: 'nope', wait: true },
