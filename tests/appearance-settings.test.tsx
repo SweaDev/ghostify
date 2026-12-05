@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
+import { EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
@@ -142,6 +143,16 @@ describe('appearance settings', () => {
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.buttonStyle).toEqual(DEFAULT_BUTTON_STYLE),
     );
+  });
+
+  it('picks the 👻 emoji glyph, which has no face color', async () => {
+    render(<AppearanceSettings />);
+    fireEvent.change(await screen.findByLabelText('Glyph'), { target: { value: 'emoji' } });
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle.glyph).toEqual(EMOJI_GHOST),
+    );
+    const fig = await screen.findByRole('figure', { name: 'Light page' });
+    await vi.waitFor(() => expect(fig.querySelector('.gb svg text')?.textContent).toBe('👻'));
   });
 
   it('picks animations and the item mist, and previews them', async () => {
