@@ -104,8 +104,7 @@ function TabRow(props: {
         )}
       </span>
       {deleting && props.onDelete && (
-        <span
-          role="group"
+        <fieldset
           aria-label={`Delete ${tab.label}`}
           className="ml-6 flex flex-wrap items-center gap-2 rounded-lg bg-rose-50 p-2 text-sm dark:bg-rose-950/30"
         >
@@ -130,7 +129,7 @@ function TabRow(props: {
           <button type="button" className={btn} onClick={() => setDeleting(false)}>
             Cancel
           </button>
-        </span>
+        </fieldset>
       )}
     </li>
   );
