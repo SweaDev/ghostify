@@ -33,6 +33,8 @@ export interface RunOptions {
   now?: number;
   /** The tab the action came from, for steps that open links in it. */
   tabId?: number;
+  /** The item is the page open in the active tab (the popup): steps that open it are skipped. */
+  openPage?: boolean;
 }
 
 const UNDO_MS = 60_000;
@@ -86,7 +88,7 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
   };
   for (const [n, step] of action.steps.entries()) {
     const a = atoms[n];
-    if (!a) continue;
+    if (!a || (o.openPage && a.opens)) continue;
     const p = a.run(ctx, paramsFor(a, step.params));
     if (step.wait) await p;
     else p.catch(log);
