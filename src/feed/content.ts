@@ -58,6 +58,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       tray.map((a) => a.id),
       label,
       veilStyle,
+      settings.tabs,
       longPressMs,
     ]);
     if (n !== seq || ctx.isInvalid || (!force && next === sig)) return;
@@ -77,6 +78,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       tray,
       label,
       veilStyle,
+      tabs: settings.tabs,
       longPressMs,
       showHidden,
     });
