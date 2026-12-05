@@ -1,6 +1,7 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
 import { HIGHLIGHT_CSS, undoSide, veilVars } from '../sites/highlight';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
@@ -40,7 +41,8 @@ export interface VeilItem {
   el: Element;
   /** The name of the item's list (unset: Ghostified). */
   list?: string;
-  undo?: { label: string; onClick(): void };
+  /** Its button shows `glyph` (the list's; the ghost button's when unset). */
+  undo?: { label: string; glyph?: Glyph; onClick(): void };
 }
 
 export interface VeilOptions {
@@ -101,7 +103,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   /** The latest undo of each item, so a redraw isn't needed when only the callback changes. */
   const undos = new Map<Element, () => void>();
 
-  const undoButton = (text: string, el: Element) => {
+  const undoButton = (text: string, glyph: Glyph, el: Element) => {
     const slot = doc.createElement('div');
     slot.className = `slot show ${undoSide(placement)}${label.show ? '' : ' nolabels'}${
       undoBelow(label, placement) ? ' below' : ''
@@ -116,7 +118,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     b.title = `${text} (click to undo)`;
     b.setAttribute('aria-label', `${text}: click to undo`);
     b.setAttribute('aria-pressed', 'true');
-    b.innerHTML = glyphSvg(look.glyph);
+    b.innerHTML = glyphSvg(resolveGlyph(glyph, look.glyph));
     for (const type of SWALLOW)
       b.addEventListener(type, (e) => {
         e.stopPropagation();
@@ -128,7 +130,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     return slot;
   };
 
-  const draw = (el: Element, { root }: ItemOverlay, text?: string, undo?: string) => {
+  const draw = (el: Element, { root }: ItemOverlay, text?: string, undo?: VeilItem['undo']) => {
     const box = doc.createElement('div');
     box.className = 'hl ghost';
     for (const [k, v] of boxVars) box.style.setProperty(k, v);
@@ -141,7 +143,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     const style = doc.createElement('style');
     style.textContent = undo === undefined ? HIGHLIGHT_CSS : HIGHLIGHT_CSS + UNDO_CSS;
     root.replaceChildren(style, box);
-    if (undo !== undefined) root.append(undoButton(undo, el));
+    if (undo !== undefined) root.append(undoButton(undo.label, undo.glyph ?? BUTTON, el));
   };
 
   return {
@@ -155,7 +157,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
         }
       for (const { el, list, undo } of items) {
         const text = labelled ? (list ?? 'Ghostified') : undefined;
-        const key = `${text ?? ''}|${undo ? `undo:${undo.label}` : ''}`;
+        const key = `${text ?? ''}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}`;
         if (undo) undos.set(el, undo.onClick);
         else undos.delete(el);
         let held = layers.get(el);
@@ -169,7 +171,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
         held.layer.block(!!undo);
         if (held.key === key) continue;
         held.key = key;
-        draw(el, held.layer, text, undo?.label);
+        draw(el, held.layer, text, undo);
       }
     },
     destroy() {
