@@ -12,6 +12,7 @@ import {
   MAX_TRAY,
   type TopAction,
 } from '../store/actions';
+import { GHOST_GLYPH } from '../store/glyph';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
 import { type TabDef, targetTabs } from '../store/tabs';
@@ -279,8 +280,8 @@ function TrayPreview(props: { actions: TopAction[]; label: LabelStyle; style: CS
           <span className="lbl">{a.label}</span>
           <span
             className="gb inline-block"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant SVG from ghost-art
-            dangerouslySetInnerHTML={{ __html: glyphSvg('ghost') }}
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: glyphSvg escapes a character glyph
+            dangerouslySetInnerHTML={{ __html: glyphSvg(GHOST_GLYPH) }}
           />
         </span>
       ))}
