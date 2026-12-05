@@ -2,14 +2,22 @@ import { storage } from 'wxt/utils/storage';
 import { ensureDefaultSites } from '../sites/registry';
 import { db, type GhostItem, upgradeItem } from './db';
 import { rehomeOrphans } from './items';
-import { getSettings } from './settings';
+import {
+  applyPreferences,
+  PREFERENCE_KEYS,
+  type Preferences,
+  pickPreferences,
+} from './preferences';
+import { getSettings, saveSettings } from './settings';
 
 /**
- * `data`: Ghostified items only. `settings`: sites, settings and preferences (`SETTINGS_KEYS`).
+ * `data`: Ghostified items only. `preferences`: the visible part of settings (`Preferences`).
+ * `settings`: sites, settings and preferences (`SETTINGS_KEYS`).
  * `full`: every table but secrets and thumbs, plus what `settings` holds.
  * A new setting, preference or table must work here and in `factoryReset` (see AGENTS.md).
  */
-export type BackupKind = 'data' | 'settings' | 'full';
+export type BackupKind = 'data' | 'preferences' | 'settings' | 'full';
+const KINDS = new Set<unknown>(['data', 'preferences', 'settings', 'full']);
 
 export interface Backup {
   format: 'ghostify-backup';
@@ -21,8 +29,10 @@ export interface Backup {
   createdAt: number;
   /** Empty in settings backups. */
   tables: Record<string, unknown[]>;
-  /** Settings and full backups: `SETTINGS_KEYS` (null = unset). */
+  /** Settings and full backups: `SETTINGS_KEYS`; preferences backups: `PREFERENCE_KEYS` (null = unset). */
   storage?: Record<string, unknown>;
+  /** Preferences backups only. */
+  preferences?: Preferences;
 }
 
 const DATA_TABLES = ['items', 'kept'];
@@ -41,7 +51,7 @@ export const SETTINGS_KEYS = [
 const tableNames = (kind: BackupKind) =>
   kind === 'data'
     ? DATA_TABLES
-    : kind === 'settings'
+    : kind === 'settings' || kind === 'preferences'
       ? []
       : db.tables.map((t) => t.name).filter((n) => !SKIPPED.has(n));
 
@@ -62,9 +72,11 @@ export async function createBackup(kind: BackupKind, now = Date.now()): Promise<
     tables,
   };
   if (kind !== 'data') {
-    const values = await Promise.all(SETTINGS_KEYS.map((k) => storage.getItem(k)));
-    backup.storage = Object.fromEntries(SETTINGS_KEYS.map((k, i) => [k, values[i] ?? null]));
+    const keys = kind === 'preferences' ? PREFERENCE_KEYS : SETTINGS_KEYS;
+    const values = await Promise.all(keys.map((k) => storage.getItem(k)));
+    backup.storage = Object.fromEntries(keys.map((k, i) => [k, values[i] ?? null]));
   }
+  if (kind === 'preferences') backup.preferences = pickPreferences(await getSettings());
   return backup;
 }
 
@@ -75,8 +87,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 export function parseBackup(raw: unknown): Backup {
   const b = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!isObject(b) || b.format !== 'ghostify-backup') throw new Error('Not a Ghostify backup.');
-  if (b.kind !== 'data' && b.kind !== 'settings' && b.kind !== 'full')
-    throw new Error('Unknown backup kind.');
+  if (!KINDS.has(b.kind)) throw new Error('Unknown backup kind.');
   if (!isObject(b.tables) || !Object.values(b.tables).every(Array.isArray))
     throw new Error('The backup has no tables.');
   for (const [name, rows] of Object.entries(b.tables)) {
@@ -84,14 +95,17 @@ export function parseBackup(raw: unknown): Backup {
     if (!(rows as unknown[]).every(isObject)) throw new Error(`Bad rows in ${name}.`);
   }
   if (b.storage !== undefined && !isObject(b.storage)) throw new Error('Bad storage in backup.');
+  if (b.kind === 'preferences' && !isObject(b.preferences))
+    throw new Error('The backup has no preferences.');
   return {
     format: 'ghostify-backup',
-    kind: b.kind,
+    kind: b.kind as BackupKind,
     app: String(b.app ?? ''),
     dbVersion: Number(b.dbVersion) || 0,
     createdAt: Number(b.createdAt) || 0,
     tables: b.tables as Record<string, unknown[]>,
     ...(b.storage !== undefined && { storage: b.storage as Record<string, unknown> }),
+    ...(b.kind === 'preferences' && { preferences: b.preferences as Preferences }),
   };
 }
 
@@ -113,11 +127,20 @@ function rowsOf(b: Backup, name: string): Record<string, unknown>[] {
  * `updatedAt` is newer); full backups replace every table but secrets and thumbs. Settings and
  * full backups then replace the sites, settings and preferences they hold, and built-in sites get
  * this version's feeds and pages. Tables this version doesn't know are skipped. Items in a tab
- * that the settings don't have (any more) move to Ghostified.
+ * that the settings don't have (any more) move to Ghostified. Preferences backups only apply
+ * their preferences to the actions and tabs this install has.
  */
 export async function applyBackup(b: Backup): Promise<void> {
+  if (b.kind === 'preferences') {
+    await saveSettings(applyPreferences(await getSettings(), b.preferences));
+    await applyStorage(b, PREFERENCE_KEYS);
+    return;
+  }
   await applyTables(b);
-  if (b.kind !== 'data') await applyStorage(b);
+  if (b.kind !== 'data') {
+    await applyStorage(b, SETTINGS_KEYS);
+    await ensureDefaultSites();
+  }
   await rehomeOrphans((await getSettings()).tabs.list.map((t) => t.id));
 }
 
@@ -149,12 +172,11 @@ async function applyTables(b: Backup): Promise<void> {
 }
 
 /** Keys the backup lacks (older backups have only sites and settings) stay as they are. */
-async function applyStorage(b: Backup): Promise<void> {
-  for (const k of SETTINGS_KEYS) {
+async function applyStorage(b: Backup, keys: readonly `local:${string}`[]): Promise<void> {
+  for (const k of keys) {
     if (!b.storage || !(k in b.storage)) continue;
     const v = b.storage[k];
     if (v == null) await storage.removeItem(k);
     else await storage.setItem(k, v);
   }
-  await ensureDefaultSites();
 }
