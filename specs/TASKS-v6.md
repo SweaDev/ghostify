@@ -52,7 +52,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T151
   Done: the tray preview draws each action's glyph; the look card's select lists the drawn glyphs; tests pass.
 
-- [ ] T154: Docs and version 5.6.0
+- [x] T154: Docs and version 5.6.0
   Refs: specs/PLAN-v6.md L42
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T152, T153
