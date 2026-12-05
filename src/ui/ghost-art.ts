@@ -54,11 +54,11 @@ const ESCAPES: Record<string, string> = {
 const escapeXml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
 
 /**
- * One character as a glyph, escaped (it is user input). Emoji keep their colors; other symbols
+ * One character as a glyph, escaped (it is user input); `attrs` go on the `<svg>`. Emoji keep their colors; other symbols
  * are filled by CSS (`.g-char`), so the button can recolor them.
  */
-export const charGlyphSvg = (c: string) =>
-  `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><text class="g-char" x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='${
+export const charGlyphSvg = (c: string, attrs = '') =>
+  `<svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"${attrs}><text class="g-char" x="12" y="12" font-size="20" text-anchor="middle" dominant-baseline="central" font-family='${
     EMOJI.test(c) ? EMOJI_FONT : SYMBOL_FONT
   }'>${escapeXml(c)}</text></svg>`;
 
