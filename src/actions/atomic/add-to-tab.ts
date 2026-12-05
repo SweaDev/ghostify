@@ -1,27 +1,16 @@
-import type { ItemState } from '../../store/db';
 import { laterEnd } from '../../store/items';
+import { targetTabs } from '../../store/tabs';
 import { defineAtomic } from '../define';
 
-/** Puts the item in a Ghostify tab; Later adds it at the end. */
+/** Puts the item in a tab, built in or the user's own; Later adds it at the end. */
 export default defineAtomic({
   id: 'add-to-tab',
   label: 'Add to a tab',
-  description: 'Moves the item to Ghostified, Bookmarked, Viewed or the end of Later.',
-  params: {
-    tab: {
-      type: 'select',
-      label: 'Tab',
-      default: 'ghost',
-      options: [
-        { value: 'ghost', label: 'Ghostified' },
-        { value: 'bookmark', label: 'Bookmarked' },
-        { value: 'later', label: 'Later' },
-        { value: 'viewed', label: 'Viewed' },
-      ],
-    },
-  },
+  description: 'Moves the item to a tab (yours too); Later adds it at the end.',
+  params: { tab: { type: 'tab', label: 'Tab', default: 'ghost' } },
   run: async (ctx, { tab }) => {
-    const state = tab as ItemState;
+    // A tab that is gone (or Snoozed, which needs a time) falls back to Ghostified.
+    const state = targetTabs(ctx.settings.tabs).find((t) => t.id === tab)?.id ?? 'ghost';
     await ctx.patch({
       state,
       snoozeUntil: undefined,
