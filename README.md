@@ -3,8 +3,9 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v6.0.0**](https://github.com/SweaDev/ghostify/tree/v6.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v6.0.0))
+Latest: [**v6.1.0**](https://github.com/SweaDev/ghostify/tree/v6.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v6.1.0))
 
+- Back up your sites, settings and preferences on their own in **Settings → General → Backups**, and restore them from the file (v6.1).
 - Ghostify 6: every action and tab has its own glyph (a bookmark, a clock, an eye…) in the tray, on pins, in the popup and on the Ghostify page; pick any drawn glyph or any emoji or symbol by name, with its own colors, for each action, each tab and the ghost button (v5.6, v5.7, v6.0).
 - Make tabs of your own in **Settings → Tabs** and fill them with your actions' **Add to a tab** step (v5.5).
 - Order, turn off and rename the popup's tabs (Inbox too) in **Settings → Tabs**: three show, the rest are under More (v5.4).
@@ -99,7 +100,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 - **AI activity** (the pulse button in the Ghostify page header, or **Settings → AI activity**) lists every AI request: summaries, tags, indexing, rule checks, searches, model tests and questions. Expand a row to see its model, prompt, input, output and error. Each job can be paused, resumed or stopped, and **Pause all**, **Resume all** and **Stop all** act on everything at once. A pause lasts across browser restarts. While AI is paused, searches fall back to keywords and auto-ghostify rules don't run.
 - **Settings → Prompts** lets you change what Ghostify asks the AI: the summary-and-tags prompt, the **Summarize** and **Ask** prompts, and the rule question sent to System One decision models. **Reset to default** restores the original prompt.
 - **When a site's query parameter choice changes**, the Ghostify page shows how many Ghostified posts still use their old links (so they could show again on the site). **Update items** moves them to the new links, merging duplicates (the earliest one, the more active tab, all tags), after taking a snapshot. It never runs on its own.
-- **Backups** (**Settings → General**): **Download data backup** saves your Ghostified posts as a file (without AI vectors or loaded full content); restoring one adds the posts you don't have and keeps your newer copies. **Take snapshot** keeps everything (posts, AI data, sites and settings, but never API keys) inside Ghostify; **Restore** goes back to it in one click, and each snapshot can be downloaded and restored from the file later. Ghostify takes a snapshot before every restore and before updating item links, and keeps the last five automatic ones.
+- **Backups** (**Settings → General**): **Download data backup** saves your Ghostified posts as a file (without AI vectors or loaded full content); restoring one adds the posts you don't have and keeps your newer copies. **Download settings backup** saves your sites, settings and preferences; restoring one replaces them and keeps your posts and API keys. **Take snapshot** keeps everything (posts, AI data, sites, settings and preferences, but never API keys) inside Ghostify; **Restore** goes back to it in one click, and each snapshot can be downloaded and restored from the file later. Ghostify takes a snapshot before every restore and before updating item links, and keeps the last five automatic ones.
 - Everything stays local in your browser (IndexedDB), with no account and no sync. With in-browser models or Ollama, AI stays on your machine too.
 
 ## AI setup
