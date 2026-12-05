@@ -28,7 +28,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T146
   Done: every art id has a label and body shapes (face details where it has them); the ghost is unchanged; bookmark-eye is the bookmark with an eye at its top right; a contact sheet looks right at 24–56 px on light, dark and photo backdrops; tests pass.
 
-- [ ] T150: Any glyph as SVG
+- [x] T150: Any glyph as SVG
   Refs: specs/PLAN-v6.md L30, L52
   Files: src/ui/button-look.ts, tests/button-look.test.ts
   Depends: T147, T149
