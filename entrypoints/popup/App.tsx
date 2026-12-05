@@ -1,27 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  AlarmClock,
-  AppWindow,
-  ArrowUpRight,
-  Bookmark,
-  Clock,
-  Eye,
-  Inbox,
-  Settings,
-} from 'lucide-react';
+import { AppWindow, ArrowUpRight, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
 import { listLater } from '@/src/store/items';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
+import { INBOX, pageTabs, tabLabel } from '@/src/store/tabs';
 import { CurrentSite } from '@/src/ui/CurrentSite';
 import { EmptyState } from '@/src/ui/EmptyState';
-import { EMPTY, type View } from '@/src/ui/empty-states';
-import { GhostIcon, GhostMark } from '@/src/ui/GhostIcon';
+import { emptyFor, type View } from '@/src/ui/empty-states';
+import { GhostMark } from '@/src/ui/GhostIcon';
 import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
 import { PageCard } from '@/src/ui/PageCard';
 import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
 import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
+import { tabIcon } from '@/src/ui/TabIcon';
 import { useToast } from '@/src/ui/Toast';
 import { useItemActions } from '@/src/ui/useItemActions';
 import { useCounts, useItems } from '@/src/ui/useItems';
@@ -29,11 +22,16 @@ import { useSettings } from '@/src/ui/useSettings';
 
 /** Items a popup list shows; the Ghostify page has them all. */
 const LIMIT = 50;
+/** Tabs in the bar; past them the last slot is More. */
+const SLOTS = 4;
 
 export function App() {
-  const [tab, setTab] = useState<View>('inbox');
+  const [picked, setTab] = useState<View>();
   const counts = useCounts();
   const [settings] = useSettings();
+  const tabSettings = settings?.tabs ?? DEFAULT_SETTINGS.tabs;
+  // It opens on its first tab (Inbox unless moved or turned off).
+  const tab = picked ?? ((tabSettings.popup[0] ?? pageTabs(tabSettings)[0] ?? INBOX) as View);
   const inboxSize = settings?.actions.inboxSize ?? DEFAULT_SETTINGS.actions.inboxSize;
   const ordered = tab === 'inbox' || tab === 'later';
   // Inbox is the first Later items; Later keeps its own order.
@@ -48,21 +46,18 @@ export function App() {
     toast,
     settings?.actions.list ?? DEFAULT_SETTINGS.actions.list,
   );
-  const tabs: PopupTab<View>[] = [
-    {
-      key: 'inbox',
-      label: 'Inbox',
-      Icon: Inbox,
-      count: counts && Math.min(counts.later, inboxSize),
-    },
-    { key: 'bookmark', label: 'Bookmarked', Icon: Bookmark, count: counts?.bookmark },
-    { key: 'ghost', label: 'Ghostified', Icon: GhostIcon, count: counts?.ghost },
-  ];
-  const more: PopupTab<View>[] = [
-    { key: 'later', label: 'Later', Icon: Clock, count: counts?.later },
-    { key: 'snoozed', label: 'Snoozed', Icon: AlarmClock, count: counts?.snoozed },
-    { key: 'viewed', label: 'Viewed', Icon: Eye, count: counts?.viewed },
-  ];
+  const all: PopupTab<View>[] = tabSettings.popup.map((id) => ({
+    key: id as View,
+    label: tabLabel(tabSettings, id),
+    Icon: tabIcon(id),
+    count:
+      id === INBOX
+        ? counts && Math.min(counts.later, inboxSize)
+        : counts?.[id as keyof typeof counts],
+  }));
+  const shown = all.length < SLOTS ? all : all.slice(0, SLOTS - 1);
+  const more = all.slice(shown.length);
+  const empty = emptyFor(tab, tabLabel(tabSettings, tab));
   return (
     <main className="flex max-h-[560px] w-[420px] flex-col">
       <header className="flex items-center gap-2 border-zinc-100 border-b px-4 py-3 dark:border-zinc-800">
@@ -76,12 +71,14 @@ export function App() {
       </header>
       <CurrentSite />
       <PageCard toast={toast} />
-      <PopupTabs<View> tabs={tabs} more={more} active={tab} onChange={setTab} />
+      {all.length > 0 && (
+        <PopupTabs<View> tabs={shown} more={more} active={tab} onChange={setTab} />
+      )}
       <section role="tabpanel" className="flex-1 overflow-y-auto p-2">
         {tab === 'inbox' && !!items?.length && (
           <p className="px-2 pb-1 text-xs text-zinc-500">The next {inboxSize} from Later.</p>
         )}
-        {items?.length === 0 && <EmptyState title={EMPTY[tab].title}>{EMPTY[tab].hint}</EmptyState>}
+        {items?.length === 0 && <EmptyState title={empty.title}>{empty.hint}</EmptyState>}
         {items?.map((item) => (
           <ItemCard
             key={item.key}
