@@ -19,4 +19,10 @@ describe('snooze', () => {
     await run(snooze, ctx, { days: 1000 });
     expect(ctx.item.snoozeUntil).toBe(365 * DAY);
   });
+
+  it('takes a picked time over its days', async () => {
+    const ctx = await makeCtx({ now: 0 });
+    await run(snooze, { ...ctx, snoozeUntil: 5000 }, { days: 2 });
+    expect(ctx.item.snoozeUntil).toBe(5000);
+  });
 });
