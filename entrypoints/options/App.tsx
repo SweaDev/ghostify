@@ -1,6 +1,7 @@
 import {
   Activity,
   Cpu,
+  Folders,
   Globe,
   Hand,
   Info,
@@ -17,9 +18,18 @@ import { GeneralSettings } from '@/src/ui/GeneralSettings';
 import { GhostMark } from '@/src/ui/GhostIcon';
 import { PromptSettings } from '@/src/ui/PromptSettings';
 import { SitesSettings } from '@/src/ui/SitesSettings';
+import { TabsSettings } from '@/src/ui/TabsSettings';
 import { useActiveCount } from '@/src/ui/useAi';
 
-type Section = 'sites' | 'actions' | 'ai' | 'prompts' | 'activity' | 'appearance' | 'general';
+type Section =
+  | 'sites'
+  | 'actions'
+  | 'tabs'
+  | 'ai'
+  | 'prompts'
+  | 'activity'
+  | 'appearance'
+  | 'general';
 
 const SECTIONS: {
   key: Section;
@@ -39,9 +49,16 @@ const SECTIONS: {
   {
     key: 'actions',
     label: 'Actions',
-    hint: 'What the ghost button and its long-press tray do, and the Inbox',
+    hint: 'What the ghost button, its tray and the popup’s buttons do, and the Inbox',
     icon: Hand,
     Body: ActionsSettings,
+  },
+  {
+    key: 'tabs',
+    label: 'Tabs',
+    hint: 'The lists posts are kept in, and the popup’s tabs',
+    icon: Folders,
+    Body: TabsSettings,
   },
   {
     key: 'ai',
