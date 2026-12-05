@@ -78,7 +78,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T156
   Done: a drawn glyph, "Same as ghost button" (where allowed), a searched or pasted character can be picked; colours can be set and reset; it works by keyboard and closes on Escape or outside clicks; tests pass.
 
-- [ ] T158: The main glyph in the look card
+- [x] T158: The main glyph in the look card
   Refs: specs/SPEC-v6.md L8; specs/PLAN-v6.md L35
   Files: src/ui/ButtonStyleCard.tsx, tests/appearance-settings.test.tsx
   Depends: T157
