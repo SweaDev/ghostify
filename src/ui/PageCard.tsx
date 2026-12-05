@@ -1,33 +1,39 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AlarmClock, Bookmark, Check, ChevronDown, Clock } from 'lucide-react';
-import { type ComponentType, type ReactNode, useState } from 'react';
+import { Check, ChevronDown, Ellipsis } from 'lucide-react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { sendMessage } from '../messaging';
+import { pageFor, type TopAction } from '../store/actions';
 import { db, type GhostItem, type ItemState } from '../store/db';
 import { restore, snapshot, unghost } from '../store/items';
+import { ActionIcon, currentAction } from './ActionMenu';
 import { GhostIcon } from './GhostIcon';
 import { KIND_INFO } from './kinds';
 import type { OpenPage } from './page-draft';
-import { SnoozeMenu, snoozeTime } from './SnoozeMenu';
+import { SnoozeMenu, SnoozePanel, snoozeTime } from './SnoozeMenu';
+import { shortLabel } from './short-label';
 import { shortWhen } from './snooze';
 import type { useToast } from './Toast';
 import { useCurrentPage } from './useCurrentPage';
+import { useDismiss } from './useDismiss';
 import { useSettings } from './useSettings';
 import { useThumb } from './useThumb';
 
 type Toast = ReturnType<typeof useToast>;
 
-/** The card's lists: the button's label, and its list's name once the page is in it. */
-const LISTS: {
-  state: ItemState;
-  label: string;
-  list: string;
-  Icon: ComponentType<{ className?: string }>;
-}[] = [
-  { state: 'bookmark', label: 'Bookmark', list: 'Bookmarked', Icon: Bookmark },
-  { state: 'later', label: 'Later', list: 'Later', Icon: Clock },
-  { state: 'snoozed', label: 'Snooze', list: 'Snoozed', Icon: AlarmClock },
-  { state: 'ghost', label: 'Ghostify', list: 'Ghostified', Icon: GhostIcon },
-];
+/** A list's name, for a saved page's button and the toasts. */
+const LIST: Record<ItemState, string> = {
+  bookmark: 'Bookmarked',
+  ghost: 'Ghostified',
+  later: 'Later',
+  snoozed: 'Snoozed',
+  viewed: 'Viewed',
+};
+
+/** Buttons in the card's row; past them the last slot is More. */
+const SLOTS = 4;
+
+/** An action with a snooze step asks for the time. */
+const snoozes = (a: TopAction) => a.steps.some((s) => s.atomic === 'snooze');
 
 const ROLE_CHIP = { item: 'feed item', feed: 'feed page', page: undefined } as const;
 
@@ -43,6 +49,7 @@ export function PageCard({ toast }: { toast: Toast }) {
       item={item}
       favIconUrl={favIconUrl}
       captureOffline={settings.page.captureOffline}
+      actions={pageFor(settings.actions)}
       toast={toast}
     />
   );
@@ -67,15 +74,20 @@ function Skeleton() {
   );
 }
 
-/** The card for a read page: its thumbnail, title, kind and role, and the four list buttons. */
+/**
+ * The card for a read page: its thumbnail, title, kind and role, and the page actions: the first
+ * three as buttons, the rest in More. The button of the action the page is in is filled, and
+ * removes it; when that action isn't a button, More shows it.
+ */
 export function PageCardView(props: {
   page: OpenPage;
   item: GhostItem | undefined;
   favIconUrl?: string;
   captureOffline: boolean;
+  actions: TopAction[];
   toast: Toast;
 }) {
-  const { page, item, toast } = props;
+  const { page, item, actions, toast } = props;
   const [offline, setOffline] = useState<boolean>();
   const capture = offline ?? props.captureOffline;
   const d = page.draft;
@@ -87,27 +99,37 @@ export function PageCardView(props: {
   const kind = item?.kind ?? d.kind;
   const chip = ROLE_CHIP[page.role];
 
-  const save = async (state: ItemState, list: string, snoozeUntil?: number) => {
+  const current = item && currentAction(item);
+  const list = item ? LIST[item.state] : '';
+  const until = item?.state === 'snoozed' ? item.snoozeUntil : undefined;
+  const where = until ? `Snoozed until ${snoozeTime.format(until)}` : `In ${list}`;
+  const shown = actions.slice(0, actions.length < SLOTS ? actions.length : SLOTS - 1);
+  const rest = actions.slice(shown.length).filter((a) => a.id !== current);
+  const elsewhere = !!item && !shown.some((a) => a.id === current);
+  const more = rest.length > 0 || elsewhere;
+
+  const run = async (a: TopAction, snoozeUntil?: number) => {
     const before = item && (await snapshot(item.key));
     try {
-      const saved = await sendMessage('savePage', {
+      const r = await sendMessage('savePage', {
         draft: d,
         keys: page.keys,
-        state,
+        actionId: a.id,
         snoozeUntil,
         article: capture ? page.article() : undefined,
       });
-      toast.show(`${item ? 'Moved' : 'Saved'} to ${list}.`, {
-        label: 'Undo',
-        run: () => void (before ? restore(before) : unghost(saved.key)),
-      });
+      toast.show(
+        r.item ? `${item ? 'Moved' : 'Saved'} to ${LIST[r.item.state]}.` : `Removed from ${list}.`,
+        { label: 'Undo', run: () => void (before ? restore(before) : unghost(r.key)) },
+      );
     } catch (e) {
       toast.show(`Couldn't save this page: ${(e as Error).message}`);
     }
   };
-  const remove = async (current: GhostItem, list: string) => {
-    const snap = await snapshot(current.key);
-    await unghost(current.key);
+  const remove = async () => {
+    if (!item) return;
+    const snap = await snapshot(item.key);
+    await unghost(item.key);
     if (snap) toast.show(`Removed from ${list}.`, { label: 'Undo', run: () => void restore(snap) });
   };
 
@@ -155,56 +177,157 @@ export function PageCardView(props: {
           </div>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-1">
-        {LISTS.map(({ state, label, list, Icon }) => {
-          const current = item?.state === state ? item : undefined;
-          const until =
-            current?.state === 'snoozed' && current.snoozeUntil ? current.snoozeUntil : undefined;
-          const text = current ? (until ? shortWhen(until) : list) : label;
-          const icon = <Icon className="size-3.5 shrink-0" />;
-          if (current)
+      {(shown.length > 0 || more) && (
+        <div
+          className="mt-3 grid gap-1"
+          style={{
+            gridTemplateColumns: `repeat(${shown.length + (more ? 1 : 0)}, minmax(0, 1fr))`,
+          }}
+        >
+          {shown.map((a) => {
+            const icon = <ActionIcon id={a.id} className="size-3.5 shrink-0" />;
+            if (a.id === current)
+              return (
+                <ListButton
+                  key={a.id}
+                  pressed
+                  title={`${where}. Remove?`}
+                  onClick={() => void remove()}
+                >
+                  {icon}
+                  <Name text={until ? shortWhen(until) : list} />
+                </ListButton>
+              );
+            if (snoozes(a))
+              return (
+                <SnoozeMenu
+                  key={a.id}
+                  onSnooze={(t) => void run(a, t)}
+                  trigger={(toggle, open) => (
+                    <ListButton title={`${a.label} until…`} expanded={open} onClick={toggle}>
+                      {icon}
+                      <Name text={a.label} />
+                      <ChevronDown className="-ml-0.5 size-3 shrink-0 opacity-60" />
+                    </ListButton>
+                  )}
+                />
+              );
             return (
-              <ListButton
-                key={state}
-                pressed
-                title={
-                  until
-                    ? `Snoozed until ${snoozeTime.format(until)}. Remove?`
-                    : `In ${list}. Remove?`
-                }
-                onClick={() => void remove(current, list)}
-              >
+              <ListButton key={a.id} title={a.label} onClick={() => void run(a)}>
                 {icon}
-                <span className="truncate tracking-tight">{text}</span>
+                <Name text={a.label} />
               </ListButton>
             );
-          if (state === 'snoozed')
-            return (
-              <SnoozeMenu
-                key={state}
-                onSnooze={(t) => void save(state, list, t)}
-                trigger={(toggle, open) => (
-                  <ListButton title="Snooze until…" expanded={open} onClick={toggle}>
-                    {icon}
-                    <span className="truncate tracking-tight">{label}</span>
-                    <ChevronDown className="-ml-0.5 size-3 shrink-0 opacity-60" />
-                  </ListButton>
-                )}
-              />
-            );
-          return (
-            <ListButton
-              key={state}
-              title={`${item ? 'Move' : 'Save'} to ${list}`}
-              onClick={() => void save(state, list)}
-            >
-              {icon}
-              <span className="truncate tracking-tight">{label}</span>
-            </ListButton>
-          );
-        })}
-      </div>
+          })}
+          {more && (
+            <MoreMenu
+              actions={rest}
+              saved={
+                elsewhere
+                  ? { name: until ? shortWhen(until) : list, list, title: `${where}. More actions` }
+                  : undefined
+              }
+              onRun={(a, t) => void run(a, t)}
+              onRemove={() => void remove()}
+            />
+          )}
+        </div>
+      )}
     </section>
+  );
+}
+
+/** A slot's name, cut to fit; the full name is the tooltip of a cut one. */
+function Name({ text }: { text: string }) {
+  const s = shortLabel(text);
+  return (
+    <span className="truncate tracking-tight" title={s.title}>
+      {s.text}
+    </span>
+  );
+}
+
+/**
+ * The card's last slot: the page actions past the first three, and, when the page is in a list
+ * no button shows, that list (filled) with a way to remove it. Snooze actions ask for the time.
+ */
+function MoreMenu(props: {
+  actions: TopAction[];
+  saved?: { name: string; list: string; title: string };
+  onRun(a: TopAction, snoozeUntil?: number): void;
+  onRemove(): void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [snoozing, setSnoozing] = useState<TopAction>();
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    setSnoozing(undefined);
+  }, []);
+  useDismiss(ref, open, close);
+  const done = (f: () => void) => () => {
+    close();
+    f();
+  };
+  const item =
+    'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-zinc-700 hover:bg-ghost-50 dark:text-zinc-200 dark:hover:bg-ghost-900/40';
+  return (
+    <div ref={ref} className="relative">
+      <ListButton
+        title={props.saved?.title ?? 'More actions'}
+        pressed={!!props.saved}
+        expanded={open}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        {props.saved ? (
+          <Name text={props.saved.name} />
+        ) : (
+          <>
+            <Ellipsis className="size-3.5 shrink-0" />
+            <span className="tracking-tight">More</span>
+          </>
+        )}
+        <ChevronDown className="-ml-0.5 size-3 shrink-0 opacity-60" />
+      </ListButton>
+      {open && (
+        <div
+          role="menu"
+          aria-label={snoozing ? `${snoozing.label} until` : 'More actions'}
+          className="absolute right-0 z-20 mt-1 w-60 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          {snoozing ? (
+            <SnoozePanel onPick={(t) => done(() => props.onRun(snoozing, t))()} />
+          ) : (
+            <>
+              {props.saved && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={done(props.onRemove)}
+                  className={item}
+                >
+                  <Check className="size-4 text-ghost-500" />
+                  <span className="flex-1">Remove from {props.saved.list}</span>
+                </button>
+              )}
+              {props.actions.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={snoozes(a) ? () => setSnoozing(a) : done(() => props.onRun(a))}
+                  className={item}
+                >
+                  <ActionIcon id={a.id} className="size-4 text-zinc-400" />
+                  <span className="flex-1 truncate">{a.label}</span>
+                  {snoozes(a) && <ChevronDown className="-rotate-90 size-3.5 opacity-60" />}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
