@@ -34,7 +34,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T147, T149
   Done: `glyphSvg` draws any art with optional colour overrides and a char as escaped text in the Ghost colour; tests pass.
 
-- [ ] T151: Tray buttons show their action's glyph
+- [x] T151: Tray buttons show their action's glyph
   Refs: specs/SPEC-v6.md L7-9; specs/PLAN-v6.md L31, L48
   Files: src/feed/ghost-button.ts, src/feed/runtime.ts, tests/ghost-button.test.ts, tests/runtime.test.ts
   Depends: T148, T150
