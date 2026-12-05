@@ -7,6 +7,7 @@ export default defineAtomic({
   id: 'open-tab',
   label: 'Open link in a new tab',
   description: 'Opens the item’s original page in a new tab.',
+  opens: true,
   params: {
     active: {
       type: 'select',
