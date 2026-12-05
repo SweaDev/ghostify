@@ -5,7 +5,7 @@ import type { Site } from '@/src/sites/model';
 import { applyBackup, createBackup, parseBackup, SETTINGS_KEYS } from '@/src/store/backup';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
-import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import {
   deleteSnapshot,
   getSnapshot,
@@ -117,6 +117,35 @@ describe('backups', () => {
     expect(await storage.getItem('local:showHidden')).toBeNull();
     expect(await db.items.count()).toBe(2);
     expect(await db.secrets.get('openai')).toBeDefined();
+  });
+
+  it('preferences backups hold only preferences, and restore only them', async () => {
+    await db.secrets.add({ id: 'openai', value: 'sk' });
+    await storage.setItem('local:sites', [{ ...DEFAULT_SITES[0], enabled: false }]);
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      ai: { ...DEFAULT_SETTINGS.ai, enabled: true },
+      ui: { ...DEFAULT_SETTINGS.ui, theme: 'dark' },
+    });
+    await storage.setItem('local:showHidden', true);
+    await storage.setItem('local:aiPaused', true);
+    const b = parseBackup(JSON.stringify(await createBackup('preferences', 5)));
+    expect(b).toMatchObject({ kind: 'preferences', tables: {} });
+    expect(Object.keys(b.storage ?? {})).toEqual(['local:grabDock', 'local:showHidden']);
+    expect(b.preferences?.ui.theme).toBe('dark');
+    expect(b.preferences).not.toHaveProperty('ai');
+    expect(JSON.stringify(b)).not.toContain('sk');
+
+    await saveSettings(DEFAULT_SETTINGS);
+    await storage.removeItem('local:showHidden');
+    await storage.removeItem('local:sites');
+    await restoreBackup(b, 10);
+    const s = await getSettings();
+    expect(s.ui.theme).toBe('dark');
+    expect(s.ai.enabled).toBe(false);
+    expect(await storage.getItem('local:showHidden')).toBe(true);
+    expect(await storage.getItem('local:sites')).toBeNull();
+    expect(() => parseBackup({ ...b, preferences: undefined })).toThrow('no preferences');
   });
 
   it('restores bring built-in sites up to date and keep preferences an older backup lacks', async () => {
