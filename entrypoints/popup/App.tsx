@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { browser } from 'wxt/browser';
 import { listLater } from '@/src/store/items';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
-import { INBOX, pageTabs, tabLabel } from '@/src/store/tabs';
+import { INBOX, pageTabs, tabGlyph, tabLabel } from '@/src/store/tabs';
 import { CurrentSite } from '@/src/ui/CurrentSite';
 import { EmptyState } from '@/src/ui/EmptyState';
 import { emptyFor, type View } from '@/src/ui/empty-states';
@@ -14,7 +14,6 @@ import { openUrl } from '@/src/ui/open';
 import { PageCard } from '@/src/ui/PageCard';
 import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
 import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
-import { tabIcon } from '@/src/ui/TabIcon';
 import { useToast } from '@/src/ui/Toast';
 import { useItemActions } from '@/src/ui/useItemActions';
 import { useCounts, useItems } from '@/src/ui/useItems';
@@ -49,7 +48,7 @@ export function App() {
   const all: PopupTab<View>[] = tabSettings.popup.map((id) => ({
     key: id as View,
     label: tabLabel(tabSettings, id),
-    Icon: tabIcon(id),
+    glyph: tabGlyph(tabSettings, id),
     count:
       id === INBOX
         ? counts && Math.min(counts.later, inboxSize)
