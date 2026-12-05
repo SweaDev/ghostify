@@ -1,8 +1,9 @@
 import type { ButtonStyle } from '../store/button-style';
-import type { ButtonGlyph } from '../store/glyph';
+import { type ButtonGlyph, isHex } from '../store/glyph';
 import type { LabelShadow, LabelStyle } from '../store/label-style';
 import { MOTION_CSS } from './button-motion';
-import { charGlyphSvg, GHOST_GLYPH_SVG } from './ghost-art';
+import { charGlyphSvg } from './ghost-art';
+import { artMarkup } from './glyph-art';
 
 /**
  * The ghost button's look, for an element with class `gb` holding a glyph. Every customizable
@@ -57,9 +58,22 @@ export function styleVars(s: ButtonStyle): Record<`--gb-${string}`, string> {
 /** The classes that pick a style's animations. */
 export const motionClasses = (s: ButtonStyle) => `hv-${s.hover} ck-${s.click}`;
 
-/** The glyph's SVG markup; a character is escaped. */
+/** A glyph's own colors, as custom properties on its `<svg>` (only valid hex colors). */
+function colorAttrs(color?: string, face?: string) {
+  const vars = [isHex(color) && `--gb-icon:${color}`, isHex(face) && `--gb-face:${face}`].filter(
+    Boolean,
+  );
+  return vars.length ? ` style="${vars.join(';')}"` : '';
+}
+
+/**
+ * A glyph's SVG markup: a drawn glyph colored by the look (`--gb-icon`, `--gb-face`) unless it
+ * has colors of its own, or an escaped character.
+ */
 export const glyphSvg = (g: ButtonGlyph) =>
-  g.kind === 'char' ? charGlyphSvg(g.char) : GHOST_GLYPH_SVG;
+  g.kind === 'char'
+    ? charGlyphSvg(g.char, colorAttrs(g.color))
+    : `<svg viewBox="0 0 24 24" aria-hidden="true"${colorAttrs(g.color, g.face)}>${artMarkup(g.id)}</svg>`;
 
 /** The minimum gap the button, its tray and labels keep from the viewport edge. */
 export const EDGE = 8;
