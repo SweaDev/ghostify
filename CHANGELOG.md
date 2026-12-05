@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-05
+### Added
+- **Settings → Tabs** orders the popup's tabs, Inbox too, and turns them on or off: the first three show, the rest are under **More**.
+- Rename any list (Bookmarked, Ghostified, Later, Snoozed, Viewed); the new name shows in the popup, on the Ghostify page and on Show hidden labels.
+### Changed
+- The popup's tabs default to Inbox, Bookmarked, Ghostified, then Later and Snoozed under More; Viewed can be added back in Settings → Tabs.
+- The popup and the Ghostify page open on the popup's first tab, and the Ghostify page lists the popup's tabs first.
+
 ## [5.3.0] - 2026-12-05
 ### Added
 - **Settings → Actions → Popup buttons** picks and orders the popup's page buttons from any enabled action, custom ones too: the first three are buttons, the rest are under **More**.
@@ -379,7 +387,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.4.0...HEAD
+[5.4.0]: https://github.com/SweaDev/ghostify/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/SweaDev/ghostify/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/SweaDev/ghostify/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/SweaDev/ghostify/compare/v5.1.1...v5.2.0
