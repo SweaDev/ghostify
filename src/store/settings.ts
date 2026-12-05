@@ -3,6 +3,7 @@ import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
 import { type ActionSettings, DEFAULT_ACTIONS, normalizeActions } from './actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
 import { DEFAULT_LABEL_STYLE, type LabelStyle, migrateLabel, normalizeLabel } from './label-style';
+import { DEFAULT_TABS, normalizeTabs, type TabSettings } from './tabs';
 import { DEFAULT_VEIL_STYLE, normalizeVeil, type VeilStyle } from './veil-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
@@ -88,6 +89,8 @@ export interface Settings {
   };
   /** Top-level actions, the long-press tray and its labels. */
   actions: ActionSettings;
+  /** The lists items are kept in, and the popup's tabs. */
+  tabs: TabSettings;
   /** The popup's page card. */
   page: {
     /** "Offline copy" starts checked: saving the open page also keeps its readable article. */
@@ -119,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
     semantic: false,
   },
   actions: DEFAULT_ACTIONS,
+  tabs: DEFAULT_TABS,
   page: { captureOffline: false },
 };
 
@@ -156,6 +160,7 @@ export function withDefaults(s: Partial<Settings>): Settings {
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
+    tabs: normalizeTabs(s.tabs),
     page: { ...DEFAULT_SETTINGS.page, ...s.page },
   };
 }
