@@ -186,7 +186,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T126
   Done: `actions.page` and `actions.tray` default to Bookmark, Ghostify, Later, Snooze; `pageFor` gives the enabled page actions; trays may hold Ghostify; a stored tray equal to the old default becomes the new one only when `page` is missing; tests pass.
 
-- [ ] T128: Steps that open the item skip an open page
+- [x] T128: Steps that open the item skip an open page
   Refs: specs/PLAN-v5.md L59 (F23)
   Files: src/actions/define.ts, src/actions/atomic/open-link.ts, src/actions/atomic/open-tab.ts, src/actions/atomic/open-window.ts, src/actions/run.ts, tests/action-run.test.ts
   Depends: T127
