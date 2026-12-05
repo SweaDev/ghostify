@@ -165,7 +165,9 @@ export function guard<K extends keyof ProtocolMap>(
     clean = { ...d, ...tab };
   }
   if (type === 'savePage') {
-    const d = data as { draft: GhostDraft; keys: unknown };
+    const d = data as { draft: GhostDraft; keys: unknown; actionId: unknown; snoozeUntil: unknown };
+    if (typeof d.actionId !== 'string' || d.actionId.length > MAX.short) deny('bad action');
+    if (d.snoozeUntil !== undefined && !Number.isFinite(d.snoozeUntil)) deny('bad snooze end');
     const keys = (Array.isArray(d.keys) ? d.keys : []).filter(
       (k): k is string => typeof k === 'string' && k.length <= MAX.id + 254,
     );
