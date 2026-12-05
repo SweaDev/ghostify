@@ -1,3 +1,4 @@
+import { art, BUTTON, char } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS, withDefaults } from '@/src/store/settings';
 import {
   BUILTIN_TABS,
@@ -9,6 +10,7 @@ import {
   newTab,
   normalizeTabs,
   pageTabs,
+  tabGlyph,
   tabLabel,
   targetTabs,
 } from '@/src/store/tabs';
@@ -41,7 +43,12 @@ describe('tab settings', () => {
       popup: ['later', INBOX, 'later', 'nope', 7, 'viewed'],
     });
     expect(t.list.map((x) => x.id)).toEqual(['later', 'ghost', 'viewed', 'bookmark', 'snoozed']);
-    expect(t.list[0]).toEqual({ id: 'later', label: 'Read later', builtin: true });
+    expect(t.list[0]).toEqual({
+      id: 'later',
+      label: 'Read later',
+      builtin: true,
+      glyph: art('later'),
+    });
     expect(tabLabel(t, 'ghost')).toBe('Ghostified');
     expect(tabLabel(t, 'viewed')).toHaveLength(MAX_TAB_LABEL);
     expect(t.popup).toEqual(['later', INBOX, 'viewed']);
@@ -74,8 +81,8 @@ describe('tab settings', () => {
     const custom = t.list.filter((x) => !x.builtin);
     expect(custom).toHaveLength(MAX_TABS);
     expect(custom.slice(0, 2)).toEqual([
-      { id: 'tab-recipes', label: 'Recipes' },
-      { id: 'tab-blank', label: 'Tab' },
+      { id: 'tab-recipes', label: 'Recipes', glyph: BUTTON },
+      { id: 'tab-blank', label: 'Tab', glyph: BUTTON },
     ]);
     expect(t.popup).toEqual([INBOX, 'tab-recipes']);
     expect(pageTabs(t)).toContain('tab-0');
@@ -84,7 +91,7 @@ describe('tab settings', () => {
   it('adds a new tab to the list and the popup', () => {
     const { tabs, id } = newTab(DEFAULT_TABS, 'Recipes');
     expect(id).toMatch(/^tab-[a-z0-9-]+$/);
-    expect(tabs.list.at(-1)).toEqual({ id, label: 'Recipes' });
+    expect(tabs.list.at(-1)).toEqual({ id, label: 'Recipes', glyph: BUTTON });
     expect(tabs.popup.at(-1)).toBe(id);
     expect(normalizeTabs(tabs)).toEqual(tabs);
   });
@@ -108,6 +115,7 @@ describe('tab settings', () => {
             id: 'custom-1',
             label: 'Recipe',
             enabled: true,
+            glyph: BUTTON,
             steps: [{ atomic: 'hide', wait: true }, fill],
           },
         ],
@@ -120,5 +128,32 @@ describe('tab settings', () => {
     expect(next.actions.list[0]).toBe(s.actions.list[0]);
     expect(deleteTab(s, 'later', 'ghost')).toBe(s);
     expect(deleteTab(s, id, 'snoozed')).toBe(s);
+  });
+  it('gives tabs their glyphs, keeps a chosen one and starts tabs of your own as the ghost button', () => {
+    expect(DEFAULT_TABS.list.map((x) => x.glyph)).toEqual([
+      art('bookmark'),
+      BUTTON,
+      art('later'),
+      art('snooze'),
+      art('eye'),
+    ]);
+    expect(tabGlyph(DEFAULT_TABS, INBOX)).toEqual(art('inbox'));
+    // Tabs stored before 5.6 have no glyph.
+    const old = normalizeTabs({
+      list: [
+        { id: 'viewed', label: 'Seen' },
+        { id: 'tab-recipes', label: 'Recipes' },
+      ],
+    });
+    expect(tabGlyph(old, 'viewed')).toEqual(art('eye'));
+    expect(tabGlyph(old, 'tab-recipes')).toEqual(BUTTON);
+    expect(old.inboxGlyph).toEqual(art('inbox'));
+    const t = normalizeTabs({
+      list: [{ id: 'later', label: 'Later', glyph: char('★') }],
+      inboxGlyph: { kind: 'char', char: 'bad glyph' },
+    });
+    expect(tabGlyph(t, 'later')).toEqual(char('★'));
+    expect(t.inboxGlyph).toEqual(art('inbox'));
+    expect(tabGlyph(t, 'tab-gone')).toEqual(BUTTON);
   });
 });
