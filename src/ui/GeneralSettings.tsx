@@ -1,6 +1,7 @@
 import { BackupSettings } from './BackupSettings';
 import { GhostMark } from './GhostIcon';
 import { card } from './kit';
+import { ResetSettings } from './ResetSettings';
 import { Switch } from './Switch';
 import { useSettings } from './useSettings';
 
@@ -36,6 +37,7 @@ export function GeneralSettings() {
     <div className="flex flex-col gap-4">
       <PageSettings />
       <BackupSettings />
+      <ResetSettings />
       <section className={`${card} flex flex-col gap-4`}>
         <div className="flex items-center gap-3">
           <GhostMark className="size-12 drop-shadow-sm" />
