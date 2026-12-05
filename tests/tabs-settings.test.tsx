@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { db } from '@/src/store/db';
+import { BUTTON } from '@/src/store/glyph';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { INBOX, MAX_TABS, newTab } from '@/src/store/tabs';
@@ -90,7 +91,7 @@ describe('Settings → Tabs', () => {
         ...DEFAULT_SETTINGS.actions,
         list: [
           ...DEFAULT_SETTINGS.actions.list,
-          { id: 'custom-1', label: 'Recipe', enabled: true, steps: [fill] },
+          { id: 'custom-1', label: 'Recipe', enabled: true, glyph: BUTTON, steps: [fill] },
         ],
       },
     });
