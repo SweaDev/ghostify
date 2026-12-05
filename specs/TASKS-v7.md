@@ -24,7 +24,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
 
 ## Phase 36: Factory reset (v7.0.0)
 
-- [ ] T168: Factory reset in the store
+- [x] T168: Factory reset in the store
   Refs: specs/SPEC-v7.md L9-13; specs/PLAN-v7.md L12, L14, L18, L25-26, L37-38
   Files: src/store/snapshots.ts, src/store/reset.ts, tests/reset.test.ts
   Depends: T167
