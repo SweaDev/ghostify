@@ -11,12 +11,13 @@ import {
   LIMITS,
   type Shadow,
 } from '../store/button-style';
-import { EMOJI_GHOST, GHOST_GLYPH } from '../store/glyph';
+import { ART_IDS, type ArtId, art, EMOJI_GHOST } from '../store/glyph';
 import type { Settings } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
 import { CLICK, clickMs, HOVER } from './button-motion';
 import { hasLook, PRESETS } from './button-presets';
 import { ColorField } from './ColorField';
+import { ART } from './glyph-art';
 import { btnQuiet, card, field } from './kit';
 import { OwnSwitch } from './SiteScope';
 import { Switch } from './Switch';
@@ -287,13 +288,19 @@ export function ButtonStyleCard(props: {
               </label>
               <select
                 id={glyphId}
-                value={char ? 'emoji' : 'ghost'}
+                value={value.glyph.kind === 'char' ? 'emoji' : value.glyph.id}
                 onChange={(e) =>
-                  set({ glyph: e.target.value === 'emoji' ? EMOJI_GHOST : GHOST_GLYPH })
+                  set({
+                    glyph: e.target.value === 'emoji' ? EMOJI_GHOST : art(e.target.value as ArtId),
+                  })
                 }
                 className={field}
               >
-                <option value="ghost">Ghost</option>
+                {ART_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {ART[id].label}
+                  </option>
+                ))}
                 <option value="emoji">👻 Emoji</option>
               </select>
             </div>
