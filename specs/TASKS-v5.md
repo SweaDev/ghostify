@@ -180,7 +180,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
 
 ## Phase 29: Page buttons and tray in one order (v5.3.0)
 
-- [ ] T127: Page actions, a shared default order, Ghostify in trays
+- [x] T127: Page actions, a shared default order, Ghostify in trays
   Refs: specs/PLAN-v5.md L58 (F22)
   Files: src/store/actions.ts, tests/actions-settings.test.ts
   Depends: T126
