@@ -101,9 +101,9 @@ export const handlers: Handlers = {
   setState: ({ key, state, snoozeUntil }) => setState(key, state, snoozeUntil),
   listItems: (q) => listItems(q),
   savePage: async (req) => {
-    const r = await savePage(req);
-    if (r.created) void makeThumb(r.item.key);
-    return r.item;
+    const r = await savePage(req, await getSettings(), actionServices);
+    if (r.created) void makeThumb(r.key);
+    return { key: r.key, item: r.item };
   },
   openDashboard: async () => {
     await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
