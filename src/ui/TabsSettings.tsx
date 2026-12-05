@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Ellipsis, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import type { ButtonStyle } from '../store/button-style';
 import { db, type ItemState } from '../store/db';
+import type { Glyph } from '../store/glyph';
 import { moveState } from '../store/items';
 import {
   BUILTIN_TABS,
@@ -16,14 +18,13 @@ import {
   tabLabel,
   targetTabs,
 } from '../store/tabs';
+import { GlyphPicker } from './GlyphPicker';
 import { IconButton } from './ItemCard';
 import { btn, btnDanger, card, field } from './kit';
 import { OrderList } from './OrderList';
 import { shortLabel } from './short-label';
 import { tabIcon } from './TabIcon';
 import { useSettings } from './useSettings';
-
-const InboxIcon = tabIcon(INBOX);
 
 /** The popup's tab bar as it shows: three tabs, then More with the rest. */
 function TabsPreview({ tabs }: { tabs: TabSettings }) {
@@ -69,11 +70,13 @@ function TabRow(props: {
   tab: TabDef;
   /** Where a deleted tab's items can go. */
   targets: TabDef[];
+  /** The ghost button's look, which the glyph shows in. */
+  look: ButtonStyle;
   onRename(label: string): void;
+  onGlyph(glyph: Glyph): void;
   onDelete?(to: ItemState): Promise<void>;
 }) {
   const { tab } = props;
-  const Icon = tabIcon(tab.id);
   const own = BUILTIN_TABS.find((b) => b.id === tab.id)?.label;
   const [deleting, setDeleting] = useState(false);
   const [to, setTo] = useState<ItemState>('ghost');
@@ -84,7 +87,14 @@ function TabRow(props: {
   return (
     <li className="flex flex-col gap-2">
       <span className="flex items-center gap-2">
-        <Icon className="size-4 shrink-0 text-zinc-400" />
+        <GlyphPicker
+          label={`${tab.label} glyph`}
+          value={tab.glyph}
+          look={props.look}
+          allowButton
+          colors
+          onChange={props.onGlyph}
+        />
         <input
           aria-label={`Name of ${own ?? tab.label}`}
           value={tab.label}
@@ -172,7 +182,14 @@ export function TabsSettings() {
         </p>
         <ul className="flex flex-col gap-2">
           <li className="flex items-center gap-2 text-sm text-zinc-500">
-            <InboxIcon className="size-4 shrink-0 text-zinc-400" />
+            <GlyphPicker
+              label="Inbox glyph"
+              value={tabs.inboxGlyph}
+              look={settings.ui.buttonStyle}
+              allowButton
+              colors
+              onChange={(inboxGlyph) => set({ inboxGlyph })}
+            />
             <span className="px-2.5 py-1.5">Inbox</span>
           </li>
           {tabs.list.map((t) => (
@@ -180,8 +197,12 @@ export function TabsSettings() {
               key={t.id}
               tab={t}
               targets={targetTabs(tabs).filter((x) => x.id !== t.id)}
+              look={settings.ui.buttonStyle}
               onRename={(label) =>
                 set({ list: tabs.list.map((x) => (x.id === t.id ? { ...x, label } : x)) })
+              }
+              onGlyph={(glyph) =>
+                set({ list: tabs.list.map((x) => (x.id === t.id ? { ...x, glyph } : x)) })
               }
               onDelete={
                 t.builtin
