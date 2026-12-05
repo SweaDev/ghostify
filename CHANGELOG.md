@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-05
+### Added
+- Tabs of your own: **Settings → Tabs → New tab** makes one, and deleting it moves its posts to a tab you pick.
+- An action's **Add to a tab** step picks any tab, yours too, so an action of your own can fill a tab of your own.
+### Changed
+- The page card names a page's list as you named it, and fills the action that adds to that list.
+### Fixed
+- After restoring a backup, posts in a tab that no longer exists move to Ghostified.
+
 ## [5.4.0] - 2026-12-05
 ### Added
 - **Settings → Tabs** orders the popup's tabs, Inbox too, and turns them on or off: the first three show, the rest are under **More**.
@@ -387,7 +396,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.4.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/SweaDev/ghostify/compare/v5.4.0...v5.5.0
 [5.4.0]: https://github.com/SweaDev/ghostify/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/SweaDev/ghostify/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/SweaDev/ghostify/compare/v5.2.0...v5.2.1
