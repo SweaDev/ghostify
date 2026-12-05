@@ -56,7 +56,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T171
   Done: `createBackup('preferences')` holds only preferences and `PREFERENCE_KEYS`; restoring one (from a JSON file too) changes only preferences; `factoryReset('preferences')` resets only preferences after a snapshot; tests pass.
 
-- [ ] T173: Preferences in the UI
+- [x] T173: Preferences in the UI
   Refs: specs/SPEC-v7.md L20-21
   Files: src/ui/BackupSettings.tsx, src/ui/ResetSettings.tsx, tests/backup-settings.test.tsx, tests/reset-settings.test.tsx
   Depends: T172
