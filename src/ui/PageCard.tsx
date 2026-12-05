@@ -183,7 +183,7 @@ export function PageCardView(props: {
           }}
         >
           {shown.map((a) => {
-            const icon = <ActionIcon id={a.id} className="size-3.5 shrink-0" />;
+            const icon = <ActionIcon action={a} className="size-3.5 shrink-0" />;
             if (a.id === current)
               return (
                 <ListButton
@@ -316,7 +316,7 @@ function MoreMenu(props: {
                   onClick={snoozes(a) ? () => setSnoozing(a) : done(() => props.onRun(a))}
                   className={item}
                 >
-                  <ActionIcon id={a.id} className="size-4 text-zinc-400" />
+                  <ActionIcon action={a} className="size-4 text-zinc-400" />
                   <span className="flex-1 truncate">{a.label}</span>
                   {snoozes(a) && <ChevronDown className="-rotate-90 size-3.5 opacity-60" />}
                 </button>
