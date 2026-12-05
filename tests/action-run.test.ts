@@ -200,4 +200,18 @@ describe('action runner', () => {
     expect(create).toHaveBeenCalledWith({ url: 'https://dev.to/a', active: true, openerTabId: 5 });
     create.mockRestore();
   });
+
+  it('skips steps that open the item for the page already open', async () => {
+    const create = vi.spyOn(browser.tabs, 'create').mockResolvedValue({} as never);
+    const r = await runAction({
+      draft: { ...draft, url: 'https://dev.to/a' },
+      actionId: 'view',
+      settings: settings(),
+      services: services(),
+      openPage: true,
+    });
+    expect(r.item).toMatchObject({ state: 'viewed' });
+    expect(create).not.toHaveBeenCalled();
+    create.mockRestore();
+  });
 });
