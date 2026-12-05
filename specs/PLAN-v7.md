@@ -1,0 +1,41 @@
+# Ghostify v7: Plan
+
+Spec: `specs/SPEC-v7.md`. Tasks: `specs/TASKS-v7.md`. No feedgrab work.
+
+## Data model (no Dexie change)
+```ts
+// src/store/backup.ts
+type BackupKind = 'data' | 'settings' | 'full';
+const SETTINGS_KEYS = ['local:settings','local:sites','local:grabDock','local:showHidden','local:aiPaused'];
+// data: tables items + kept. settings: tables {} + storage. full: every table but secrets and thumbs + storage.
+// src/store/snapshots.ts
+type SnapshotReason = 'manual' | 'before-restore' | 'before-rekey' | 'before-reset';
+// src/store/reset.ts
+type ResetScope = 'settings' | 'all';
+```
+- `storage` maps each of `SETTINGS_KEYS` to its value (`null` = unset). On restore a key the backup lacks stays as it is (older snapshots have only settings and sites); `null` removes it.
+- Restore order: tables (data merge, full replace), then storage, then `ensureDefaultSites()` (built-in feeds and shipped pages of this version), then `rehomeOrphans` (items in tabs the settings lack move to Ghostified).
+- `factoryReset(scope)`: `takeSnapshot('before-reset')`; `all` clears every main-database table, `settings` clears only `secrets`; removes `SETTINGS_KEYS`; `ensureDefaultSites()`; `rehomeOrphans`. The snapshots database and `local:browserModels` stay.
+
+## Modules
+| Module | Change |
+|---|---|
+| `src/store/backup.ts` | `settings` kind, `SETTINGS_KEYS` (prefs too), storage restore then built-in sites |
+| `src/ui/BackupSettings.tsx` | Download settings backup; confirm and result texts per kind |
+| `src/store/snapshots.ts` | `before-reset` reason |
+| `src/store/reset.ts` | `factoryReset(scope)` |
+| `src/ui/ResetSettings.tsx`, `src/ui/GeneralSettings.tsx` | Factory reset card with the two options |
+| `AGENTS.md` | Convention: new settings, preferences and tables must work with backups, restore and reset |
+
+## Releases
+| Tag | Contents |
+|---|---|
+| v6.1.0 | Settings backups; snapshots keep preferences; restores bring built-in sites up to date |
+| v7.0.0 | Factory reset (settings only, or settings and data); docs |
+
+## Decisions
+- R1: The user's choices: "settings" means sites, settings and the small preferences (Grab dock, Show hidden, AI paused), never API keys; a factory reset clears API keys in both options; a reset takes a snapshot first and keeps existing snapshots and downloaded browser models; work goes to the session branch, tags stay local in `scripts/release-tags.txt`.
+- R2: A settings restore or reset that drops tabs of your own moves their items to Ghostified, as restores already did; the snapshot taken first undoes it.
+- R3: Restores and resets run `ensureDefaultSites()`, so built-in sites never keep an older version's selectors; the background's `sitesItem.watch` re-registers content scripts.
+- R4: v6's spec is about glyphs, so this is spec v7, released as v6.1.0 (settings backups, restore fixes) and v7.0.0 (factory reset).
+- R5: A settings backup has an empty `tables` object, so the file format and `parseBackup` stay one shape for every kind.
