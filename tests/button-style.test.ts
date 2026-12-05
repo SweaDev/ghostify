@@ -1,4 +1,5 @@
 import { DEFAULT_BUTTON_STYLE, normalizeStyle } from '@/src/store/button-style';
+import { art, EMOJI_GHOST, GHOST_GLYPH } from '@/src/store/glyph';
 import { styleFor, withDefaults } from '@/src/store/settings';
 
 describe('button style', () => {
@@ -20,7 +21,7 @@ describe('button style', () => {
       gradient: 'yes',
     });
     expect(s).toMatchObject({
-      glyph: 'emoji',
+      glyph: EMOJI_GHOST,
       size: 56,
       opacity: 0.3,
       fill: '#abcdef',
@@ -52,5 +53,17 @@ describe('button style', () => {
     expect(styleFor(s, 'devto')).toEqual(own);
     expect(styleFor(s, 'other')).toEqual(DEFAULT_BUTTON_STYLE);
     expect(styleFor(s)).toEqual(DEFAULT_BUTTON_STYLE);
+  });
+  it('migrates the glyph of looks from before 5.6 and keeps a new one', () => {
+    expect(normalizeStyle({ glyph: 'ghost' }).glyph).toEqual(GHOST_GLYPH);
+    expect(normalizeStyle({ glyph: 'emoji' }).glyph).toEqual(EMOJI_GHOST);
+    expect(normalizeStyle({ glyph: art('eye') }).glyph).toEqual(art('eye'));
+    expect(normalizeStyle({ glyph: { kind: 'char', char: '★' } }).glyph).toEqual({
+      kind: 'char',
+      char: '★',
+    });
+    expect(normalizeStyle({ glyph: { kind: 'button' } }).glyph).toEqual(GHOST_GLYPH);
+    const s = withDefaults({ ui: { siteButtonStyles: { devto: { glyph: 'emoji' } } } as never });
+    expect(s.ui.siteButtonStyles.devto?.glyph).toEqual(EMOJI_GHOST);
   });
 });
