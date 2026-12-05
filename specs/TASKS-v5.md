@@ -216,7 +216,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T131
   Done: one ordered-list editor serves the popup buttons and the trays (move, add, remove); Ghostify can be added to a tray; deleting an action drops it from both; tests pass.
 
-- [ ] T133: Docs and version 5.3.0
+- [x] T133: Docs and version 5.3.0
   Refs: specs/PLAN-v5.md L58-60 (F22-F24)
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T132
