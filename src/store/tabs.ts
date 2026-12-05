@@ -1,10 +1,16 @@
 import type { ItemState } from './db';
+import type { Settings } from './settings';
 
 /** Inbox: the first Later items. It is a popup tab, but no list of its own. */
 export const INBOX = 'inbox';
 const INBOX_LABEL = 'Inbox';
 /** Longest tab name. */
 export const MAX_TAB_LABEL = 24;
+/** Most tabs of the user's own. */
+export const MAX_TABS = 24;
+const CUSTOM_ID = /^tab-[a-z0-9-]{1,36}$/;
+const isCustom = (id: unknown): id is `tab-${string}` =>
+  typeof id === 'string' && CUSTOM_ID.test(id);
 
 /** A list items are kept in (an item's `state`). */
 export interface TabDef {
@@ -38,22 +44,26 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 function normalizeTab(v: unknown): TabDef | undefined {
   if (!isObj(v)) return undefined;
   const builtin = BUILTIN_TABS.find((b) => b.id === v.id);
-  if (!builtin) return undefined;
-  // Kept as typed (a trailing space may be the next word); a blank one gets its own name back.
+  if (!builtin && !isCustom(v.id)) return undefined;
+  // Kept as typed (a trailing space may be the next word); a blank one gets a name.
   const label = typeof v.label === 'string' ? v.label.slice(0, MAX_TAB_LABEL) : '';
-  return { ...builtin, label: label.trim() ? label : builtin.label };
+  if (builtin) return { ...builtin, label: label.trim() ? label : builtin.label };
+  return { id: v.id as TabDef['id'], label: label.trim() ? label : 'Tab' };
 }
 
 /**
  * Stored tab settings made safe to use: unknown and repeated tabs are dropped, missing built-ins
- * come back, names are bounded, and the popup only names known tabs (Inbox included).
+ * come back, names and the number of tabs of the user's own are bounded, and the popup only names
+ * known tabs (Inbox included).
  */
 export function normalizeTabs(v: unknown): TabSettings {
   const s = isObj(v) ? v : {};
   const seen = new Set<string>();
+  let custom = 0;
   const list = (Array.isArray(s.list) ? s.list : [])
     .map(normalizeTab)
-    .filter((t): t is TabDef => !!t && !seen.has(t.id) && !!seen.add(t.id));
+    .filter((t): t is TabDef => !!t && !seen.has(t.id) && !!seen.add(t.id))
+    .filter((t) => t.builtin || ++custom <= MAX_TABS);
   for (const b of BUILTIN_TABS) if (!seen.has(b.id)) list.push(b);
   const ids = new Set<string>([INBOX, ...list.map((t) => t.id)]);
   const popup = Array.isArray(s.popup)
@@ -75,3 +85,44 @@ export const pageTabs = (t: TabSettings): string[] => [
   ...t.popup,
   ...[INBOX, ...t.list.map((x) => x.id)].filter((id) => !t.popup.includes(id)),
 ];
+
+/** Adds a tab of the user's own, at the end of the list and of the popup; returns it too. */
+export function newTab(t: TabSettings, label = 'New tab'): { tabs: TabSettings; id: ItemState } {
+  const id = `tab-${crypto.randomUUID().slice(0, 8)}` as const;
+  const tab: TabDef = { id, label: label.slice(0, MAX_TAB_LABEL) };
+  return { tabs: { list: [...t.list, tab], popup: [...t.popup, id] }, id };
+}
+
+/** Tabs `add-to-tab` steps and deleted tabs' items can go to (not Snoozed, which needs a time). */
+export const targetTabs = (t: TabSettings): TabDef[] => t.list.filter((x) => x.id !== 'snoozed');
+
+/**
+ * Settings without a tab of the user's own: out of the list and the popup, and `add-to-tab`
+ * steps that filled it fill `to` instead. Built-in tabs can't be deleted. The items are moved
+ * apart from this (`moveState`).
+ */
+export function deleteTab(s: Settings, id: string, to: ItemState): Settings {
+  if (!isCustom(id) || id === to || to === 'snoozed') return s;
+  return {
+    ...s,
+    tabs: {
+      list: s.tabs.list.filter((x) => x.id !== id),
+      popup: s.tabs.popup.filter((x) => x !== id),
+    },
+    actions: {
+      ...s.actions,
+      list: s.actions.list.map((a) =>
+        a.steps.some((st) => st.atomic === 'add-to-tab' && st.params?.tab === id)
+          ? {
+              ...a,
+              steps: a.steps.map((st) =>
+                st.atomic === 'add-to-tab' && st.params?.tab === id
+                  ? { ...st, params: { ...st.params, tab: to } }
+                  : st,
+              ),
+            }
+          : a,
+      ),
+    },
+  };
+}
