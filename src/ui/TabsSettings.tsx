@@ -1,15 +1,23 @@
-import { Ellipsis, RotateCcw } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Ellipsis, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { db, type ItemState } from '../store/db';
+import { moveState } from '../store/items';
 import {
   BUILTIN_TABS,
+  deleteTab,
   INBOX,
   MAX_TAB_LABEL,
+  MAX_TABS,
+  newTab,
   pageTabs,
   type TabDef,
   type TabSettings,
   tabLabel,
+  targetTabs,
 } from '../store/tabs';
 import { IconButton } from './ItemCard';
-import { card, field } from './kit';
+import { btn, btnDanger, card, field } from './kit';
 import { OrderList } from './OrderList';
 import { shortLabel } from './short-label';
 import { tabIcon } from './TabIcon';
@@ -53,24 +61,76 @@ function TabsPreview({ tabs }: { tabs: TabSettings }) {
 const SLOT =
   'flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1 text-xs text-zinc-600 dark:text-zinc-300';
 
-/** One tab: its icon and name; a built-in tab's name resets to its own. */
-function TabRow({ tab, onRename }: { tab: TabDef; onRename(label: string): void }) {
+/**
+ * One tab: its icon and name; a built-in tab's name resets to its own, and a tab of the user's
+ * own can be deleted, its items moved to a tab they pick first.
+ */
+function TabRow(props: {
+  tab: TabDef;
+  /** Where a deleted tab's items can go. */
+  targets: TabDef[];
+  onRename(label: string): void;
+  onDelete?(to: ItemState): Promise<void>;
+}) {
+  const { tab } = props;
   const Icon = tabIcon(tab.id);
   const own = BUILTIN_TABS.find((b) => b.id === tab.id)?.label;
+  const [deleting, setDeleting] = useState(false);
+  const [to, setTo] = useState<ItemState>('ghost');
+  const count = useLiveQuery(
+    () => (deleting ? db.items.where('state').equals(tab.id).count() : 0),
+    [deleting, tab.id],
+  );
   return (
-    <li className="flex items-center gap-2">
-      <Icon className="size-4 shrink-0 text-zinc-400" />
-      <input
-        aria-label={`Name of ${own ?? tab.label}`}
-        value={tab.label}
-        maxLength={MAX_TAB_LABEL}
-        onChange={(e) => onRename(e.target.value)}
-        className={`${field} flex-1`}
-      />
-      {own && tab.label !== own && (
-        <IconButton label={`Reset ${own}'s name`} onClick={() => onRename(own)}>
-          <RotateCcw className="size-4" />
-        </IconButton>
+    <li className="flex flex-col gap-2">
+      <span className="flex items-center gap-2">
+        <Icon className="size-4 shrink-0 text-zinc-400" />
+        <input
+          aria-label={`Name of ${own ?? tab.label}`}
+          value={tab.label}
+          maxLength={MAX_TAB_LABEL}
+          onChange={(e) => props.onRename(e.target.value)}
+          className={`${field} flex-1`}
+        />
+        {own && tab.label !== own && (
+          <IconButton label={`Reset ${own}'s name`} onClick={() => props.onRename(own)}>
+            <RotateCcw className="size-4" />
+          </IconButton>
+        )}
+        {props.onDelete && (
+          <IconButton label={`Delete ${tab.label}`} onClick={() => setDeleting(!deleting)}>
+            <Trash2 className="size-4" />
+          </IconButton>
+        )}
+      </span>
+      {deleting && props.onDelete && (
+        <span
+          role="group"
+          aria-label={`Delete ${tab.label}`}
+          className="ml-6 flex flex-wrap items-center gap-2 rounded-lg bg-rose-50 p-2 text-sm dark:bg-rose-950/30"
+        >
+          <span>
+            Move its {count ?? 0} {count === 1 ? 'post' : 'posts'} to
+          </span>
+          <select
+            aria-label="Move its posts to"
+            value={to}
+            onChange={(e) => setTo(e.target.value as ItemState)}
+            className={field}
+          >
+            {props.targets.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <button type="button" className={btnDanger} onClick={() => void props.onDelete?.(to)}>
+            Delete tab
+          </button>
+          <button type="button" className={btn} onClick={() => setDeleting(false)}>
+            Cancel
+          </button>
+        </span>
       )}
     </li>
   );
@@ -83,6 +143,7 @@ export function TabsSettings() {
   const tabs = settings.tabs;
   const set = (p: Partial<TabSettings>) => update({ ...settings, tabs: { ...tabs, ...p } });
   const entry = (id: string) => ({ id, label: tabLabel(tabs, id) });
+  const custom = tabs.list.filter((t) => !t.builtin).length;
   return (
     <section className="flex flex-col gap-4">
       <section aria-label="Popup tabs" className={card}>
@@ -106,8 +167,9 @@ export function TabsSettings() {
       <section aria-label="Tabs" className={card}>
         <h2 className="font-semibold">Tabs</h2>
         <p className="mb-3 text-sm text-zinc-500">
-          The lists posts are kept in. Actions add to them (the “Add to tab” step); rename them
-          here. Inbox is the first items of Later, so it has no name of its own.
+          The lists posts are kept in. Actions add to them (the “Add to a tab” step). Rename them,
+          or make your own, then add them to an action and to the popup. Inbox is the first items of
+          Later, so it has no name of its own.
         </p>
         <ul className="flex flex-col gap-2">
           <li className="flex items-center gap-2 text-sm text-zinc-500">
@@ -118,12 +180,26 @@ export function TabsSettings() {
             <TabRow
               key={t.id}
               tab={t}
+              targets={targetTabs(tabs).filter((x) => x.id !== t.id)}
               onRename={(label) =>
                 set({ list: tabs.list.map((x) => (x.id === t.id ? { ...x, label } : x)) })
+              }
+              onDelete={
+                t.builtin
+                  ? undefined
+                  : async (to) => {
+                      await moveState(t.id, to);
+                      await update(deleteTab(settings, t.id, to));
+                    }
               }
             />
           ))}
         </ul>
+        {custom < MAX_TABS && (
+          <button type="button" className={`${btn} mt-3`} onClick={() => set(newTab(tabs).tabs)}>
+            <Plus className="size-4" /> New tab
+          </button>
+        )}
       </section>
     </section>
   );
