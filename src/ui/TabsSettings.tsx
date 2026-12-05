@@ -8,7 +8,6 @@ import { moveState } from '../store/items';
 import {
   BUILTIN_TABS,
   deleteTab,
-  INBOX,
   MAX_TAB_LABEL,
   MAX_TABS,
   newTab,
