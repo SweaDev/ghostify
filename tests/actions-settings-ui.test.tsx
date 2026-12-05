@@ -64,6 +64,34 @@ describe('Settings → Actions', () => {
     );
   });
 
+  it('picks an action’s glyph and colors, and the tray preview follows', async () => {
+    render(<ActionsSettings />);
+    const trigger = await screen.findByLabelText('Later glyph: Clock');
+    await click(trigger);
+    await click(screen.getByRole('tab', { name: 'Unicode' }));
+    fireEvent.change(screen.getByLabelText('Search glyphs'), {
+      target: { value: 'hourglass done' },
+    });
+    const hourglass = await screen.findByRole('button', { name: 'hourglass done' });
+    await click(hourglass);
+    await vi.waitFor(async () =>
+      expect((await saved()).list.find((a) => a.id === 'later')?.glyph).toEqual({
+        kind: 'char',
+        char: '⌛',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('Glyph color'), { target: { value: '#ff0000' } });
+    await vi.waitFor(async () =>
+      expect((await saved()).list.find((a) => a.id === 'later')?.glyph).toEqual({
+        kind: 'char',
+        char: '⌛',
+        color: '#ff0000',
+      }),
+    );
+    const tray = screen.getByRole('img', { name: 'Tray preview' });
+    await vi.waitFor(() => expect(tray.querySelectorAll('.gb text')[0]?.textContent).toBe('⌛'));
+  });
+
   it('edits steps: options, background, order, removal and new steps', async () => {
     render(<ActionsSettings />);
     await screen.findByText('Actions');
