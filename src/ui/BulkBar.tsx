@@ -32,7 +32,7 @@ export function BulkBar(props: {
         .filter((a) => a.enabled)
         .map((a) => (
           <button key={a.id} type="button" className={btn} onClick={() => props.onRun(a)}>
-            <ActionIcon id={a.id} className="size-3.5" />
+            <ActionIcon action={a} className="size-3.5" />
             {a.label}
           </button>
         ))}
