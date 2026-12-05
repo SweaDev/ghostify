@@ -3,7 +3,8 @@ import { registerHandlers } from '@/src/background/handlers';
 import { removeAllListeners } from '@/src/messaging';
 import { db } from '@/src/store/db';
 import { ghostify } from '@/src/store/items';
-import { getSettings } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
+import { normalizeTabs } from '@/src/store/tabs';
 import { Dashboard } from '@/src/ui/Dashboard';
 import { OLLAMA_AI } from './ollama-ai';
 
@@ -20,6 +21,7 @@ const draft = (id: string, extra = {}) => ({
 
 beforeEach(async () => {
   await db.items.clear();
+  await saveSettings(DEFAULT_SETTINGS);
   // The page runs actions in the background; fakeBrowser is reset before each test.
   removeAllListeners();
   registerHandlers();
@@ -48,6 +50,28 @@ describe('dashboard', () => {
       'Viewed',
     ]);
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('lists the popup’s tabs in its order with their names, then the rest', async () => {
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      tabs: normalizeTabs({
+        list: [{ id: 'later', label: 'Read later' }],
+        popup: ['later', 'ghost'],
+      }),
+    });
+    render(<Dashboard />);
+    await vi.waitFor(() =>
+      expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\d+$/, ''))).toEqual([
+        'Read later',
+        'Ghostified',
+        'Inbox',
+        'Bookmarked',
+        'Snoozed',
+        'Viewed',
+      ]),
+    );
+    expect(tab(/Read later/).getAttribute('aria-selected')).toBe('true');
   });
 
   it('shows tabs with counts and moves items between them with actions', async () => {
