@@ -106,16 +106,10 @@ describe('Settings → Actions', () => {
     await screen.findByText('Long-press tray');
     await click(screen.getByLabelText('Move Snooze up'));
     await vi.waitFor(async () =>
-      expect((await saved()).tray).toEqual([
-        'bookmark-hide',
-        'bookmark-only',
-        'later',
-        'snooze',
-        'view',
-      ]),
+      expect((await saved()).tray).toEqual(['bookmark-hide', 'ghostify', 'snooze', 'later']),
     );
-    await click(screen.getByLabelText('Remove Bookmark only from the tray'));
-    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(4));
+    await click(screen.getByLabelText('Remove Ghostify from the tray'));
+    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(3));
 
     await vi.waitFor(() => expect(screen.getByRole('option', { name: 'DEV' })).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
@@ -124,8 +118,8 @@ describe('Settings → Actions', () => {
     await click(screen.getByLabelText('Remove Later from the tray'));
     await vi.waitFor(async () => {
       const a = await saved();
-      expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze', 'view']);
-      expect(a.tray).toEqual(['bookmark-hide', 'later', 'snooze', 'view']);
+      expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze']);
+      expect(a.tray).toEqual(['bookmark-hide', 'snooze', 'later']);
     });
     await click(screen.getByRole('switch', { name: 'Own tray on DEV' }));
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
