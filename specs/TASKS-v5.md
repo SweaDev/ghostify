@@ -292,7 +292,7 @@ Spec: `specs/SPEC-v5.md`. Plan: `specs/PLAN-v5.md`.
   Depends: T143
   Done: imported items whose tab isn't in settings move to Ghostified; tests pass.
 
-- [ ] T145: Docs and version 5.5.0
+- [x] T145: Docs and version 5.5.0
   Refs: specs/PLAN-v5.md L62 (F26)
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T144
