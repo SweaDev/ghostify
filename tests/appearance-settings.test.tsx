@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
-import { EMOJI_GHOST } from '@/src/store/glyph';
+import { ART_IDS, art, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
@@ -142,6 +142,17 @@ describe('appearance settings', () => {
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: /reset/i })));
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.buttonStyle).toEqual(DEFAULT_BUTTON_STYLE),
+    );
+  });
+
+  it('lists the drawn glyphs for the ghost button', async () => {
+    render(<AppearanceSettings />);
+    const select = (await screen.findByLabelText('Glyph')) as HTMLSelectElement;
+    expect(select.value).toBe('ghost');
+    expect(select.options).toHaveLength(ART_IDS.length + 1);
+    fireEvent.change(select, { target: { value: 'eye' } });
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.buttonStyle.glyph).toEqual(art('eye')),
     );
   });
 
