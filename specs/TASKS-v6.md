@@ -40,7 +40,7 @@ Spec: `specs/SPEC-v6.md`. Plan: `specs/PLAN-v6.md`.
   Depends: T148, T150
   Done: each tray button draws its action's glyph, `button` follows the site's look, the main button keeps the look's glyph and the × still shows while the tray is open; tests pass.
 
-- [ ] T152: Pins and undo buttons show the action's glyph
+- [x] T152: Pins and undo buttons show the action's glyph
   Refs: specs/PLAN-v6.md L31, L50
   Files: src/feed/pins.ts, src/feed/reveal.ts, src/feed/runtime.ts, tests/pins.test.ts, tests/reveal.test.ts
   Depends: T151
