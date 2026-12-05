@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { sitesItem } from '@/src/sites/registry';
 import { BUILTIN_ACTIONS } from '@/src/store/actions';
-import { getSettings } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
+import { newTab } from '@/src/store/tabs';
 import { ActionsSettings } from '@/src/ui/ActionsSettings';
 
 afterEach(cleanup);
@@ -178,6 +179,26 @@ describe('Settings → Actions', () => {
     await vi.waitFor(async () => expect((await saved()).page).toHaveLength(5));
     await click(within(card('Bookmark copy')).getByLabelText('Delete Bookmark copy'));
     await vi.waitFor(async () => expect((await saved()).page).toHaveLength(4));
+  });
+
+  it('offers the tabs in settings, your own too, to an add-to-tab step', async () => {
+    const { tabs, id } = newTab(DEFAULT_SETTINGS.tabs, 'Recipes');
+    await saveSettings({ ...DEFAULT_SETTINGS, tabs });
+    render(<ActionsSettings />);
+    await screen.findByText('Actions');
+    await click(within(card('Later')).getByRole('button', { name: 'Edit steps' }));
+    const select = within(card('Later')).getByLabelText('Add to a tab: Tab');
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Bookmarked', 'Ghostified', 'Later', 'Viewed', 'Recipes']);
+    fireEvent.change(select, { target: { value: id } });
+    await vi.waitFor(async () =>
+      expect((await saved()).list.find((a) => a.id === 'later')?.steps[1]?.params).toEqual({
+        tab: id,
+      }),
+    );
   });
 
   it('edits the inbox size and long press, and points to Appearance for labels', async () => {
