@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
 
 ## Phase 35: Settings backups and restore (v6.1.0)
 
-- [ ] T165: Settings backups in the store
+- [x] T165: Settings backups in the store
   Refs: specs/SPEC-v7.md L7-8; specs/PLAN-v7.md L5-17, L23, L37-41
   Files: src/store/backup.ts, tests/backup.test.ts
   Depends: none
