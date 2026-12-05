@@ -41,3 +41,29 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt, AGENTS.md
   Depends: T169
   Done: CHANGELOG 7.0.0 and links; README Updates and Latest; AGENTS.md convention that new settings, preferences and tables work with backups, restore and factory reset; version 7.0.0; build rule 5 from a clean state; tag v7.0.0 (listed in release-tags.txt).
+
+## Phase 37: Preferences (v7.1.0)
+
+- [ ] T171: The preferences model
+  Refs: specs/SPEC-v7.md L19-21; specs/PLAN-v7.md L42-43
+  Files: src/store/preferences.ts, tests/preferences.test.ts
+  Depends: T170
+  Done: `pickPreferences` and `applyPreferences` round-trip preferences; applying leaves AI settings, sites and action steps alone, matches actions and tabs by id and adds none; `defaultPreferences` keeps custom names with the ghost button's glyph; tests pass.
+
+- [ ] T172: Preferences backups and reset in the store
+  Refs: specs/SPEC-v7.md L20-21; specs/PLAN-v7.md L44
+  Files: src/store/backup.ts, src/store/reset.ts, tests/backup.test.ts, tests/reset.test.ts
+  Depends: T171
+  Done: `createBackup('preferences')` holds only preferences and `PREFERENCE_KEYS`; restoring one (from a JSON file too) changes only preferences; `factoryReset('preferences')` resets only preferences after a snapshot; tests pass.
+
+- [ ] T173: Preferences in the UI
+  Refs: specs/SPEC-v7.md L20-21
+  Files: src/ui/BackupSettings.tsx, src/ui/ResetSettings.tsx, tests/backup-settings.test.tsx, tests/reset-settings.test.tsx
+  Depends: T172
+  Done: Download preferences backup saves `ghostify-preferences-<time>.json` and Restore from file takes it back; the Factory reset card offers Reset preferences; tests pass.
+
+- [ ] T174: Docs and version 7.1.0
+  Refs: specs/PLAN-v7.md L45
+  Files: CHANGELOG.md, README.md, AGENTS.md, package.json, scripts/release-tags.txt
+  Depends: T173
+  Done: CHANGELOG 7.1.0 and links; README Updates, Latest, Backups and Factory reset; AGENTS.md convention names preferences; version 7.1.0; build rule 5 from a clean state; tag v7.1.0 (listed in release-tags.txt).
