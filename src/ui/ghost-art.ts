@@ -12,9 +12,9 @@ export const GHOST_BODY =
 const ARMS =
   '<ellipse cx="4.4" cy="10.6" rx="1.15" ry="2.1" transform="rotate(-38 4.4 10.6)"/><ellipse cx="19.3" cy="13.4" rx="1.05" ry="1.8" transform="rotate(28 19.3 13.4)"/>';
 /** Arms under the body, so an outline only shows where an arm leaves it. */
-const SHAPE = `${ARMS}<path d="${GHOST_BODY}"/>`;
+export const SHAPE = `${ARMS}<path d="${GHOST_BODY}"/>`;
 
-const FACE =
+export const FACE =
   '<ellipse cx="9.8" cy="9.4" rx="1.2" ry="1.65"/><ellipse cx="14.2" cy="9.4" rx="1.2" ry="1.65"/><path d="M9.6 12.4Q12 15.6 14.4 12.4Q12 13.5 9.6 12.4Z"/>';
 const SHINE = '<circle cx="10.2" cy="8.7" r=".45"/><circle cx="14.6" cy="8.7" r=".45"/>';
 const BLUSH =
