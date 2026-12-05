@@ -90,8 +90,8 @@ export function BackupSettings() {
         <p className="text-sm text-zinc-500">
           A data backup is a file with your Ghostified items, a settings backup one with your sites,
           settings and preferences. A snapshot keeps both and AI summaries and read pages too (never
-          API keys), so you can go back to it in one click. Ghostify takes one before every restore
-          and before it updates item links. Restore from file takes any of them.
+          API keys), so you can go back to it in one click. Ghostify takes one before every restore,
+          factory reset and update of item links. Restore from file takes any of them.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
