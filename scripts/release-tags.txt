@@ -31,3 +31,4 @@ v5.1.1 9eb945192886c411b0485c8abc2a28c688175151 v5.1.1: the Show hidden veil hol
 v5.2.0 bd7e8a630e4f797f49de92173888ed547fe4d81b v5.2.0: the Show hidden veil's look in Settings → Appearance → Veil: tint, blur, border, corners and outer shadow, with presets and per-site looks
 v5.2.1 3c9a46ac3e08a4311dcfbd561ac28f1e665d5c39 v5.2.1: with Show hidden on, the veil keeps hovers and clicks from the post underneath
 v5.3.0 7dbe2a7d0841587ecb71ed46685e9e6b1daeedcd v5.3.0: the popup's page buttons from any action, three then More, in your order; Ghostify in the tray; one default order: Bookmark, Ghostify, Later, Snooze
+v5.4.0 3e69e9243942890dc2005dc87ea0329b7f041f4c v5.4.0: the popup's tabs in your order in Settings → Tabs (Inbox too), three then More, and your names for the lists
