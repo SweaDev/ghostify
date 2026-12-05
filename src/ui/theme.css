@@ -20,6 +20,32 @@
   color-scheme: dark;
 }
 
+/* Action and tab glyphs (src/ui/Glyph.tsx): the body in the text color, the face cut out in the
+   page's surface color, unless the glyph has colors of its own (set on its svg). */
+:root {
+  --glyph-face: #ffffff;
+}
+[data-theme="dark"] {
+  --glyph-face: #09090b;
+}
+.glyph {
+  --gb-icon: currentColor;
+  --gb-face: var(--glyph-face);
+}
+.glyph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.glyph .g-body,
+.glyph .g-char {
+  fill: var(--gb-icon);
+}
+.glyph .g-face {
+  fill: var(--gb-face);
+}
+
 body {
   @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
 }
