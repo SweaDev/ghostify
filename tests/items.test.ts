@@ -8,7 +8,9 @@ import {
   listItems,
   listLater,
   moveLater,
+  moveState,
   patchItem,
+  rehomeOrphans,
   setState,
   unghost,
 } from '@/src/store/items';
@@ -184,5 +186,45 @@ describe('rescue', () => {
     await rescue('dev.to:a');
     expect(await db.items.get('dev.to:a')).toBeUndefined();
     expect(await db.kept.get('dev.to:a')).toBeDefined();
+  });
+
+  it('keeps items in tabs of the user’s own, counted with the built-in lists', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
+    await setState('dev.to:a', 'tab-recipes');
+    await setState('dev.to:b', 'tab-recipes');
+    expect((await listItems({ state: 'tab-recipes' })).map((i) => i.id).sort()).toEqual(['a', 'b']);
+    expect(await countByState()).toEqual({
+      ghost: 1,
+      bookmark: 0,
+      later: 0,
+      snoozed: 0,
+      viewed: 0,
+      'tab-recipes': 2,
+    });
+  });
+
+  it('moves a whole list, to the end of Later in order, and never to Snoozed', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
+    await setState('dev.to:c', 'later');
+    await setState('dev.to:a', 'tab-x');
+    await setState('dev.to:b', 'tab-x');
+    await patchItem('dev.to:a', { pin: 'custom-1' });
+    expect(await moveState('tab-x', 'later', 50)).toBe(2);
+    const later = await listLater();
+    expect(later.map((i) => i.id)).toEqual(['c', 'a', 'b']);
+    expect(later[1]).toMatchObject({ updatedAt: 50 });
+    expect(later[1]?.pin).toBeUndefined();
+    await expect(moveState('later', 'snoozed')).rejects.toThrow('Snoozed');
+    expect(await moveState('later', 'later')).toBe(0);
+  });
+
+  it('moves items of lists that are gone to Ghostified', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
+    await setState('dev.to:a', 'tab-kept');
+    await setState('dev.to:b', 'tab-gone');
+    await setState('dev.to:c', 'bookmark');
+    expect(await rehomeOrphans(['tab-kept'])).toBe(1);
+    const [a, b, c] = await db.items.bulkGet(['dev.to:a', 'dev.to:b', 'dev.to:c']);
+    expect([a?.state, b?.state, c?.state]).toEqual(['tab-kept', 'ghost', 'bookmark']);
   });
 });
