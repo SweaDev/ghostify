@@ -82,7 +82,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T175
   Done: Blurred works as Show hidden did; Showing hidden shows hidden posts with no blurred box or label and without blocking the pointer, each with its list's icon that unghostifies it; switching views redraws in place; the content script follows `watchHiddenView`; tests pass.
 
-- [ ] T177: The hidden view menu in the popup
+- [x] T177: The hidden view menu in the popup
   Refs: specs/SPEC-v7.md L24-28; specs/PLAN-v7.md L46
   Files: src/ui/HiddenViewMenu.tsx, entrypoints/popup/App.tsx, src/ui/VeilStyleCard.tsx, src/ui/ShowHiddenButton.tsx, tests/hidden-view-menu.test.tsx, tests/popup.test.tsx, tests/show-hidden-button.test.tsx
   Depends: T176
