@@ -54,12 +54,19 @@ export interface VeilOptions {
   look?: VeilStyle;
 }
 
-export interface Veil {
+export interface VeilSetOptions {
+  /** Label each box with its list (unset: Ghostified); off when its undo button names the list. */
+  labelled?: boolean;
   /**
-   * Veils these items, each labelled with its list (unset: Ghostified), or unlabelled when
-   * `labelled` is false (its undo button already names the list).
+   * Showing hidden: no box at all, so the post shows in full and takes the pointer; only the
+   * undo button stays, as its glyph without a label.
    */
-  set(items: VeilItem[], labelled?: boolean): void;
+  bare?: boolean;
+}
+
+export interface Veil {
+  /** Veils these items (by default each in a blurred box labelled with its list). */
+  set(items: VeilItem[], opts?: VeilSetOptions): void;
   destroy(): void;
 }
 
@@ -86,8 +93,8 @@ function undoBelow(l: LabelStyle, p: ButtonPlacement): boolean {
 /**
  * Blurred boxes labelled with the item's list, each in a layer feedgrab puts inside its item
  * (`overlayItem`): it covers the item in any layout, scrolls with it and stays under the site's
- * headers and menus. With Show hidden, the item's undo button lives in the same layer, and the
- * veil keeps the pointer from the post.
+ * headers and menus. Blurred, the item's undo button lives in the same layer, and the veil keeps
+ * the pointer from the post; Showing hidden (`bare`), only that button is left.
  */
 export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
@@ -103,9 +110,9 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   /** The latest undo of each item, so a redraw isn't needed when only the callback changes. */
   const undos = new Map<Element, () => void>();
 
-  const undoButton = (text: string, glyph: Glyph, el: Element) => {
+  const undoButton = (text: string, glyph: Glyph, el: Element, bare: boolean) => {
     const slot = doc.createElement('div');
-    slot.className = `slot show ${undoSide(placement)}${label.show ? '' : ' nolabels'}${
+    slot.className = `slot show ${undoSide(placement)}${label.show && !bare ? '' : ' nolabels'}${
       undoBelow(label, placement) ? ' below' : ''
     }`;
     for (const [k, v] of Object.entries(vars)) slot.style.setProperty(k, v);
@@ -130,7 +137,8 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     return slot;
   };
 
-  const draw = (el: Element, { root }: ItemOverlay, text?: string, undo?: VeilItem['undo']) => {
+  /** The blurred box, labelled with `text`. */
+  const box = (text?: string) => {
     const box = doc.createElement('div');
     box.className = 'hl ghost';
     for (const [k, v] of boxVars) box.style.setProperty(k, v);
@@ -140,14 +148,25 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
       tag.textContent = text;
       box.append(tag);
     }
+    return box;
+  };
+
+  const draw = (
+    el: Element,
+    { root }: ItemOverlay,
+    text?: string,
+    undo?: VeilItem['undo'],
+    bare = false,
+  ) => {
     const style = doc.createElement('style');
     style.textContent = undo === undefined ? HIGHLIGHT_CSS : HIGHLIGHT_CSS + UNDO_CSS;
-    root.replaceChildren(style, box);
-    if (undo !== undefined) root.append(undoButton(undo.label, undo.glyph ?? BUTTON, el));
+    if (bare) root.replaceChildren(style);
+    else root.replaceChildren(style, box(text));
+    if (undo !== undefined) root.append(undoButton(undo.label, undo.glyph ?? BUTTON, el, bare));
   };
 
   return {
-    set(items, labelled = true) {
+    set(items, { labelled = true, bare = false } = {}) {
       const want = new Set(items.map((i) => i.el));
       for (const [el, { layer }] of layers)
         if (!want.has(el)) {
@@ -156,8 +175,8 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           undos.delete(el);
         }
       for (const { el, list, undo } of items) {
-        const text = labelled ? (list ?? 'Ghostified') : undefined;
-        const key = `${text ?? ''}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}`;
+        const text = labelled && !bare ? (list ?? 'Ghostified') : undefined;
+        const key = `${bare ? 'bare' : (text ?? '')}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}`;
         if (undo) undos.set(el, undo.onClick);
         else undos.delete(el);
         let held = layers.get(el);
@@ -166,12 +185,12 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           held = { layer: overlayItem(el, { attr: 'data-ghostify-veil' }), key: '' };
           layers.set(el, held);
         }
-        // Under Show hidden (an undo button), the veil keeps hovers and clicks from the post; the
-        // picker's veil lets them through to pick feeds.
-        held.layer.block(!!undo);
+        // Blurred (an undo button on a box), the veil keeps hovers and clicks from the post; the
+        // picker's veil lets them through to pick feeds, and Showing hidden leaves the post usable.
+        held.layer.block(!!undo && !bare);
         if (held.key === key) continue;
         held.key = key;
-        draw(el, held.layer, text, undo);
+        draw(el, held.layer, text, undo, bare);
       }
     },
     destroy() {
