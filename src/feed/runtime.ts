@@ -14,6 +14,7 @@ import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
 import type { LabelStyle } from '../store/label-style';
 import type { ButtonPlacement } from '../store/settings';
+import type { HiddenView } from '../store/show-hidden';
 import { DEFAULT_TABS, type TabSettings, tabGlyph, tabLabel } from '../store/tabs';
 import type { VeilStyle } from '../store/veil-style';
 import { isContextInvalidated, type RuntimeApi } from './api';
@@ -31,8 +32,8 @@ const STRUCTURE_MIN_ITEMS = 3;
 export interface FeedRuntime {
   /** False when no enabled site profile matches the page. */
   readonly active: boolean;
-  /** Shows hidden items under the veil (on) or hides them again (off). */
-  setShowHidden(on: boolean): void;
+  /** Hides hidden items, shows them blurred under the veil, or shows them in full. */
+  setHiddenView(view: HiddenView): void;
   dispose(): void;
 }
 
@@ -62,8 +63,8 @@ export interface RuntimeOptions {
   /** The lists' names, for the veil's labels. */
   tabs?: TabSettings;
   longPressMs?: number;
-  /** Start with hidden items shown under the veil. */
-  showHidden?: boolean;
+  /** How hidden items show at the start (hidden by default). */
+  hiddenView?: HiddenView;
 }
 
 /** Adds the site's enabled auto-ghostify rules to every feed as feedgrab `llm-text` exclusions. */
@@ -117,7 +118,7 @@ export function startFeedRuntime(opts: RuntimeOptions): FeedRuntime {
   const runtime = startFeed(opts);
   return {
     active: runtime.active,
-    setShowHidden: runtime.setShowHidden,
+    setHiddenView: runtime.setHiddenView,
     dispose() {
       stopWatch();
       runtime.dispose();
@@ -140,10 +141,10 @@ function startFeed({
   veilStyle,
   longPressMs,
   tabs = DEFAULT_TABS,
-  showHidden = false,
+  hiddenView = 'hidden',
 }: RuntimeOptions): FeedRuntime {
   const resolved = resolveProfile(sites, url, doc);
-  if (!resolved) return { active: false, setShowHidden() {}, dispose() {} };
+  if (!resolved) return { active: false, setHiddenView() {}, dispose() {} };
 
   const host = new URL(url).hostname;
   const ctx = { host, siteId: resolved.site.id, view: resolved.view, baseUrl: url };
@@ -155,17 +156,18 @@ function startFeed({
   let queue: FeedItem[] = [];
   let disposed = false;
   let orphaned = false;
-  // While the picker runs or show hidden is on, hidden items stay on the page under a veil.
+  // While the picker runs or hidden items are blurred or shown, they stay on the page under a veil.
   let picking = false;
-  let showing = false;
+  let view: HiddenView = 'hidden';
   let veiled: Veil | undefined;
   const shown = new Map<string, FeedItem>();
   /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
   const states = new Map<string, ItemState>();
-  // Under show hidden each veiled item gets an undo button in its veil, at the ghost button's
-  // spot, that names its list; only the picker's veil labels the item itself.
+  // Blurred or shown, each veiled item gets an undo button in its veil, at the ghost button's
+  // spot, that names its list; only the picker's veil labels the item itself. Shown, the veil is
+  // bare: no box, just that button's glyph.
   const drawVeil = () => {
-    const undo = showing && !picking;
+    const undo = view !== 'hidden' && !picking;
     veiled?.set(
       [...shown.values()].map((i) => {
         const state = states.get(i.id) ?? 'ghost';
@@ -178,7 +180,7 @@ function startFeed({
             : undefined,
         };
       }),
-      !undo,
+      { labelled: !undo, bare: undo && view === 'shown' },
     );
   };
 
@@ -300,7 +302,7 @@ function startFeed({
         show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] });
       })
       .catch(warn);
-  /** Unghostifies a veiled item (show hidden): a plain post again, with Undo. */
+  /** Unghostifies a veiled item (blurred or shown): a plain post again, with Undo. */
   const unhide = async (item: FeedItem) => {
     const key = `${host}:${item.id}`;
     restore(item.id);
@@ -433,25 +435,25 @@ function startFeed({
       for (const item of items) hide(item);
     }
   };
-  // The picker also turns the ghost button and pins off; show hidden keeps them.
+  // The picker also turns the ghost button and pins off; blurred and shown keep them.
   const setPickingMode = (on: boolean) => {
     if (on === picking) return;
     picking = on;
     pins.hidden(on);
     if (on) button.hide();
-    setVeil(picking || showing);
+    setVeil(picking || view !== 'hidden');
     drawVeil();
   };
-  const setShowHidden = (on: boolean) => {
-    if (on === showing) return;
-    showing = on;
+  const setHiddenView = (next: HiddenView) => {
+    if (next === view) return;
+    view = next;
     button.hide();
-    setVeil(picking || showing);
+    setVeil(picking || view !== 'hidden');
     drawVeil();
   };
   const stopPicking = onPicking(doc, setPickingMode);
   setPickingMode(isPicking(doc));
-  setShowHidden(showHidden);
+  setHiddenView(hiddenView);
 
   // A site redesign can leave no item with the saved structure: say so instead of a silent page.
   const shaped = profile.feeds.filter((f) => hasRequired(f.structure)).map((f) => f.id);
@@ -474,7 +476,7 @@ function startFeed({
 
   return {
     active: true,
-    setShowHidden,
+    setHiddenView,
     dispose() {
       disposed = true;
       clearTimeout(structureTimer);
