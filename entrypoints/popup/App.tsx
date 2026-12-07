@@ -9,11 +9,11 @@ import { CurrentSite } from '@/src/ui/CurrentSite';
 import { EmptyState } from '@/src/ui/EmptyState';
 import { emptyFor, type View } from '@/src/ui/empty-states';
 import { GhostMark } from '@/src/ui/GhostIcon';
+import { HiddenViewMenu } from '@/src/ui/HiddenViewMenu';
 import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
 import { PageCard } from '@/src/ui/PageCard';
 import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
-import { ShowHiddenButton } from '@/src/ui/ShowHiddenButton';
 import { useToast } from '@/src/ui/Toast';
 import { useItemActions } from '@/src/ui/useItemActions';
 import { useCounts, useItems } from '@/src/ui/useItems';
@@ -63,7 +63,7 @@ export function App() {
         <GhostMark className="size-7 drop-shadow-sm" />
         <h1 className="font-semibold text-base">Ghostify</h1>
         <span className="ml-auto" />
-        <ShowHiddenButton />
+        <HiddenViewMenu />
         <IconButton label="Settings" onClick={() => void browser.runtime.openOptionsPage()}>
           <Settings className="size-4" />
         </IconButton>
