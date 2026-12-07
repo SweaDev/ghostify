@@ -38,7 +38,7 @@ describe('veil', () => {
     const v = veil(document, {
       placement: { corner: 'bottom-left', vertical: 20, horizontal: 12 },
     });
-    v.set([{ el: a, list: 'Snoozed', undo: { label: 'Snoozed', onClick } }], false);
+    v.set([{ el: a, list: 'Snoozed', undo: { label: 'Snoozed', onClick } }], { labelled: false });
     const slot = slotOf(a) as HTMLElement;
     expect(rootOf(a)?.querySelector('.hl-label')).toBeNull();
     expect(slot.style.getPropertyValue('bottom')).toBe('20px');
@@ -61,7 +61,7 @@ describe('veil', () => {
         { el: a, undo: { label: 'Later', glyph: art('later'), onClick } },
         { el: b, undo: { label: 'Ghostified', glyph: BUTTON, onClick } },
       ],
-      false,
+      { labelled: false },
     );
     const html = (markup: string) => {
       const d = document.createElement('div');
@@ -72,7 +72,7 @@ describe('veil', () => {
     expect(button(a)).toBe(html(glyphSvg(art('later'))));
     expect(button(b)).toBe(html(glyphSvg(EMOJI_GHOST)));
     // A new glyph redraws the button.
-    v.set([{ el: a, undo: { label: 'Later', glyph: art('star'), onClick } }], false);
+    v.set([{ el: a, undo: { label: 'Later', glyph: art('star'), onClick } }], { labelled: false });
     expect(button(a)).toBe(html(glyphSvg(art('star'))));
     v.destroy();
   });
@@ -82,9 +82,9 @@ describe('veil', () => {
     const first = vi.fn();
     const second = vi.fn();
     const v = veil(document);
-    v.set([{ el: a, undo: { label: 'Later', onClick: first } }], false);
+    v.set([{ el: a, undo: { label: 'Later', onClick: first } }], { labelled: false });
     const button = slotOf(a)?.querySelector('button');
-    v.set([{ el: a, undo: { label: 'Later', onClick: second } }], false);
+    v.set([{ el: a, undo: { label: 'Later', onClick: second } }], { labelled: false });
     expect(slotOf(a)?.querySelector('button')).toBe(button);
     const site = vi.fn();
     a.addEventListener('click', site);
@@ -95,7 +95,7 @@ describe('veil', () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledOnce();
     // A new list redraws it.
-    v.set([{ el: a, undo: { label: 'Bookmarked', onClick: second } }], false);
+    v.set([{ el: a, undo: { label: 'Bookmarked', onClick: second } }], { labelled: false });
     expect(slotOf(a)?.textContent).toBe('Bookmarked');
     // Without undo (the picker): the label is back on the veil and the button is gone.
     v.set([{ el: a }]);
@@ -112,13 +112,13 @@ describe('veil', () => {
       label,
       placement: { corner: 'top-right', vertical: 4, horizontal: 8 },
     });
-    tight.set([{ el: a, undo }], false);
+    tight.set([{ el: a, undo }], { labelled: false });
     expect(slotOf(a)?.classList.contains('below')).toBe(true);
     const roomy = veil(document, {
       label,
       placement: { corner: 'top-right', vertical: 60, horizontal: 8 },
     });
-    roomy.set([{ el: b, undo }], false);
+    roomy.set([{ el: b, undo }], { labelled: false });
     expect(slotOf(b)?.classList.contains('below')).toBe(false);
     tight.destroy();
     roomy.destroy();
@@ -126,7 +126,7 @@ describe('veil', () => {
       label: { ...label, flip: false },
       placement: { corner: 'top-right', vertical: 4, horizontal: 8 },
     });
-    fixed.set([{ el: a, undo }], false);
+    fixed.set([{ el: a, undo }], { labelled: false });
     expect(slotOf(a)?.classList.contains('below')).toBe(false);
     fixed.destroy();
   });
@@ -152,7 +152,7 @@ describe('veil', () => {
       rootOf(a)
         ?.querySelector('.hl.ghost')
         ?.dispatchEvent(new Event(t, { bubbles: true, composed: true }));
-    v.set([{ el: a, undo: { label: 'Later', onClick: () => {} } }], false);
+    v.set([{ el: a, undo: { label: 'Later', onClick: () => {} } }], { labelled: false });
     expect(host().style.pointerEvents).toBe('auto');
     for (const t of ['click', 'mousedown', 'pointerover']) fire(t);
     expect(seen).toEqual(['pointerover']);
@@ -161,6 +161,34 @@ describe('veil', () => {
     expect(host().style.pointerEvents).toBe('none');
     fire('click');
     expect(seen).toEqual(['pointerover', 'click']);
+    v.destroy();
+  });
+
+  it('Showing hidden leaves the post in full and usable, with only its undo glyph', () => {
+    const { a } = setup();
+    const onClick = vi.fn();
+    const v = veil(document);
+    const host = () => a.querySelector<HTMLElement>('[data-ghostify-veil]') as HTMLElement;
+    const undo = { label: 'Later', glyph: art('later'), onClick };
+    v.set([{ el: a, list: 'Later', undo }], { labelled: false, bare: true });
+    expect(rootOf(a)?.querySelector('.hl')).toBeNull();
+    expect(slotOf(a)?.classList.contains('nolabels')).toBe(true);
+    const button = slotOf(a)?.querySelector('button');
+    expect(button?.getAttribute('aria-label')).toBe('Later: click to undo');
+    expect(button?.querySelector('svg')).toBeTruthy();
+    expect(host().style.pointerEvents).toBe('none');
+    const site = vi.fn();
+    a.addEventListener('click', site);
+    a.click();
+    expect(site).toHaveBeenCalledOnce();
+    button?.click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(site).toHaveBeenCalledOnce();
+    // Blurred again: the box is back and the post is kept from the pointer.
+    v.set([{ el: a, list: 'Later', undo }], { labelled: false });
+    expect(rootOf(a)?.querySelector('.hl.ghost')).toBeTruthy();
+    expect(slotOf(a)?.classList.contains('nolabels')).toBe(false);
+    expect(host().style.pointerEvents).toBe('auto');
     v.destroy();
   });
 });
