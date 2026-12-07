@@ -67,3 +67,29 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Files: CHANGELOG.md, README.md, AGENTS.md, package.json, scripts/release-tags.txt
   Depends: T173
   Done: CHANGELOG 7.1.0 and links; README Updates, Latest, Backups and Factory reset; AGENTS.md convention names preferences; version 7.1.0; build rule 5 from a clean state; tag v7.1.0 (listed in release-tags.txt).
+
+## Phase 38: Hidden posts view (v7.2.0)
+
+- [ ] T175: The hidden view in the store
+  Refs: specs/SPEC-v7.md L23-28; specs/PLAN-v7.md L46-47
+  Files: src/store/show-hidden.ts, tests/show-hidden.test.ts, tests/backup.test.ts
+  Depends: T174
+  Done: `getHiddenView` is `'hidden'` by default and round-trips `'blurred'` and `'shown'`; an older `true` reads as `'blurred'` and `false` as `'hidden'`; settings and preferences backups keep the view and an older backup's `true` restores as Blurred; tests pass.
+
+- [ ] T176: Three views on the page
+  Refs: specs/SPEC-v7.md L24-27; specs/PLAN-v7.md L46-48
+  Files: src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts, tests/runtime.test.ts
+  Depends: T175
+  Done: Blurred works as Show hidden did; Showing hidden shows hidden posts with no blurred box or label and without blocking the pointer, each with its list's icon that unghostifies it; switching views redraws in place; the content script follows `watchHiddenView`; tests pass.
+
+- [ ] T177: The hidden view menu in the popup
+  Refs: specs/SPEC-v7.md L24-28; specs/PLAN-v7.md L46
+  Files: src/ui/HiddenViewMenu.tsx, entrypoints/popup/App.tsx, src/ui/VeilStyleCard.tsx, src/ui/ShowHiddenButton.tsx, tests/hidden-view-menu.test.tsx, tests/popup.test.tsx, tests/show-hidden-button.test.tsx
+  Depends: T176
+  Done: The header button shows the view's icon and label (filled for Blurred and Showing hidden) and opens a menu of the three views, each with icon, label and hint, as radio menu items with arrow keys and Escape; picking one saves it; `ShowHiddenButton` and its test are gone; tests pass.
+
+- [ ] T178: Docs and version 7.2.0
+  Refs: specs/PLAN-v7.md L46-48
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T177
+  Done: CHANGELOG 7.2.0 and links; README Updates, Latest and the Show hidden texts name the three views; version 7.2.0; build rule 5 from a clean state; tag v7.2.0 (listed in release-tags.txt).
