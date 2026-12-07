@@ -95,7 +95,7 @@ function Preview(props: {
   );
 }
 
-/** Settings → Appearance: how the Show hidden veil looks, for all sites or one site. */
+/** Settings → Appearance: how the veil over Blurred hidden posts looks, for all sites or one site. */
 export function VeilStyleCard(props: {
   ui: Settings['ui'];
   setUi(ui: Partial<Settings['ui']>): void;
@@ -124,7 +124,7 @@ export function VeilStyleCard(props: {
         <div>
           <h3 className="font-medium">Veil</h3>
           <p className="text-sm text-zinc-500">
-            What covers a hidden post while <strong>Show hidden</strong> is on (and while you pick a
+            What covers a hidden post while it is <strong>Blurred</strong> (and while you pick a
             feed), with its undo button.
           </p>
         </div>
