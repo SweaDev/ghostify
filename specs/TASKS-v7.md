@@ -88,7 +88,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T176
   Done: The header button shows the view's icon and label (filled for Blurred and Showing hidden) and opens a menu of the three views, each with icon, label and hint, as radio menu items with arrow keys and Escape; picking one saves it; `ShowHiddenButton` and its test are gone; tests pass.
 
-- [ ] T178: Docs and version 7.2.0
+- [x] T178: Docs and version 7.2.0
   Refs: specs/PLAN-v7.md L46-48
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T177
