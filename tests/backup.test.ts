@@ -6,6 +6,7 @@ import { applyBackup, createBackup, parseBackup, SETTINGS_KEYS } from '@/src/sto
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
+import { getHiddenView } from '@/src/store/show-hidden';
 import {
   deleteSnapshot,
   getSnapshot,
@@ -127,7 +128,7 @@ describe('backups', () => {
       ai: { ...DEFAULT_SETTINGS.ai, enabled: true },
       ui: { ...DEFAULT_SETTINGS.ui, theme: 'dark' },
     });
-    await storage.setItem('local:showHidden', true);
+    await storage.setItem('local:showHidden', 'shown');
     await storage.setItem('local:aiPaused', true);
     const b = parseBackup(JSON.stringify(await createBackup('preferences', 5)));
     expect(b).toMatchObject({ kind: 'preferences', tables: {} });
@@ -143,7 +144,7 @@ describe('backups', () => {
     const s = await getSettings();
     expect(s.ui.theme).toBe('dark');
     expect(s.ai.enabled).toBe(false);
-    expect(await storage.getItem('local:showHidden')).toBe(true);
+    expect(await getHiddenView()).toBe('shown');
     expect(await storage.getItem('local:sites')).toBeNull();
     expect(() => parseBackup({ ...b, preferences: undefined })).toThrow('no preferences');
   });
@@ -159,6 +160,14 @@ describe('backups', () => {
     const [site] = (await storage.getItem<Site[]>('local:sites')) ?? [];
     expect(site?.profiles).toHaveLength(devto?.profiles.length ?? -1);
     expect(await storage.getItem('local:showHidden')).toBe(true);
+  });
+
+  it("restores an older backup's Show hidden as Blurred", async () => {
+    const b = await createBackup('settings', 5);
+    await applyBackup({ ...b, storage: { ...b.storage, 'local:showHidden': true } });
+    expect(await getHiddenView()).toBe('blurred');
+    await applyBackup({ ...b, storage: { ...b.storage, 'local:showHidden': false } });
+    expect(await getHiddenView()).toBe('hidden');
   });
 
   it('every kind restores from its downloaded file', async () => {
