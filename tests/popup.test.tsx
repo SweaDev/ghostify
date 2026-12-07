@@ -4,7 +4,7 @@ import { App } from '@/entrypoints/popup/App';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
-import { getShowHidden } from '@/src/store/show-hidden';
+import { getHiddenView } from '@/src/store/show-hidden';
 import { normalizeTabs } from '@/src/store/tabs';
 import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
 
@@ -158,11 +158,12 @@ describe('popup', () => {
     expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('menu');
   });
 
-  it('turns show hidden on from the header', async () => {
+  it('picks how hidden posts show from the header menu', async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Show hidden posts' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Hidden/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Showing hidden/ }));
     await screen.findByRole('button', { name: /Showing hidden/ });
-    expect(await getShowHidden()).toBe(true);
+    expect(await getHiddenView()).toBe('shown');
   });
 
   it('shows the open web page as a card in the 420 px popup, and no card for other tabs', async () => {
