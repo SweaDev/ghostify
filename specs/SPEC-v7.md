@@ -19,3 +19,10 @@ All of v7 is Ghostify's product UI and storage; feedgrab is unchanged.
 - **Preferences** are the visible part of settings: the theme; the ghost button's place and look, its labels and the Show hidden veil (for all sites or one); sort and semantic search; which actions the tray, per-site trays and the page card show and in what order, the long-press time and Inbox size; each action's and tab's name, glyph and on/off; the popup's tabs and their order; the offline-copy default; the Grab panel's dock; Show hidden. Sites, AI settings and AI pause, API keys, what actions do, and which actions and tabs of your own exist are not preferences.
 - **Preferences backup.** Settings → General → Backups downloads one, and Restore from file applies it to the actions and tabs this install has (matched by id); it adds and deletes none, and leaves the rest of the settings as they are.
 - **Reset preferences.** A third factory reset option puts preferences back to how they were installed: built-in actions and tabs get their names and glyphs back, your own keep their names and get the ghost button's glyph. A snapshot is taken first.
+
+## Hidden posts view (v7.2)
+- **Three views.** The popup's eye button becomes a menu with three views of the posts Ghostify hid, each with an icon and a label, one choice for every tab and site:
+  - **Hidden** (crossed eye, the default): hidden posts stay off the page.
+  - **Blurred** (eye in a frame): what *Showing hidden* did before: each hidden post shows blurred under the veil, and a labelled button at the ghost button's spot unghostifies it, with Undo.
+  - **Showing hidden** (open eye): each hidden post shows in full and works as usual; only its list's icon sits at the ghost button's spot, and clicking it unghostifies the post, with Undo.
+- The header button shows the current view's icon and label; Blurred and Showing hidden are filled, so they are hard to forget. The view is a preference: backups, restores and resets keep it, and an older backup's *Show hidden on* restores as Blurred.
