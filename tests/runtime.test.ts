@@ -265,7 +265,7 @@ describe('feed runtime', () => {
     rt.dispose();
   });
 
-  it('shows hidden items under the veil while show hidden is on, and hides them again', async () => {
+  it('shows hidden items blurred under the veil, and hides them again', async () => {
     const { api, drafts } = fakeApi();
     // The first story seen is hidden (Ghostified); the rest stay.
     let first: string | undefined;
@@ -281,7 +281,7 @@ describe('feed runtime', () => {
     await vi.waitFor(() => expect(isHidden(a)).toBe(true));
     const veils = () => veilBoxes();
 
-    rt.setShowHidden(true);
+    rt.setHiddenView('blurred');
     expect(isHidden(a)).toBe(false);
     expect(veils()).toHaveLength(1);
     // The veil lives inside the item, so it scrolls with it and stays under the site's header.
@@ -297,14 +297,14 @@ describe('feed runtime', () => {
     await vi.waitFor(() => expect(veils()).toHaveLength(2));
     expect(isHidden(b)).toBe(false);
 
-    rt.setShowHidden(false);
+    rt.setHiddenView('hidden');
     expect(isHidden(a)).toBe(true);
     expect(isHidden(b)).toBe(true);
     expect(document.querySelector('[data-ghostify-veil]')).toBeNull();
     rt.dispose();
   });
 
-  it('gives veiled items an undo button at the ghost button spot while show hidden is on', async () => {
+  it('gives veiled items an undo button at the ghost button spot while blurred', async () => {
     const { api, ghosted, state } = fakeApi();
     // The first story seen is in Later.
     const rt = start({
@@ -327,7 +327,7 @@ describe('feed runtime', () => {
     const pinRoot = () => document.querySelector('[data-ghostify-pins]')?.shadowRoot;
     const veils = () => veilBoxes();
 
-    rt.setShowHidden(true);
+    rt.setHiddenView('blurred');
     expect(veils()).toHaveLength(1);
     expect(undo()?.textContent).toBe('Later');
     // The undo button names the list; the veil draws no second label under it.
@@ -366,14 +366,14 @@ describe('feed runtime', () => {
     expect(undo()?.textContent).toBe('Later');
 
     // Off: hidden again, without undo buttons; b was never touched.
-    rt.setShowHidden(false);
+    rt.setHiddenView('hidden');
     expect(isHidden(a)).toBe(true);
     expect(undo()).toBeFalsy();
     expect(isHidden(b)).toBe(false);
     rt.dispose();
   });
 
-  it('starts with hidden items shown when show hidden is on', async () => {
+  it('starts with hidden items blurred when that is the view', async () => {
     const { api, state } = fakeApi();
     state.ghostAll = true;
     const rt = startFeedRuntime({
@@ -381,10 +381,83 @@ describe('feed runtime', () => {
       url: 'https://dev.to/',
       sites: [DEVTO_SITE],
       api,
-      showHidden: true,
+      hiddenView: 'blurred',
     });
     await vi.waitFor(() => expect(veilBoxes().length).toBeGreaterThanOrEqual(stories().length));
     expect(stories().some(isHidden)).toBe(false);
+    rt.dispose();
+  });
+
+  it('shows hidden items in full with only their undo glyph, and switches views in place', async () => {
+    const { api, ghosted, state } = fakeApi();
+    // The first story seen is in Later.
+    const rt = start({
+      ...api,
+      isGhosted: async (host, ids) => {
+        if (!ghosted.size && ids[0]) {
+          ghosted.add(ids[0]);
+          state.lists[ids[0]] = 'later';
+        }
+        return api.isGhosted(host, ids);
+      },
+    });
+    const [a] = stories() as [HTMLElement];
+    await vi.waitFor(() => expect(isHidden(a)).toBe(true));
+    const layer = () => a.querySelector<HTMLElement>('[data-ghostify-veil]');
+    const undo = () => layer()?.shadowRoot?.querySelector<HTMLElement>('.slot');
+
+    rt.setHiddenView('shown');
+    expect(isHidden(a)).toBe(false);
+    // No blurred box or label: the post shows in full and takes the pointer.
+    expect(veilBoxes()).toHaveLength(0);
+    expect(layer()?.style.pointerEvents).toBe('none');
+    expect(undo()?.classList.contains('nolabels')).toBe(true);
+    expect(undo()?.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'Later: click to undo',
+    );
+    // The picker still veils it, labelled; closing it goes back to the bare view.
+    setPicking(document, true);
+    expect(veilBoxes()[0]?.querySelector('.hl-label')?.textContent).toBe('Later');
+    expect(undo()).toBeFalsy();
+    setPicking(document, false);
+    expect(veilBoxes()).toHaveLength(0);
+    expect(undo()).toBeTruthy();
+
+    // Blurred redraws the same item in place.
+    const host = layer();
+    rt.setHiddenView('blurred');
+    expect(layer()).toBe(host);
+    expect(veilBoxes()).toHaveLength(1);
+    expect(undo()?.classList.contains('nolabels')).toBe(false);
+    rt.setHiddenView('shown');
+    expect(veilBoxes()).toHaveLength(0);
+
+    // Its glyph unghostifies it.
+    const [id] = [...ghosted];
+    undo()?.querySelector('button')?.click();
+    await vi.waitFor(() => expect(api.unghost).toHaveBeenCalledWith(`dev.to:${id}`));
+    expect(layer()).toBeNull();
+    expect(isHidden(a)).toBe(false);
+
+    rt.setHiddenView('hidden');
+    expect(isHidden(a)).toBe(false);
+    rt.dispose();
+  });
+
+  it('starts with hidden items in full when that is the view', async () => {
+    const { api, state } = fakeApi();
+    state.ghostAll = true;
+    const rt = startFeedRuntime({
+      doc: document,
+      url: 'https://dev.to/',
+      sites: [DEVTO_SITE],
+      api,
+      hiddenView: 'shown',
+    });
+    const layers = () => document.querySelectorAll('[data-ghostify-veil]');
+    await vi.waitFor(() => expect(layers().length).toBeGreaterThanOrEqual(stories().length));
+    expect(stories().some(isHidden)).toBe(false);
+    expect(veilBoxes()).toHaveLength(0);
     rt.dispose();
   });
 
