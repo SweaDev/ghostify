@@ -70,7 +70,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
 
 ## Phase 38: Hidden posts view (v7.2.0)
 
-- [ ] T175: The hidden view in the store
+- [x] T175: The hidden view in the store
   Refs: specs/SPEC-v7.md L23-28; specs/PLAN-v7.md L46-47
   Files: src/store/show-hidden.ts, tests/show-hidden.test.ts, tests/backup.test.ts
   Depends: T174
