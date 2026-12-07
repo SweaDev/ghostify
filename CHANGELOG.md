@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.2.0] - 2026-12-07
+### Added
+- The popup's eye button is a menu of three views of hidden posts, each with an icon and a label: Hidden, Blurred and Showing hidden, which shows them in full with only an undo icon.
+### Changed
+- The old Showing hidden view is now called Blurred; an older backup's Show hidden restores as Blurred.
+
 ## [7.1.0] - 2026-12-05
 ### Added
 - Preferences backups, restore and a Reset preferences option in Settings → General, for looks, which buttons and tabs show and in what order, and their names and glyphs, apart from sites and other settings.
@@ -432,7 +438,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.2.0...HEAD
+[7.2.0]: https://github.com/SweaDev/ghostify/compare/v7.1.0...v7.2.0
 [7.1.0]: https://github.com/SweaDev/ghostify/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/SweaDev/ghostify/compare/v6.1.0...v7.0.0
 [6.1.0]: https://github.com/SweaDev/ghostify/compare/v6.0.0...v6.1.0
