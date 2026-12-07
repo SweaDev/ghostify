@@ -76,7 +76,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T174
   Done: `getHiddenView` is `'hidden'` by default and round-trips `'blurred'` and `'shown'`; an older `true` reads as `'blurred'` and `false` as `'hidden'`; settings and preferences backups keep the view and an older backup's `true` restores as Blurred; tests pass.
 
-- [ ] T176: Three views on the page
+- [x] T176: Three views on the page
   Refs: specs/SPEC-v7.md L24-27; specs/PLAN-v7.md L46-48
   Files: src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts, tests/runtime.test.ts
   Depends: T175
