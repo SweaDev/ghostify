@@ -2,9 +2,8 @@ import type { ItemState } from './db';
 import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 import type { Settings } from './settings';
 
-/** Inbox: the first Later items. It is a popup tab, but no list of its own. */
-export const INBOX = 'inbox';
-const INBOX_LABEL = 'Inbox';
+/** Inbox (the first Later items) before 7.3; Queued takes its place in a stored popup. */
+const OLD_INBOX = 'inbox';
 /** Longest tab name. */
 export const MAX_TAB_LABEL = 24;
 /** Most tabs of the user's own. */
@@ -25,13 +24,12 @@ export interface TabDef {
 export interface TabSettings {
   /** Every list, in the order the Ghostify page shows those the popup doesn't. */
   list: TabDef[];
-  /** The popup's tabs in order, Inbox too; tabs not in it are off in the popup. */
+  /** The popup's tabs in order; tabs not in it are off in the popup. */
   popup: string[];
-  /** Inbox's glyph (Inbox is not in `list`). */
-  inboxGlyph: Glyph;
 }
 
 export const BUILTIN_TABS: TabDef[] = [
+  { id: 'queued', label: 'Queued', builtin: true, glyph: art('queue') },
   { id: 'bookmark', label: 'Bookmarked', builtin: true, glyph: art('bookmark') },
   { id: 'ghost', label: 'Ghostified', builtin: true, glyph: BUTTON },
   { id: 'later', label: 'Later', builtin: true, glyph: art('later') },
@@ -41,8 +39,7 @@ export const BUILTIN_TABS: TabDef[] = [
 
 export const DEFAULT_TABS: TabSettings = {
   list: BUILTIN_TABS,
-  popup: [INBOX, 'bookmark', 'ghost', 'later', 'snoozed'],
-  inboxGlyph: art('inbox'),
+  popup: ['queued', 'bookmark', 'ghost', 'later', 'snoozed'],
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
@@ -62,7 +59,7 @@ function normalizeTab(v: unknown): TabDef | undefined {
 /**
  * Stored tab settings made safe to use: unknown and repeated tabs are dropped, missing built-ins
  * come back, names and the number of tabs of the user's own are bounded, and the popup only names
- * known tabs (Inbox included).
+ * known tabs. Inbox (before 7.3) becomes Queued.
  */
 export function normalizeTabs(v: unknown): TabSettings {
   const s = isObj(v) ? v : {};
@@ -73,17 +70,21 @@ export function normalizeTabs(v: unknown): TabSettings {
     .filter((t): t is TabDef => !!t && !seen.has(t.id) && !!seen.add(t.id))
     .filter((t) => t.builtin || ++custom <= MAX_TABS);
   for (const b of BUILTIN_TABS) if (!seen.has(b.id)) list.push(b);
-  const ids = new Set<string>([INBOX, ...list.map((t) => t.id)]);
+  const ids = new Set<string>(list.map((t) => t.id));
   const popup = Array.isArray(s.popup)
-    ? [...new Set(s.popup.filter((id): id is string => typeof id === 'string' && ids.has(id)))]
+    ? [
+        ...new Set(
+          s.popup
+            .map((id) => (id === OLD_INBOX ? 'queued' : id))
+            .filter((id): id is string => typeof id === 'string' && ids.has(id)),
+        ),
+      ]
     : DEFAULT_TABS.popup;
-  const inboxGlyph = normalizeGlyph(s.inboxGlyph, DEFAULT_TABS.inboxGlyph, true);
-  return { list, popup, inboxGlyph };
+  return { list, popup };
 }
 
 /** A tab's name: its own, else the built-in one, else its id. */
 export function tabLabel(t: TabSettings, id: string): string {
-  if (id === INBOX) return INBOX_LABEL;
   return (
     t.list.find((x) => x.id === id)?.label ?? BUILTIN_TABS.find((x) => x.id === id)?.label ?? id
   );
@@ -91,16 +92,15 @@ export function tabLabel(t: TabSettings, id: string): string {
 
 /** A tab's glyph: its own, else the built-in one, else the ghost button's. */
 export function tabGlyph(t: TabSettings, id: string): Glyph {
-  if (id === INBOX) return t.inboxGlyph;
   return (
     t.list.find((x) => x.id === id)?.glyph ?? BUILTIN_TABS.find((x) => x.id === id)?.glyph ?? BUTTON
   );
 }
 
-/** Every tab in the Ghostify page's order: the popup's, then the rest (Inbox first of those). */
+/** Every tab in the Ghostify page's order: the popup's, then the rest. */
 export const pageTabs = (t: TabSettings): string[] => [
   ...t.popup,
-  ...[INBOX, ...t.list.map((x) => x.id)].filter((id) => !t.popup.includes(id)),
+  ...t.list.map((x) => x.id).filter((id) => !t.popup.includes(id)),
 ];
 
 /** Adds a tab of the user's own, at the end of the list and of the popup; returns it too. */
