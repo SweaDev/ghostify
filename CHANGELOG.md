@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.3.2] - 2026-12-09
+### Changed
+- Snapshots leave out the AI activity log and the decision cache, so they stay small; restoring one keeps the current ones.
+- The release workflow runs on Node 24 and a pinned Bun, checks the tag against the version, and has write access only to publish.
+- The Settings and popup apps live in `src/ui`, the article reader outside the content-script folder, and shared helpers in `src/util.ts`.
+### Fixed
+- The Grab panel outlines a field whose rule is an XPath or an item-relative (`:scope >`) selector.
+- The build fails if it can't keep the AI SDK out of content scripts.
+
 ## [7.3.1] - 2026-12-09
 ### Fixed
 - AI pause follows restores and resets at once, as the pause button does.
@@ -459,7 +468,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.2...HEAD
+[7.3.2]: https://github.com/SweaDev/ghostify/compare/v7.3.1...v7.3.2
 [7.3.1]: https://github.com/SweaDev/ghostify/compare/v7.3.0...v7.3.1
 [7.3.0]: https://github.com/SweaDev/ghostify/compare/v7.2.0...v7.3.0
 [7.2.0]: https://github.com/SweaDev/ghostify/compare/v7.1.0...v7.2.0
