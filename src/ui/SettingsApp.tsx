@@ -10,16 +10,16 @@ import {
   Palette,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ActionsSettings } from '@/src/ui/ActionsSettings';
-import { AiActivity } from '@/src/ui/AiActivity';
-import { AiSettings } from '@/src/ui/AiSettings';
-import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
-import { GeneralSettings } from '@/src/ui/GeneralSettings';
-import { GhostMark } from '@/src/ui/GhostIcon';
-import { PromptSettings } from '@/src/ui/PromptSettings';
-import { SitesSettings } from '@/src/ui/SitesSettings';
-import { TabsSettings } from '@/src/ui/TabsSettings';
-import { useActiveCount } from '@/src/ui/useAi';
+import { ActionsSettings } from './ActionsSettings';
+import { AiActivity } from './AiActivity';
+import { AiSettings } from './AiSettings';
+import { AppearanceSettings } from './AppearanceSettings';
+import { GeneralSettings } from './GeneralSettings';
+import { GhostMark } from './GhostIcon';
+import { PromptSettings } from './PromptSettings';
+import { SitesSettings } from './SitesSettings';
+import { TabsSettings } from './TabsSettings';
+import { useActiveCount } from './useAi';
 
 type Section =
   | 'sites'
@@ -112,7 +112,7 @@ const fromHash = (): Route => {
   return { section: head as Section, sub };
 };
 
-export function App() {
+export function SettingsApp() {
   const [{ section, sub }, setRoute] = useState<Route>(fromHash);
   const active = useActiveCount() ?? 0;
   useEffect(() => {
