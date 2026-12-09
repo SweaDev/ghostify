@@ -51,3 +51,6 @@ Spec: `specs/SPEC-v8.md`. Tasks: `specs/TASKS-v8.md`. feedgrab work: feedgrab `s
 ## Decisions
 - R1: The user's choices for v8: an audit of both repos becomes this spec set and feedgrab's 04, then is implemented; `submission/POST.md` goes and its PNGs stay (the published post loads them from `main`); dev.to stays the built-in site; both READMEs get short and inviting, with detail in `docs/` and fresh screenshots; work goes to the session branch, tags stay local in `scripts/release-tags.txt`.
 - R2: v8 starts after v7.3.0 (Phase 39, T179–T182), so its phases are 40–43 and its tasks start at T183.
+- R3 (T185): `FeedRuntime.dispose({ restore })` restores hidden posts; the content script passes `restore` when `resolveProfile` finds no profile for the new page, so SPA moves within a feed don't flash hidden posts. A failed `isGhosted` re-queues its batch up to 5 times (0.5 s, doubling), not when the extension context is gone.
+- R4 (T188): settings pages save per top-level key (`mergeSettings`) over the latest stored settings; site writes and registration syncs run in a promise chain each.
+- R5 (T190): the picking flag is a `WeakSet<Document>` on the content scripts' shared isolated-world `globalThis` (`Symbol.for('ghostify.picking')`); the DOM event only asks listeners to look again, so neither the old `<html>` attribute nor a page-fired event changes it.
