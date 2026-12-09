@@ -1,5 +1,7 @@
+import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { ensureDefaultSites } from '../sites/registry';
+import { isRecord } from '../util';
 import { db, type GhostItem, upgradeItem } from './db';
 import { rehomeOrphans } from './items';
 import {
@@ -81,22 +83,19 @@ export async function createBackup(kind: BackupKind, now = Date.now()): Promise<
   return backup;
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
 /** Validates a backup file's JSON; throws a readable error. */
 export function parseBackup(raw: unknown): Backup {
   const b = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  if (!isObject(b) || b.format !== 'ghostify-backup') throw new Error('Not a Ghostify backup.');
+  if (!isRecord(b) || b.format !== 'ghostify-backup') throw new Error('Not a Ghostify backup.');
   if (!KINDS.has(b.kind)) throw new Error('Unknown backup kind.');
-  if (!isObject(b.tables) || !Object.values(b.tables).every(Array.isArray))
+  if (!isRecord(b.tables) || !Object.values(b.tables).every(Array.isArray))
     throw new Error('The backup has no tables.');
   for (const [name, rows] of Object.entries(b.tables)) {
     if (SKIPPED.has(name)) throw new Error(`Backups never hold ${name}.`);
-    if (!(rows as unknown[]).every(isObject)) throw new Error(`Bad rows in ${name}.`);
+    if (!(rows as unknown[]).every(isRecord)) throw new Error(`Bad rows in ${name}.`);
   }
-  if (b.storage !== undefined && !isObject(b.storage)) throw new Error('Bad storage in backup.');
-  if (b.kind === 'preferences' && !isObject(b.preferences))
+  if (b.storage !== undefined && !isRecord(b.storage)) throw new Error('Bad storage in backup.');
+  if (b.kind === 'preferences' && !isRecord(b.preferences))
     throw new Error('The backup has no preferences.');
   if (Number(b.dbVersion) > db.verno)
     throw new Error('This backup is from a newer Ghostify. Update Ghostify to restore it.');
