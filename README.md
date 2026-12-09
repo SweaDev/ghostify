@@ -3,7 +3,7 @@
 Ghostify is a browser extension (Chrome and Firefox) for feeds that keep showing you the same posts, or posts you probably want to deal with later. Hover a post, click the ghost, and it disappears from the site's feed. Ghostify keeps a copy so you can find them again later, snooze them, read later, run AI models on them, and many more interesting features are coming up!
 
 ## Updates
-Latest: [**v7.3.0**](https://github.com/SweaDev/ghostify/tree/v7.3.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v7.3.0))
+Latest: [**v7.3.1**](https://github.com/SweaDev/ghostify/tree/v7.3.1) ([release](https://github.com/SweaDev/ghostify/releases/tag/v7.3.1))
 
 - **Queue** a post and find it in the new **Queued** tab, grouped by the day you queued it with Today on top; Queued takes Inbox's place, first in the popup (v7.3).
 - The popup's eye button is a menu: hidden posts stay **Hidden**, show **Blurred** under their veil (what Show hidden did), or show in full with **Showing hidden**, with just an undo icon (v7.2).
