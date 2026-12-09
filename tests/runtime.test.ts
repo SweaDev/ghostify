@@ -217,6 +217,43 @@ describe('feed runtime', () => {
     rt2.dispose();
   });
 
+  it('restores hidden items on dispose when the page leaves the feed', async () => {
+    const first = fakeApi();
+    const rt1 = start(first.api);
+    await vi.waitFor(async () => {
+      await ghostViaButton(stories()[0] as Element);
+      expect(first.drafts.length).toBe(1);
+    });
+    rt1.dispose();
+    devtoDoc();
+    const api = fakeApi([first.drafts[0]?.id as string]);
+    const rt = start(api.api);
+    const el = stories()[0] as Element;
+    await vi.waitFor(() => expect(isHidden(el)).toBe(true));
+    rt.dispose({ restore: true });
+    expect(isHidden(el)).toBe(false);
+  });
+
+  it('asks again when the background briefly fails to say what is hidden', async () => {
+    const first = fakeApi();
+    const rt1 = start(first.api);
+    await vi.waitFor(async () => {
+      await ghostViaButton(stories()[0] as Element);
+      expect(first.drafts.length).toBe(1);
+    });
+    rt1.dispose();
+    devtoDoc();
+    const api = fakeApi([first.drafts[0]?.id as string]);
+    const real = api.api.isGhosted;
+    let fails = 1;
+    api.api.isGhosted = (...a) => (fails-- > 0 ? Promise.reject(new Error('gone')) : real(...a));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const rt = start(api.api);
+    await vi.waitFor(() => expect(isHidden(stories()[0] as Element)).toBe(true), { timeout: 2000 });
+    warn.mockRestore();
+    rt.dispose();
+  });
+
   it('shows ghostified items under a labelled veil while the picker runs', async () => {
     const { api, state } = fakeApi();
     state.ghostAll = true;
