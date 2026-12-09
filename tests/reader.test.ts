@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // DOMPurify needs a spec-complete DOM; happy-dom mishandles attributes, jsdom is what DOMPurify tests with.
 import { describePage } from 'feedgrab/page';
+import { db, type GhostItem } from '@/src/store/db';
 import {
   grabContent,
   MAX_PAGE_BYTES,
@@ -8,8 +9,7 @@ import {
   parseDocument,
   parsePage,
   readable,
-} from '@/src/feed/reader';
-import { db, type GhostItem } from '@/src/store/db';
+} from '@/src/ui/reader';
 
 const PAGE = `<html><head><title>Rust tips</title></head><body>
   <nav>Home · About</nav>
