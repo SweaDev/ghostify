@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { ensureOffscreen } from '../../background/offscreen';
+import { sleep } from '../../util';
 import {
   FRAME_MESSAGE,
   type HostEnvelope,
@@ -103,8 +104,6 @@ export class BrowserHost {
     });
   }
 }
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Resolves once the channel answers a ping, so a page that is still loading isn't missed. */
 export async function ready(ch: Channel, ms = 2000): Promise<Channel> {
