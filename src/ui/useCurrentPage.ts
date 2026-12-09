@@ -61,10 +61,21 @@ export async function loadOpenPage(
     // Restricted pages (browser and store pages, some viewers) refuse scripts.
   }
   if (typeof html !== 'string' || !html) return tabPage(tab, site);
-  const page = readOpenPage(html, tab, site);
+  let page: OpenPage;
+  try {
+    page = readOpenPage(html, tab, site);
+  } catch (e) {
+    console.warn('[ghostify] reading the page', e);
+    return tabPage(tab, site);
+  }
   if (!page.stale) return page;
   const fresh = await inTab(tab.id, refetch, [MAX_PAGE_BYTES, REFETCH_MS]).catch(() => null);
-  return fresh ? readOpenPage(html, tab, site, fresh) : page;
+  if (!fresh) return page;
+  try {
+    return readOpenPage(html, tab, site, fresh);
+  } catch {
+    return page;
+  }
 }
 
 /** The active web tab: its page (`undefined` while reading, `null` for no web tab) and stored item. */
@@ -79,19 +90,26 @@ export function useCurrentPage(): {
   useEffect(() => {
     if (!sites) return;
     let live = true;
-    void browser.tabs.query({ active: true, currentWindow: true }).then(async ([t]) => {
-      const url = t?.url;
-      if (t?.id === undefined || !url || !/^https?:/.test(url)) {
+    void browser.tabs
+      .query({ active: true, currentWindow: true })
+      .then(async ([t]) => {
+        const url = t?.url;
+        if (t?.id === undefined || !url || !/^https?:/.test(url)) {
+          if (live) setPage(null);
+          return;
+        }
+        if (live) setFavIconUrl(t.favIconUrl);
+        const p = await loadOpenPage(
+          { id: t.id, url, title: t.title },
+          findSite(sites, new URL(url).hostname),
+        );
+        if (live) setPage(p);
+      })
+      .catch((e) => {
+        // Never leave the page card loading.
+        console.warn('[ghostify] reading the tab', e);
         if (live) setPage(null);
-        return;
-      }
-      setFavIconUrl(t.favIconUrl);
-      const p = await loadOpenPage(
-        { id: t.id, url, title: t.title },
-        findSite(sites, new URL(url).hostname),
-      );
-      if (live) setPage(p);
-    });
+      });
     return () => {
       live = false;
     };
