@@ -42,6 +42,13 @@ export interface PickResult {
   ignoreParams?: string[];
 }
 
+/** `base`, or `base-2`, `base-3`, … when another site has it (`a.b.com` and `a-b.com`). */
+function uniqueId(sites: Site[], base: string): string {
+  let id = base;
+  for (let n = 2; sites.some((s) => s.id === id); n++) id = `${base}-${n}`;
+  return id;
+}
+
 /**
  * Adds or replaces (same view and path pattern) a confirmed overlay profile on the site for the
  * page's host, creating the site when needed.
@@ -49,7 +56,7 @@ export interface PickResult {
 export function mergePicked(sites: Site[], host: string, label: string, r: PickResult): Site {
   const hostname = bareHost(host);
   const site: Site = findSite(sites, host) ?? {
-    id: hostname.replace(/[^a-z0-9]+/gi, '-').toLowerCase(),
+    id: uniqueId(sites, hostname.replace(/[^a-z0-9]+/gi, '-').toLowerCase()),
     hostname,
     label: label || hostname,
     enabled: true,
