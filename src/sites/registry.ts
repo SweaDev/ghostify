@@ -69,12 +69,19 @@ export async function ensureDefaultSites(): Promise<void> {
   if (JSON.stringify(next) !== JSON.stringify(stored)) await sitesItem.setValue(next);
 }
 
-export async function saveSite(site: Site): Promise<void> {
-  const sites = await getSites();
-  const i = sites.findIndex((s) => s.id === site.id);
-  await sitesItem.setValue(i === -1 ? [...sites, site] : sites.with(i, site));
+let writes: Promise<unknown> = Promise.resolve();
+/** Runs site writes one after another, each on the sites as the previous one left them. */
+function serial(write: (sites: Site[]) => Site[]): Promise<void> {
+  const run = writes.then(async () => sitesItem.setValue(write(await getSites())));
+  writes = run.catch(() => {});
+  return run;
 }
 
-export async function deleteSite(id: string): Promise<void> {
-  await sitesItem.setValue((await getSites()).filter((s) => s.id !== id || s.builtin));
-}
+export const saveSite = (site: Site): Promise<void> =>
+  serial((sites) => {
+    const i = sites.findIndex((s) => s.id === site.id);
+    return i === -1 ? [...sites, site] : sites.with(i, site);
+  });
+
+export const deleteSite = (id: string): Promise<void> =>
+  serial((sites) => sites.filter((s) => s.id !== id || s.builtin));
