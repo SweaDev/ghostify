@@ -116,8 +116,9 @@ To build it yourself, see [Developing Ghostify](docs/DEVELOPMENT.md).
   rules such as "posts that are mostly self-promotion". Set it up with the [guide](docs/GUIDE.md).
 
 ## Updates
-Latest: [**v7.4.1**](https://github.com/SweaDev/ghostify/tree/v7.4.1) ([release](https://github.com/SweaDev/ghostify/releases/tag/v7.4.1))
+Latest: [**v8.0.0**](https://github.com/SweaDev/ghostify/tree/v8.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v8.0.0))
 
+- Ghostify 8: built on feedgrab 0.14, and AI requests from pages are checked before they reach a model (v8.0).
 - **Queue** a post and find it in **Queued**, grouped by the day you queued it with Today on top (v7.3).
 - The popup's eye button shows hidden posts **Hidden**, **Blurred** under a veil, or in full (v7.2).
 - Back up, restore or reset just your **preferences**, apart from sites and other settings (v7.1).
