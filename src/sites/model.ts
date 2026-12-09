@@ -89,11 +89,11 @@ export function resolveProfile(
   if (!site) return undefined;
   const detected = detectView(site, doc);
   const entries = site.profiles.filter((e) => !detected || e.view === 'any' || e.view === detected);
-  // feedgrab matches on the profile's hostname; normalize www. variants to the page host.
-  const host = new URL(url).hostname;
-  const candidates = entries.map((e) => ({ ...e.profile, hostname: host }));
-  const profile = matchProfile(url, candidates);
-  if (!profile) return undefined;
-  const entry = entries[candidates.indexOf(profile)];
+  // feedgrab matches a bare-host profile (dev.to) on its www. host too.
+  const profile = matchProfile(
+    url,
+    entries.map((e) => e.profile),
+  );
+  const entry = profile && entries.find((e) => e.profile === profile);
   return entry && { site, view: entry.view, profile };
 }
