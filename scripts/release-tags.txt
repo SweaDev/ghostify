@@ -43,3 +43,4 @@ v7.2.0 1cad8412449898fb8952ae04d975c19163e2a526 v7.2.0: the popup's eye button i
 v7.3.0 915c1c3e90d6d93c0c5aeac5598567360440bdb3 v7.3.0: a Queue action and the Queued tab in place of Inbox, grouped by the day each post was queued with Today always shown
 v7.3.1 309fdd0e6887c897f76eba69e54f9aee335a2a85 v7.3.1: fixes from an audit: AI pause follows restores, regenerate says why, posts come back when a page leaves the feed, the Grab panel never vanishes, exact restores, and no site or settings overwrites
 v7.3.2 a29bb0558116b8bdca4c0fd10d96e6ccfd49846a v7.3.2: tidy: thin entrypoints, one helper per job, small snapshots, field outlines through feedgrab, tests for untested modules, a release workflow on the right toolchain
+v7.4.0 f259e02329632d4295e6f6260a262a024c97343d v7.4.0: a short, inviting README with fresh pictures from a demo feed, a feature tour, a guide and developer docs, and no more challenge post
