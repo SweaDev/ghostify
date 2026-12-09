@@ -113,8 +113,13 @@ export const handlers: Handlers = {
       checkPurpose(purpose),
     ).catch((e: Error) => ({ ok: false, message: e.message })),
   enrich: async ({ key }) => {
-    await enrich(key, true).catch(() => {});
+    // Asked for explicitly: the embedding still runs, then the caller hears why the summary failed.
+    const failed = await enrich(key, true).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
     await embedKey(key).catch(() => {});
+    if (failed) throw failed;
   },
   aiJob: ({ id, action }) => JOB[action](id),
   aiAll: ({ action }) => ALL[action](),
