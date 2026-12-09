@@ -1,4 +1,5 @@
 import { matchProfile, type SiteProfile } from 'feedgrab';
+import { bareHost } from '../util';
 import {
   hostMatches,
   type LoginIndicator,
@@ -6,8 +7,6 @@ import {
   type SiteProfileEntry,
   type View,
 } from './model';
-
-export const bareHost = (host: string) => host.replace(/^www\./, '');
 
 /** The site for a host, if any (enabled or not). */
 export function findSite(sites: Site[], host: string): Site | undefined {
