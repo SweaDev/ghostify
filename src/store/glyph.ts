@@ -21,6 +21,7 @@ export const ART_IDS = [
   'copy',
   'archive',
   'sparkle',
+  'queue',
 ] as const;
 export type ArtId = (typeof ART_IDS)[number];
 
