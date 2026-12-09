@@ -1,4 +1,5 @@
 import type { Params } from '../actions/define';
+import { isRecord } from '../util';
 import { num } from './button-style';
 import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 
@@ -127,13 +128,11 @@ export const DEFAULT_ACTIONS: ActionSettings = {
   longPressMs: 500,
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
-
 function normalizeSteps(v: unknown): ActionStep[] {
   if (!Array.isArray(v)) return [];
-  return v.filter(isObj).flatMap((s) => {
+  return v.filter(isRecord).flatMap((s) => {
     if (typeof s.atomic !== 'string' || !s.atomic) return [];
-    const params = isObj(s.params)
+    const params = isRecord(s.params)
       ? Object.fromEntries(
           Object.entries(s.params).filter(
             ([, p]) => typeof p === 'string' || (typeof p === 'number' && Number.isFinite(p)),
@@ -145,7 +144,7 @@ function normalizeSteps(v: unknown): ActionStep[] {
 }
 
 function normalizeAction(v: unknown): TopAction | undefined {
-  if (!isObj(v) || typeof v.id !== 'string' || !v.id) return undefined;
+  if (!isRecord(v) || typeof v.id !== 'string' || !v.id) return undefined;
   const builtin = BUILTIN_ACTIONS.find((b) => b.id === v.id);
   // Kept as typed (a trailing space may be the next word); a blank one gets a name.
   const label = typeof v.label === 'string' ? v.label.slice(0, MAX_LABEL) : '';
@@ -180,7 +179,7 @@ const sameIds = (a: unknown, b: string[]) =>
  * settings from before Queue (no `queue` action) with the old default order get the new one.
  */
 export function normalizeActions(v: unknown): ActionSettings {
-  const s = isObj(v) ? v : {};
+  const s = isRecord(v) ? v : {};
   const d = DEFAULT_ACTIONS;
   const seen = new Set<string>();
   const list = (Array.isArray(s.list) ? s.list : [])
@@ -199,7 +198,7 @@ export function normalizeActions(v: unknown): ActionSettings {
         ? normalizeIds(s.tray, ids)
         : d.tray,
     siteTrays: Object.fromEntries(
-      Object.entries(isObj(s.siteTrays) ? s.siteTrays : {})
+      Object.entries(isRecord(s.siteTrays) ? s.siteTrays : {})
         .filter(([, t]) => Array.isArray(t))
         .map(([site, t]) => [site, normalizeIds(t, ids)]),
     ),
