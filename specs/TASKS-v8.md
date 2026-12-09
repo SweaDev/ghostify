@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 40: Fixes (v7.3.1)
 
-- [ ] T183: AI pause follows restores and resets
+- [x] T183: AI pause follows restores and resets
   Refs: specs/SPEC-v8.md L6; specs/PLAN-v8.md L8
   Files: src/background/ai-queue.ts, tests/ai-queue.test.ts
   Depends: none
