@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser';
 import type { ProtocolMap } from '../messaging';
 import type { GhostDraft, PageRole } from '../store/db';
 import { SAMPLE_MAX_CHARS } from '../store/samples';
+import { safeUrl as absoluteUrl } from '../util';
 
 export interface Sender {
   url?: string;
@@ -46,15 +47,8 @@ export function isContentScript(sender: Sender, extBase = browser.runtime.getURL
 const clip = (s: unknown, n: number) => (typeof s === 'string' ? s.slice(0, n) : '');
 
 /** Only absolute http(s) links. */
-export function safeUrl(u: unknown): string | undefined {
-  if (typeof u !== 'string' || u.length > MAX.url) return undefined;
-  try {
-    const url = new URL(u);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
+export const safeUrl = (u: unknown): string | undefined =>
+  typeof u === 'string' && u.length <= MAX.url ? absoluteUrl(u) : undefined;
 
 const size = (n: unknown) => {
   const v = Math.round(Number(n));
