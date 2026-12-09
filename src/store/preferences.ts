@@ -1,3 +1,4 @@
+import { isRecord } from '../util';
 import type { TopAction } from './actions';
 import { BUTTON } from './glyph';
 import { DEFAULT_SETTINGS, type Settings, withDefaults } from './settings';
@@ -30,7 +31,6 @@ const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'longPressMs'] as const;
 const TAB_FIELDS = ['popup'] as const;
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const only = (o: Obj, keys: readonly string[]) =>
   Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
 
@@ -56,7 +56,7 @@ export function pickPreferences(s: Settings): Preferences {
 
 /** `list` with `fields` taken from the rows of `raw` by id, in `raw`'s order; the rest after. */
 function mergeById<T extends { id: string }>(list: T[], raw: unknown, fields: string[]): T[] {
-  const rows = (Array.isArray(raw) ? raw : []).filter(isObj);
+  const rows = (Array.isArray(raw) ? raw : []).filter(isRecord);
   const order = new Map(rows.map((r, i) => [r.id, i]));
   const rank = (x: T, i: number) => order.get(x.id) ?? rows.length + i;
   return list
@@ -74,13 +74,13 @@ function mergeById<T extends { id: string }>(list: T[], raw: unknown, fields: st
  * unknown ids and bad values.
  */
 export function applyPreferences(s: Settings, raw: unknown): Settings {
-  const p = isObj(raw) ? raw : {};
-  const a = isObj(p.actions) ? p.actions : {};
-  const t = isObj(p.tabs) ? p.tabs : {};
+  const p = isRecord(raw) ? raw : {};
+  const a = isRecord(p.actions) ? p.actions : {};
+  const t = isRecord(p.tabs) ? p.tabs : {};
   return withDefaults({
     ...s,
-    ui: { ...s.ui, ...(isObj(p.ui) ? p.ui : {}) },
-    page: { ...s.page, ...(isObj(p.page) ? p.page : {}) },
+    ui: { ...s.ui, ...(isRecord(p.ui) ? p.ui : {}) },
+    page: { ...s.page, ...(isRecord(p.page) ? p.page : {}) },
     actions: {
       ...s.actions,
       ...only(a, ACTION_FIELDS),
