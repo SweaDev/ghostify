@@ -41,6 +41,8 @@ const DATA_TABLES = ['items', 'kept'];
 /** API keys never leave the browser. */
 // Thumbnails are binary and can be fetched again, so no backup holds them.
 const SKIPPED = new Set(['secrets', 'thumbs']);
+/** A log and a cache: snapshots leave them out, and restoring one keeps the current ones. */
+const CACHES = new Set(['aiJobs', 'decisions']);
 /** Storage keys of sites, settings and preferences: what a settings backup holds and a reset clears. */
 export const SETTINGS_KEYS = [
   'local:settings',
@@ -58,9 +60,13 @@ const tableNames = (kind: BackupKind) =>
       ? []
       : db.tables.map((t) => t.name).filter((n) => !SKIPPED.has(n));
 
-/** Reads a backup of the main database. */
-export async function createBackup(kind: BackupKind, now = Date.now()): Promise<Backup> {
-  const names = tableNames(kind);
+/** Reads a backup of the main database; `caches: false` (snapshots) leaves out the AI log and decisions. */
+export async function createBackup(
+  kind: BackupKind,
+  now = Date.now(),
+  opts: { caches?: boolean } = {},
+): Promise<Backup> {
+  const names = tableNames(kind).filter((n) => opts.caches !== false || !CACHES.has(n));
   const tables: Record<string, unknown[]> = {};
   if (names.length)
     await db.transaction('r', names, async () => {
@@ -167,6 +173,7 @@ async function applyTables(b: Backup): Promise<void> {
   const names = tableNames('full');
   await db.transaction('rw', [...names, 'thumbs'], async () => {
     for (const n of names) {
+      if (CACHES.has(n) && !b.tables[n]) continue;
       await db.table(n).clear();
       if (b.tables[n]) await db.table(n).bulkAdd(rowsOf(b, n));
     }
