@@ -30,7 +30,7 @@ import { useSettings } from './useSettings';
 function TabsPreview({ tabs }: { tabs: TabSettings }) {
   const ids = tabs.popup;
   if (!ids.length)
-    return <p className="mt-3 text-sm text-zinc-500">No tabs: the popup shows Inbox's items.</p>;
+    return <p className="mt-3 text-sm text-zinc-500">No tabs: the popup shows Queued's items.</p>;
   const shown = ids.length > 3 ? ids.slice(0, 3) : ids;
   const more = ids.slice(shown.length);
   return (
@@ -176,21 +176,9 @@ export function TabsSettings() {
         <h2 className="font-semibold">Tabs</h2>
         <p className="mb-3 text-sm text-zinc-500">
           The lists posts are kept in. Actions add to them (the “Add to a tab” step). Rename them,
-          or make your own, then add them to an action and to the popup. Inbox is the first items of
-          Later, so it has no name of its own.
+          or make your own, then add them to an action and to the popup.
         </p>
         <ul className="flex flex-col gap-2">
-          <li className="flex items-center gap-2 text-sm text-zinc-500">
-            <GlyphPicker
-              label="Inbox glyph"
-              value={tabs.inboxGlyph}
-              look={settings.ui.buttonStyle}
-              allowButton
-              colors
-              onChange={(inboxGlyph) => set({ inboxGlyph })}
-            />
-            <span className="px-2.5 py-1.5">Inbox</span>
-          </li>
           {tabs.list.map((t) => (
             <TabRow
               key={t.id}
