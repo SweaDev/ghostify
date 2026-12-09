@@ -108,7 +108,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T179
   Done: Queue hides into Queued with AI steps; defaults are Queue, Bookmark, Ghostify, Later, Snooze and a popup of Queued, Bookmarked, Ghostified, Later, Snoozed; a stored `inbox` becomes `queued`, `inboxSize` and `inboxGlyph` are dropped, the old default order gets Queue once; tests pass.
 
-- [ ] T181: The Queued tab, grouped by day
+- [x] T181: The Queued tab, grouped by day
   Refs: specs/SPEC-v7.md L31-33; specs/PLAN-v7.md L52
   Files: src/ui/queue-days.ts, src/ui/ItemList.tsx, src/ui/QueueList.tsx, src/ui/empty-states.ts, src/ui/ActionMenu.tsx, src/ui/useItemActions.tsx, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, src/ui/ActionsSettings.tsx, src/ui/TabsSettings.tsx, entrypoints/options/App.tsx, tests/queue-days.test.ts, tests/dashboard.test.tsx, tests/popup.test.tsx, tests/empty-states.test.ts, tests/actions-settings-ui.test.tsx, tests/tabs-settings.test.tsx, tests/page-card.test.tsx
   Depends: T180
