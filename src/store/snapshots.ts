@@ -30,7 +30,7 @@ export async function takeSnapshot(
   reason: SnapshotReason,
   now = Date.now(),
 ): Promise<SnapshotMeta> {
-  const backup = await createBackup('full', now);
+  const backup = await createBackup('full', now, { caches: false });
   const meta: SnapshotMeta = {
     id: crypto.randomUUID(),
     reason,
