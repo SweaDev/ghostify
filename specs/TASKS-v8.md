@@ -172,7 +172,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T207; feedgrab T76
   Done: no copied lists or provider names; tests pass.
 
-- [ ] T210: AI requests from pages are validated
+- [x] T210: AI requests from pages are validated
   Refs: specs/PLAN-v8.md L39
   Files: src/background/guard.ts, tests/guard.test.ts
   Depends: T207; feedgrab T77
