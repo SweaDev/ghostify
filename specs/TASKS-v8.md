@@ -90,7 +90,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T193
   Done: XPath and `:scope` field selectors read their value in the Grab panel; tests pass.
 
-- [ ] T197: Small snapshots
+- [x] T197: Small snapshots
   Refs: specs/SPEC-v8.md L19; specs/PLAN-v8.md L24
   Files: src/store/backup.ts, tests/backup.test.ts
   Depends: T193
