@@ -177,6 +177,10 @@ describe('handleDecision', () => {
       /off/,
     );
     const reply = await handlers.llm({ req });
-    expect(reply).toMatchObject({ ok: false, error: { message: expect.stringMatching(/off/) } });
+    expect(reply).toMatchObject({
+      ok: false,
+      // Ghostify's own errors carry no feedgrab code.
+      error: { code: 'LLM_UNAVAILABLE', message: expect.stringMatching(/off/) },
+    });
   });
 });
