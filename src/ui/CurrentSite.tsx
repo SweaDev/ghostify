@@ -15,6 +15,7 @@ interface ActiveTab {
 /** The active tab's site status, with "Add this site" / "Edit selectors". */
 export function CurrentSite() {
   const [tab, setTab] = useState<ActiveTab>();
+  const [error, setError] = useState<string>();
   const sites = useSites();
   useEffect(() => {
     void browser.tabs.query({ active: true, currentWindow: true }).then(([t]) => {
@@ -32,15 +33,20 @@ export function CurrentSite() {
     const request = site?.builtin
       ? Promise.resolve(true)
       : browser.permissions.request({ origins });
-    void request.then(async (ok) => {
-      if (!ok) return;
-      await sendMessage('addSite', { tabId: tab.id });
-      window.close();
-    });
+    setError(undefined);
+    void request
+      .then(async (ok) => {
+        if (!ok) return;
+        await sendMessage('addSite', { tabId: tab.id });
+        window.close();
+      })
+      .catch((e: unknown) =>
+        setError(`Couldn't open the Grab panel here: ${e instanceof Error ? e.message : e}`),
+      );
   };
 
   return (
-    <div className="flex items-center gap-2 border-zinc-100 border-b px-4 py-2 text-sm dark:border-zinc-800">
+    <div className="flex flex-wrap items-center gap-2 border-zinc-100 border-b px-4 py-2 text-sm dark:border-zinc-800">
       <span
         className={`size-2 rounded-full ${site?.enabled ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
       />
@@ -58,6 +64,11 @@ export function CurrentSite() {
         {site ? <SlidersHorizontal className="size-3.5" /> : <Plus className="size-3.5" />}
         {site ? 'Edit selectors' : 'Add this site'}
       </button>
+      {error && (
+        <p role="alert" className="basis-full text-red-600 text-xs dark:text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
