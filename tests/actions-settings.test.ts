@@ -11,10 +11,11 @@ import { art, BUTTON } from '@/src/store/glyph';
 import { withDefaults } from '@/src/store/settings';
 
 describe('action settings', () => {
-  it('defaults to the six built-ins, with the page card and tray in one order', () => {
+  it('defaults to the seven built-ins, with the page card and tray in one order', () => {
     const a = withDefaults({}).actions;
     expect(a).toEqual(DEFAULT_ACTIONS);
     expect(a.list.map((x) => x.id)).toEqual([
+      'queue',
       'ghostify',
       'bookmark-hide',
       'bookmark-only',
@@ -22,10 +23,16 @@ describe('action settings', () => {
       'view',
       'snooze',
     ]);
-    const order = ['Bookmark', 'Ghostify', 'Later', 'Snooze'];
+    const order = ['Queue', 'Bookmark', 'Ghostify', 'Later', 'Snooze'];
     expect(trayFor(a).map((x) => x.label)).toEqual(order);
     expect(pageFor(a).map((x) => x.label)).toEqual(order);
-    expect(a).toMatchObject({ inboxSize: 5, longPressMs: 500 });
+    expect(a).toMatchObject({ longPressMs: 500 });
+    expect(a.list[0]?.steps).toEqual([
+      { atomic: 'hide', wait: true },
+      { atomic: 'add-to-tab', params: { tab: 'queued' }, wait: true },
+      { atomic: 'ai-summarize', wait: false },
+      { atomic: 'ai-index', wait: false },
+    ]);
   });
 
   it('keeps edits, adds custom actions and brings back missing built-ins', () => {
@@ -48,6 +55,7 @@ describe('action settings', () => {
       'snooze',
       'mine',
       GHOSTIFY,
+      'queue',
       'bookmark-hide',
       'bookmark-only',
       'view',
@@ -69,7 +77,7 @@ describe('action settings', () => {
       steps: [{ atomic: 'x', params: { n: 2 }, wait: false }],
     });
     // The ghost button's action can't be turned off; a built-in without steps keeps its own.
-    expect(a.list[3]).toEqual(BUILTIN_ACTIONS[0]);
+    expect(a.list[3]).toEqual(BUILTIN_ACTIONS[1]);
   });
 
   it('trays and the page card name known actions only, Ghostify too, at most eight', () => {
@@ -94,7 +102,7 @@ describe('action settings', () => {
     const a = normalizeActions({
       list: BUILTIN_ACTIONS.map((b) => (b.id === 'later' ? { ...b, enabled: false } : b)),
     });
-    const ids = ['bookmark-hide', GHOSTIFY, 'snooze'];
+    const ids = ['queue', 'bookmark-hide', GHOSTIFY, 'snooze'];
     expect(trayFor(a).map((x) => x.id)).toEqual(ids);
     expect(pageFor(a).map((x) => x.id)).toEqual(ids);
   });
@@ -108,9 +116,23 @@ describe('action settings', () => {
     expect(normalizeActions({ tray: old, siteTrays: { s: old } }).siteTrays).toEqual({ s: old });
   });
 
-  it('clamps the inbox size and long press', () => {
-    const a = normalizeActions({ inboxSize: 0, longPressMs: 99_999 });
-    expect(a).toMatchObject({ inboxSize: 1, longPressMs: 1500 });
+  it('gives settings from before Queue the new order when theirs was the old default', () => {
+    const old = ['bookmark-hide', GHOSTIFY, 'later', 'snooze'];
+    const before = BUILTIN_ACTIONS.filter((b) => b.id !== 'queue');
+    const a = normalizeActions({ list: before, page: old, tray: old, siteTrays: { s: old } });
+    expect(a.page).toEqual(DEFAULT_ACTIONS.page);
+    expect(a.tray).toEqual(DEFAULT_ACTIONS.tray);
+    expect(a.siteTrays).toEqual({ s: old });
+    expect(a.list.at(-1)?.id).toBe('queue');
+    // A changed order, or the old one picked once Queue exists, is kept.
+    expect(normalizeActions({ list: before, tray: old.slice(1) }).tray).toEqual(old.slice(1));
+    expect(normalizeActions({ list: BUILTIN_ACTIONS, tray: old }).tray).toEqual(old);
+  });
+
+  it('clamps the long press and drops the Inbox size from before 7.3', () => {
+    const a = normalizeActions({ inboxSize: 3, longPressMs: 99_999 });
+    expect(a.longPressMs).toBe(1500);
+    expect(a).not.toHaveProperty('inboxSize');
   });
 
   it('gives older settings the View action and keeps their tray', () => {
@@ -123,6 +145,7 @@ describe('action settings', () => {
   });
   it('gives actions their glyphs and keeps a chosen one', () => {
     expect(Object.fromEntries(BUILTIN_ACTIONS.map((a) => [a.id, a.glyph]))).toEqual({
+      queue: art('queue'),
       [GHOSTIFY]: BUTTON,
       'bookmark-hide': art('bookmark'),
       'bookmark-only': art('bookmark-eye'),
