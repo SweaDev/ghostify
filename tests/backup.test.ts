@@ -60,6 +60,22 @@ describe('backups', () => {
     expect(await db.secrets.get('openai')).toBeDefined();
   });
 
+  it('a full restore drops thumbnails of items it removed', async () => {
+    const a = await ghostify(draft('a'), 1);
+    const b = await createBackup('full', 5);
+    const c = await ghostify(draft('c'), 2);
+    const thumb = (key: string) => ({
+      key,
+      data: new ArrayBuffer(1),
+      type: 'image/webp',
+      width: 1,
+      height: 1,
+    });
+    await db.thumbs.bulkPut([thumb(a.key), thumb(c.key)]);
+    await applyBackup(b);
+    expect(await db.thumbs.toCollection().primaryKeys()).toEqual([a.key]);
+  });
+
   it('maps items of a pre-v4 backup to v4 states', async () => {
     await ghostify(draft('a'), 1);
     const b = await createBackup('data', 5);
@@ -219,6 +235,9 @@ describe('backups', () => {
     expect(() =>
       parseBackup({ format: 'ghostify-backup', kind: 'data', tables: { items: [1] } }),
     ).toThrow('Bad rows');
+    expect(() =>
+      parseBackup({ format: 'ghostify-backup', kind: 'data', dbVersion: db.verno + 1, tables: {} }),
+    ).toThrow('newer Ghostify');
   });
 });
 
