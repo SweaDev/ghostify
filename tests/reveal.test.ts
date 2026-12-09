@@ -1,4 +1,4 @@
-import { veil } from '@/src/feed/reveal';
+import { isPicking, onPicking, setPicking, veil } from '@/src/feed/reveal';
 import { veilVars } from '@/src/sites/highlight';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { art, BUTTON, EMOJI_GHOST } from '@/src/store/glyph';
@@ -214,5 +214,23 @@ describe('veil vars', () => {
     expect(plain['--gv-border']).toBe('none');
     expect(plain['--gv-shadow']).toContain('color-mix(in srgb, #000000 60%, transparent)');
     expect(veilVars({ ...DEFAULT_VEIL_STYLE, borderWidth: 0 })['--gv-border']).toBe('none');
+  });
+});
+
+describe('picking state', () => {
+  it('the page cannot turn it on with an attribute or an event', () => {
+    const cb = vi.fn();
+    const off = onPicking(document, cb);
+    document.documentElement.setAttribute('data-ghostify-picking', '');
+    document.dispatchEvent(new CustomEvent('ghostify:picking'));
+    expect(isPicking(document)).toBe(false);
+    expect(cb).not.toHaveBeenCalled();
+    document.documentElement.removeAttribute('data-ghostify-picking');
+
+    setPicking(document, true);
+    expect(cb).toHaveBeenLastCalledWith(true);
+    setPicking(document, false);
+    expect(cb).toHaveBeenLastCalledWith(false);
+    off();
   });
 });
