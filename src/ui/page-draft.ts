@@ -48,9 +48,9 @@ export function readOpenPage(
   freshHtml?: string,
 ): OpenPage {
   const doc = parseDocument(html, tab.url);
-  // A bare-host site's profiles also apply on its www. host, as in `resolveProfile`.
+  // feedgrab applies a bare-host site's profiles on its www. host too.
   const opts = {
-    profiles: site?.profiles.map((e) => ({ ...e.profile, hostname: hostOf(tab.url) })),
+    profiles: site?.profiles.map((e) => e.profile),
     ignoreParams: site?.ignoreParams,
   };
   const open = describePageItem(doc, tab.url, opts);
