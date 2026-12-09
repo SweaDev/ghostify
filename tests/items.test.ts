@@ -7,6 +7,7 @@ import {
   laterEnd,
   listItems,
   listLater,
+  listQueued,
   moveLater,
   moveState,
   patchItem,
@@ -82,7 +83,7 @@ describe('items repository', () => {
     expect(await laterEnd()).toBe(6);
   });
 
-  it('keeps Later in its own order, moves items and lists the Inbox', async () => {
+  it('keeps Later in its own order, moves items and lists the first ones', async () => {
     for (const id of ['a', 'b', 'c', 'd']) {
       await ghostify(draft(id));
       await setState(`dev.to:${id}`, 'later');
@@ -124,6 +125,25 @@ describe('items repository', () => {
     await expect(setState('dev.to:x', 'later')).rejects.toThrow();
   });
 
+  it('stamps when an item is queued, lists Queued latest first and clears it on leaving', async () => {
+    for (const id of ['a', 'b', 'c']) await ghostify(draft(id), 1);
+    expect((await setState('dev.to:a', 'queued', undefined, 100)).queuedAt).toBe(100);
+    await setState('dev.to:b', 'queued', undefined, 300);
+    await setState('dev.to:c', 'tab-x');
+    expect(await moveState('tab-x', 'queued', 200)).toBe(1);
+    expect((await listQueued()).map((i) => i.id)).toEqual(['b', 'c', 'a']);
+    expect((await listQueued(2)).map((i) => i.id)).toEqual(['b', 'c']);
+    // Queued again: the new time.
+    await setState('dev.to:a', 'queued', undefined, 400);
+    expect((await listQueued(1)).map((i) => i.id)).toEqual(['a']);
+    expect((await setState('dev.to:a', 'later')).queuedAt).toBeUndefined();
+    await moveState('queued', 'ghost');
+    expect(await db.items.filter((i) => i.queuedAt !== undefined).count()).toBe(0);
+    // An item without a time (from a backup) counts from when it changed.
+    await patchItem('dev.to:b', { state: 'queued' }, 500);
+    expect(await listQueued()).toMatchObject([{ id: 'b', updatedAt: 500 }]);
+  });
+
   it('ends snoozes: unghostified, or a hidden bookmark when snoozed before v4', async () => {
     for (const id of ['a', 'b', 'c']) await ghostify(draft(id));
     await setState('dev.to:a', 'snoozed', 100, 10);
@@ -138,6 +158,7 @@ describe('items repository', () => {
     expect(c?.snoozeUntil).toBeUndefined();
     expect(c?.snoozeEnd).toBeUndefined();
     expect(await countByState()).toEqual({
+      queued: 0,
       ghost: 0,
       bookmark: 1,
       later: 0,
@@ -194,6 +215,7 @@ describe('rescue', () => {
     await setState('dev.to:b', 'tab-recipes');
     expect((await listItems({ state: 'tab-recipes' })).map((i) => i.id).sort()).toEqual(['a', 'b']);
     expect(await countByState()).toEqual({
+      queued: 0,
       ghost: 1,
       bookmark: 0,
       later: 0,
