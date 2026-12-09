@@ -82,6 +82,11 @@ describe('background handlers', () => {
     await saveSettings(withDefaults({}));
   });
 
+  it('refuses a Grab window for an ended session', async () => {
+    await expect(handlers.openGrabWindow({ token: 'stale', tabId: 7 })).rejects.toThrow(/ended/);
+    await expect(handlers.openGrabWindow({ token: 'x' })).rejects.toThrow(/tab/);
+  });
+
   it('opens the dashboard in a new tab', async () => {
     await handlers.openDashboard(undefined);
     const tabs = await fakeBrowser.tabs.query({});
