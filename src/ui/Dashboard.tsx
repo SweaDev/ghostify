@@ -111,10 +111,17 @@ function ActivityDrawer(props: { onClose(): void }) {
   );
 }
 
+/** Regenerates an item's summary; a failure (no model, model not downloaded) is shown. */
+const regenerate = (key: string, show: (message: string) => void) =>
+  sendMessage('enrich', { key }).catch((e: unknown) =>
+    show(`Couldn't regenerate: ${e instanceof Error ? e.message : String(e)}`),
+  );
+
 /** One item's viewer as a whole page (`dashboard.html#item=<key>`). */
 function ViewerPage(props: { itemKey: string; tab?: ViewerTab; onBack(): void }) {
   const item = useLiveQuery(() => db.items.get(props.itemKey), [props.itemKey], null);
   const [settings] = useSettings();
+  const toast = useToast();
   useEffect(() => {
     if (item) document.title = `${item.title} · Ghostify`;
   }, [item]);
@@ -130,16 +137,19 @@ function ViewerPage(props: { itemKey: string; tab?: ViewerTab; onBack(): void })
       </div>
     );
   return (
-    <ItemDetail
-      page
-      item={item}
-      initialTab={props.tab}
-      aiEnabled={settings?.ai.enabled}
-      onClose={props.onBack}
-      onRegenerate={
-        settings?.ai.enabled ? () => void sendMessage('enrich', { key: item.key }) : undefined
-      }
-    />
+    <>
+      <ItemDetail
+        page
+        item={item}
+        initialTab={props.tab}
+        aiEnabled={settings?.ai.enabled}
+        onClose={props.onBack}
+        onRegenerate={
+          settings?.ai.enabled ? () => void regenerate(item.key, toast.show) : undefined
+        }
+      />
+      {toast.view}
+    </>
   );
 }
 
@@ -408,7 +418,7 @@ function Feed() {
           }}
           aiEnabled={settings?.ai.enabled}
           onRegenerate={
-            settings?.ai.enabled ? () => void sendMessage('enrich', { key: opened.key }) : undefined
+            settings?.ai.enabled ? () => void regenerate(opened.key, toast.show) : undefined
           }
         />
       )}
