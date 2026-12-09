@@ -1,3 +1,4 @@
+import { FeedgrabError } from 'feedgrab';
 import { browser } from 'wxt/browser';
 import { runAction, undoAction, unghostItem } from '../actions/run';
 import { specFor } from '../ai/browser/catalog';
@@ -164,10 +165,12 @@ export const handlers: Handlers = {
       );
       return { ok: true, res };
     } catch (e) {
-      const err = e as { code?: string; message?: string };
       return {
         ok: false,
-        error: { code: err.code ?? 'LLM_UNAVAILABLE', message: String(err.message) },
+        error: {
+          code: e instanceof FeedgrabError ? e.code : 'LLM_UNAVAILABLE',
+          message: e instanceof Error ? e.message : String(e),
+        },
       };
     }
   },
