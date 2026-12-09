@@ -96,7 +96,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
 
 ## Phase 39: Queue (v7.3.0)
 
-- [ ] T179: Queued items in the store
+- [x] T179: Queued items in the store
   Refs: specs/SPEC-v7.md L30-33; specs/PLAN-v7.md L49-52
   Files: src/store/db.ts, src/store/items.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/snooze.ts, src/store/rekey.ts, tests/items.test.ts, tests/actions/add-to-tab.test.ts, tests/actions/snooze.test.ts, tests/rekey.test.tsx
   Depends: T178
