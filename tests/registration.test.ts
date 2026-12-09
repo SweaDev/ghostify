@@ -72,4 +72,16 @@ describe('syncRegistrations', () => {
     await syncRegistrations([moved], api);
     expect(scripts).toEqual([{ id: 'site-a', matches: siteOrigins(moved) }]);
   });
+  it('runs concurrent syncs one after another, registering a script once', async () => {
+    const { api, scripts, raw } = fakeApi(siteOrigins(site('a')));
+    raw.scripting.registerContentScripts.mockImplementation(async (list) => {
+      await new Promise((r) => setTimeout(r, 5));
+      for (const s of list) {
+        if (scripts.some((x) => x.id === s.id)) throw new Error(`Duplicate script ID '${s.id}'`);
+        scripts.push({ id: s.id, matches: s.matches ?? [] });
+      }
+    });
+    await Promise.all([syncRegistrations([site('a')], api), syncRegistrations([site('a')], api)]);
+    expect(scripts.map((s) => s.id)).toEqual(['site-a']);
+  });
 });
