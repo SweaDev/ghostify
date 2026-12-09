@@ -200,9 +200,9 @@ export const handlers: Handlers = {
     });
   },
   openGrabWindow: async ({ token, tabId }) => {
-    if (tabId === undefined) return;
+    if (tabId === undefined) throw new Error('The Grab window needs the page’s tab');
     const stored = (await browser.storage.session.get(`grab:${tabId}`))[`grab:${tabId}`];
-    if (stored !== token) return;
+    if (stored !== token) throw new Error('This Grab session ended; start it again from the popup');
     const q = new URLSearchParams({ tab: String(tabId), token, mode: 'window' });
     await browser.windows.create({
       // Its own page: grab.html is web-accessible with a per-session URL, which Chrome only
