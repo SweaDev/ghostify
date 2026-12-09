@@ -146,7 +146,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T204
   Done: commit prefixes, tick message, `--playwright`, tag = version, every script, README shape; shared sections match feedgrab's.
 
-- [ ] T206: Docs and version 7.4.0
+- [x] T206: Docs and version 7.4.0
   Refs: specs/PLAN-v8.md L48
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T202-T205
