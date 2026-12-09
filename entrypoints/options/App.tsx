@@ -49,7 +49,7 @@ const SECTIONS: {
   {
     key: 'actions',
     label: 'Actions',
-    hint: 'What the ghost button, its tray and the popup’s buttons do, and the Inbox',
+    hint: 'What the ghost button, its tray and the popup’s buttons do, and the long press',
     icon: Hand,
     Body: ActionsSettings,
   },
