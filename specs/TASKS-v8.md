@@ -108,7 +108,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T193
   Done: a build where the plugin replaced nothing fails; builds pass.
 
-- [ ] T200: Release workflow on the right toolchain
+- [x] T200: Release workflow on the right toolchain
   Refs: specs/SPEC-v8.md L20; specs/PLAN-v8.md L27
   Files: .github/workflows/release.yml
   Depends: T193
