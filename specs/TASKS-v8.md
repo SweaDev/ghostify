@@ -140,7 +140,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T202, T203
   Done: a short README with pictures, install, quick start, privacy and AI, updates and feedgrab; the rest in docs/; every relative link resolves.
 
-- [ ] T205: AGENTS.md conventions
+- [x] T205: AGENTS.md conventions
   Refs: specs/PLAN-v8.md L33
   Files: AGENTS.md
   Depends: T204
