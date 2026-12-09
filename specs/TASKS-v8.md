@@ -128,7 +128,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T201
   Done: POST.md is gone, the PNGs stay; no challenge text outside CHANGELOG.
 
-- [ ] T203: Fresh screenshots
+- [x] T203: Fresh screenshots
   Refs: specs/SPEC-v8.md L24; specs/PLAN-v8.md L31
   Files: scripts/screenshots.ts, package.json, docs/images/*.png
   Depends: T201
