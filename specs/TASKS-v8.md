@@ -154,7 +154,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 43: Built on feedgrab 0.14 (v8.0.0)
 
-- [ ] T207: feedgrab 0.14 and its www. host match
+- [ ] T207: feedgrab 0.14 and its www. host match ⚠ BLOCKED: feedgrab v0.14.1 must be released on GitHub (push feedgrab main and its tags); this session pushes only the session branch. T208–T213 wait on it.
   Refs: specs/SPEC-v8.md L27-28; specs/PLAN-v8.md L36
   Files: package.json, bun.lock, src/sites/model.ts, src/sites/picker.ts, src/ui/page-draft.ts, tests
   Depends: T206; feedgrab T74 (released in v0.14.x)
