@@ -5,7 +5,7 @@ import { extractArticle } from 'feedgrab/article';
 import { describePage } from 'feedgrab/page';
 import { browser } from 'wxt/browser';
 import { type ContentRow, db, type GhostItem } from '../store/db';
-import { sanitizeHtml } from '../ui/sanitize';
+import { sanitizeHtml } from './sanitize';
 
 export type Readable = Pick<ContentRow, 'title' | 'byline' | 'siteName' | 'html' | 'text'>;
 
