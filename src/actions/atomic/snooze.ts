@@ -15,6 +15,7 @@ export default defineAtomic({
       snoozeUntil: ctx.snoozeUntil ?? ctx.now + Math.round(Number(days) * DAY),
       snoozeEnd: undefined,
       order: undefined,
+      queuedAt: undefined,
     });
   },
 });
