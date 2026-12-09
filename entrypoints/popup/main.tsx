@@ -1,4 +1,4 @@
 import { mount } from '@/src/ui/mount';
-import { App } from './App';
+import { PopupApp } from '@/src/ui/PopupApp';
 
-mount(<App />);
+mount(<PopupApp />);
