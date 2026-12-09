@@ -29,17 +29,15 @@ export interface ActionSettings {
   tray: string[];
   /** Per-site trays (by site id) that replace `tray` on that site. */
   siteTrays: Record<string, string[]>;
-  /** How many Later items show in Inbox. */
-  inboxSize: number;
   /** How long a press opens the tray, in ms. */
   longPressMs: number;
 }
 
 export const GHOSTIFY = 'ghostify';
+export const QUEUE = 'queue';
 export const MAX_TRAY = 8;
 export const MAX_LABEL = 24;
 export const ACTION_LIMITS = {
-  inboxSize: [1, 50],
   longPressMs: [250, 1500],
 } as const;
 
@@ -51,6 +49,14 @@ const step = (atomic: string, params?: Params, wait = true): ActionStep => ({
 const ai = [step('ai-summarize', undefined, false), step('ai-index', undefined, false)];
 
 export const BUILTIN_ACTIONS: TopAction[] = [
+  {
+    id: QUEUE,
+    label: 'Queue',
+    enabled: true,
+    builtin: true,
+    glyph: art('queue'),
+    steps: [step('hide'), step('add-to-tab', { tab: 'queued' }), ...ai],
+  },
   {
     id: GHOSTIFY,
     label: 'Ghostify',
@@ -107,16 +113,17 @@ export const BUILTIN_ACTIONS: TopAction[] = [
 ];
 
 /** The default order of the page card and the tray; Bookmark only and View are left out. */
-export const DEFAULT_ORDER = ['bookmark-hide', GHOSTIFY, 'later', 'snooze'];
+export const DEFAULT_ORDER = [QUEUE, 'bookmark-hide', GHOSTIFY, 'later', 'snooze'];
 /** The tray before 5.3; a stored one still equal to it gets the new default. */
 const OLD_TRAY = ['bookmark-hide', 'bookmark-only', 'later', 'view', 'snooze'];
+/** The default order before Queue (7.3): a page card or tray stored then, still in it, gets the new one. */
+const OLD_ORDER = ['bookmark-hide', GHOSTIFY, 'later', 'snooze'];
 
 export const DEFAULT_ACTIONS: ActionSettings = {
   list: BUILTIN_ACTIONS,
   page: DEFAULT_ORDER,
   tray: DEFAULT_ORDER,
   siteTrays: {},
-  inboxSize: 5,
   longPressMs: 500,
 };
 
@@ -169,7 +176,8 @@ const sameIds = (a: unknown, b: string[]) =>
 /**
  * Stored action settings made safe to use: malformed actions and steps are dropped, missing
  * built-ins come back, the page card and trays only name known actions, and numbers are clamped.
- * Settings from before the page card (no `page`) with the old default tray get the new one.
+ * Settings from before the page card (no `page`) with the old default tray get the new one, and
+ * settings from before Queue (no `queue` action) with the old default order get the new one.
  */
 export function normalizeActions(v: unknown): ActionSettings {
   const s = isObj(v) ? v : {};
@@ -178,14 +186,16 @@ export function normalizeActions(v: unknown): ActionSettings {
   const list = (Array.isArray(s.list) ? s.list : [])
     .map(normalizeAction)
     .filter((a): a is TopAction => !!a && !seen.has(a.id) && !!seen.add(a.id));
+  const preQueue = list.length > 0 && !seen.has(QUEUE);
+  const oldOrder = (v: unknown) => preQueue && sameIds(v, OLD_ORDER);
   for (const b of BUILTIN_ACTIONS) if (!seen.has(b.id)) list.push(b);
   const ids = new Set(list.map((a) => a.id));
   const L = ACTION_LIMITS;
   return {
     list,
-    page: Array.isArray(s.page) ? normalizeIds(s.page, ids) : d.page,
+    page: Array.isArray(s.page) && !oldOrder(s.page) ? normalizeIds(s.page, ids) : d.page,
     tray:
-      Array.isArray(s.tray) && !(!('page' in s) && sameIds(s.tray, OLD_TRAY))
+      Array.isArray(s.tray) && !(!('page' in s) && sameIds(s.tray, OLD_TRAY)) && !oldOrder(s.tray)
         ? normalizeIds(s.tray, ids)
         : d.tray,
     siteTrays: Object.fromEntries(
@@ -193,7 +203,6 @@ export function normalizeActions(v: unknown): ActionSettings {
         .filter(([, t]) => Array.isArray(t))
         .map(([site, t]) => [site, normalizeIds(t, ids)]),
     ),
-    inboxSize: Math.round(num(s.inboxSize, L.inboxSize, d.inboxSize)),
     longPressMs: Math.round(num(s.longPressMs, L.longPressMs, d.longPressMs)),
   };
 }
