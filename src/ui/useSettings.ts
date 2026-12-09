@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { getSettings, type Settings, saveSettings, watchSettings } from '../store/settings';
+import {
+  getSettings,
+  mergeSettings,
+  type Settings,
+  saveSettings,
+  watchSettings,
+} from '../store/settings';
 
 export function useSettings(): [Settings | undefined, (s: Settings) => void] {
   const [settings, setSettings] = useState<Settings>();
@@ -9,8 +15,9 @@ export function useSettings(): [Settings | undefined, (s: Settings) => void] {
     return watchSettings(setSettings);
   }, []);
   const update = (s: Settings) => {
+    const base = settings;
     setSettings(s);
-    void saveSettings(s);
+    void getSettings().then((latest) => saveSettings(base ? mergeSettings(base, s, latest) : s));
   };
   return [settings, update];
 }
