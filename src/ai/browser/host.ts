@@ -13,6 +13,8 @@ export interface Channel {
   post(m: HostEnvelope): void;
   onEvent(cb: (e: HostEvent) => void): void;
   onClose(cb: () => void): void;
+  /** Closes a channel that never answered. */
+  close?(): void;
 }
 
 export interface CallOptions {
@@ -105,9 +107,12 @@ export class BrowserHost {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Resolves once the channel answers a ping, so a page that is still loading isn't missed. */
-async function ready(ch: Channel, ms = 2000): Promise<Channel> {
+export async function ready(ch: Channel, ms = 2000): Promise<Channel> {
   await new Promise<void>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('The AI page did not answer')), ms);
+    const t = setTimeout(() => {
+      ch.close?.();
+      reject(new Error('The AI page did not answer'));
+    }, ms);
     ch.onEvent((e) => {
       if (e.id === 'ping') {
         clearTimeout(t);
@@ -126,6 +131,7 @@ function portChannel(): Channel {
     post: (m) => port.postMessage(m),
     onEvent: (cb) => port.onMessage.addListener((m) => cb(m as HostEvent)),
     onClose: (cb) => port.onDisconnect.addListener(() => cb()),
+    close: () => port.disconnect(),
   };
 }
 
@@ -165,6 +171,7 @@ async function frameChannel(): Promise<Channel> {
     post: (m) => mc.port1.postMessage(m),
     onEvent: (cb) => listeners.push(cb),
     onClose: () => {},
+    close: () => mc.port1.close(),
   });
 }
 
