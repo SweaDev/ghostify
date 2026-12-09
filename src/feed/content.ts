@@ -1,7 +1,7 @@
 import { createLlmProxy } from 'feedgrab';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { sendMessage } from '../messaging';
-import { hostMatches } from '../sites/model';
+import { hostMatches, resolveProfile } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { trayFor } from '../store/actions';
 import {
@@ -63,7 +63,8 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     ]);
     if (n !== seq || ctx.isInvalid || (!force && next === sig)) return;
     sig = next;
-    runtime?.dispose();
+    // Posts hidden here come back when the page no longer has a feed Ghostify runs on.
+    runtime?.dispose({ restore: !resolveProfile(sites, location.href, document) });
     runtime = startFeedRuntime({
       doc: document,
       url: location.href,
