@@ -193,6 +193,7 @@ function Feed() {
     });
   const counts = useCounts();
   const [settings, setSettings] = useSettings();
+  const toast = useToast();
   const tabSettings = settings?.tabs ?? DEFAULT_SETTINGS.tabs;
   const order = pageTabs(tabSettings);
   // It opens on the popup's first tab (Queued unless moved or turned off there).
@@ -221,13 +222,21 @@ function Feed() {
     if (!semanticOn) return setSemantic(undefined);
     let live = true;
     const q = { state, host: filters.host || undefined, tag: filters.tag, kind: filters.kind };
-    void sendMessage('searchSemantic', { query: filters.text, filters: q }).then((r) => {
-      if (live) setSemantic(r);
-    });
+    void sendMessage('searchSemantic', { query: filters.text, filters: q }).then(
+      (r) => {
+        if (live) setSemantic(r);
+      },
+      (e: unknown) => {
+        // No results rather than a search that never ends, and say why.
+        if (!live) return;
+        setSemantic({ items: [], fallback: false });
+        toast.show(`Semantic search failed: ${e instanceof Error ? e.message : String(e)}`);
+      },
+    );
     return () => {
       live = false;
     };
-  }, [semanticOn, filters.text, filters.host, filters.tag, filters.kind, state]);
+  }, [semanticOn, filters.text, filters.host, filters.tag, filters.kind, state, toast.show]);
   const onTag = (tag: string) => setSearch((f) => ({ ...f, tag: f.tag === tag ? undefined : tag }));
   const hosts = useHosts();
   const found = semanticOn ? semantic?.items : keywordItems;
@@ -249,7 +258,6 @@ function Feed() {
   const live = useLiveQuery(() => (openKey ? db.items.get(openKey) : undefined), [openKey]);
   const opened = openKey && live?.key === openKey ? live : listed;
   const closeDetail = useCallback(() => setOpenKey(undefined), []);
-  const toast = useToast();
   // Snoozes also expire while this page is open (the background checks every few minutes).
   useEffect(() => {
     void expireSnoozes();
