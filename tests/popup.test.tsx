@@ -18,10 +18,11 @@ const draft = (id: string) => ({
   url: `https://dev.to/x/${id}`,
 });
 
-/** Saves posts a..e: a, b in Later; c bookmarked; d, e ghostified; plus one snoozed (f). */
+/** Saves posts a..g: a, b in Later; c bookmarked; d, e ghostified; f snoozed; g queued. */
 async function seed() {
   let t = 1;
-  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) await ghostify(draft(id), t++);
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) await ghostify(draft(id), t++);
+  await setState('dev.to:g', 'queued');
   await setState('dev.to:a', 'later');
   await setState('dev.to:b', 'later');
   await setState('dev.to:c', 'bookmark');
@@ -42,18 +43,19 @@ afterEach(() => {
 describe('popup', () => {
   it('shows the Ghostify mark as its logo', async () => {
     const { container } = render(<App />);
-    await screen.findByText('Inbox zero');
+    await screen.findByText(/Nothing queued today/);
     const logo = container.querySelector('header img');
     expect(logo?.getAttribute('src')).toBe(svgUrl(MARK_SVG));
     expect(logo?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('opens on Inbox, with Bookmarked and Ghostified tabs and their counts', async () => {
+  it('opens on Queued, with Bookmarked and Ghostified tabs and their counts', async () => {
     await seed();
     render(<App />);
-    await vi.waitFor(() => expect(titles()).toEqual(['Post a', 'Post b']));
-    expect(tab(/Inbox/).getAttribute('aria-selected')).toBe('true');
-    expect(tab(/Inbox/).textContent).toContain('2');
+    await vi.waitFor(() => expect(titles()).toEqual(['Post g']));
+    expect(tab(/Queued/).getAttribute('aria-selected')).toBe('true');
+    expect(tab(/Queued/).textContent).toContain('1');
+    expect(within(screen.getByRole('region', { name: 'Today' })).getByText('Post g')).toBeTruthy();
     expect(tab(/Bookmarked/).textContent).toContain('1');
     expect(tab(/Ghostified/).textContent).toContain('2');
     fireEvent.click(tab(/Bookmarked/));
@@ -83,11 +85,11 @@ describe('popup', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Later/ }));
     await vi.waitFor(() => expect(titles()).toEqual(['Post a', 'Post b']));
     // Back on a main tab, the slot says More again.
-    fireEvent.click(tab(/Inbox/));
+    fireEvent.click(tab(/Queued/));
     expect(screen.getByRole('button', { name: 'More: more lists' })).toBeTruthy();
   });
 
-  it('follows the tab settings: order, names, Inbox moved, and More only when needed', async () => {
+  it('follows the tab settings: order, names, Queued for Inbox, and More only when needed', async () => {
     await seed();
     await saveSettings({
       ...DEFAULT_SETTINGS,
@@ -108,13 +110,13 @@ describe('popup', () => {
       [
         'Read it this weekend',
         expect.stringContaining('Bookmarked'),
-        expect.stringContaining('Inbox'),
+        expect.stringContaining('Queued'),
       ],
     );
     fireEvent.click(screen.getByRole('button', { name: /more lists/ }));
     expect(screen.getAllByRole('menuitemradio').map((b) => b.textContent)).toEqual(['Viewed0']);
     cleanup();
-    // Three tabs or fewer: no More; Inbox turned off.
+    // Three tabs or fewer: no More; Queued turned off.
     await saveSettings({
       ...DEFAULT_SETTINGS,
       tabs: normalizeTabs({ popup: ['ghost', 'bookmark'] }),
@@ -127,11 +129,26 @@ describe('popup', () => {
 
   it('shows each tab’s empty state', async () => {
     render(<App />);
-    await screen.findByText('Inbox zero');
+    await screen.findByText(/Nothing queued today\. Long-press the ghost/);
     fireEvent.click(tab(/Bookmarked/));
     await screen.findByText('No bookmarks yet');
     fireEvent.click(tab(/Ghostified/));
     await screen.findByText('No ghosts here');
+  });
+
+  it('groups Queued by day, latest first, and says when nothing was queued today', async () => {
+    await ghostify(draft('old'), 1);
+    await ghostify(draft('older'), 2);
+    await setState('dev.to:old', 'queued', undefined, Date.now() - 86_400_000);
+    await setState('dev.to:older', 'queued', undefined, new Date(2025, 0, 15, 12).getTime());
+    render(<App />);
+    await vi.waitFor(() => expect(titles()).toEqual(['Post old', 'Post older']));
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Today',
+      'Yesterday',
+      'Wed, Jan 15, 2025',
+    ]);
+    expect(screen.getByText('Nothing queued today.')).toBeTruthy();
   });
 
   it('unghosts from a card, with Undo', async () => {
@@ -150,9 +167,9 @@ describe('popup', () => {
 
   it('moves between tabs with the arrow keys', async () => {
     render(<App />);
-    await screen.findByText('Inbox zero');
-    tab(/Inbox/).focus();
-    fireEvent.keyDown(tab(/Inbox/), { key: 'ArrowRight' });
+    await screen.findByText(/Nothing queued today/);
+    tab(/Queued/).focus();
+    fireEvent.keyDown(tab(/Queued/), { key: 'ArrowRight' });
     expect(document.activeElement).toBe(tab(/Bookmarked/));
     fireEvent.keyDown(document.activeElement as Element, { key: 'End' });
     expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('menu');
@@ -168,7 +185,7 @@ describe('popup', () => {
 
   it('shows the open web page as a card in the 420 px popup, and no card for other tabs', async () => {
     const { container, unmount } = render(<App />);
-    await screen.findByText('Inbox zero');
+    await screen.findByText(/Nothing queued today/);
     expect(container.querySelector('main')?.className).toContain('w-[420px]');
     expect(screen.queryByRole('region', { name: 'This page' })).toBeNull();
     unmount();
