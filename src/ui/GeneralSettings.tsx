@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import { BackupSettings } from './BackupSettings';
 import { GhostMark } from './GhostIcon';
 import { card } from './kit';
