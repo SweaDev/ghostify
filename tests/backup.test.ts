@@ -265,6 +265,22 @@ describe('snapshots', () => {
     expect(await db.items.count()).toBe(2);
   });
 
+  it('snapshots leave out the AI log and decisions, and restoring one keeps them', async () => {
+    await ghostify(draft('a'), 1);
+    const job = { id: 'j', kind: 'enrich' as const, label: 'A', status: 'done' as const };
+    await db.aiJobs.add({ ...job, pausable: true, createdAt: 1 });
+    await db.decisions.add({ key: 'd', at: 1, answer: { exclude: false, confidence: 1 } });
+    const snap = await getSnapshot((await takeSnapshot('manual', 10)).id);
+    expect(snap.tables.aiJobs).toBeUndefined();
+    expect(snap.tables.decisions).toBeUndefined();
+    expect((await createBackup('full', 10)).tables.aiJobs).toHaveLength(1);
+
+    await db.decisions.add({ key: 'e', at: 2, answer: { exclude: true, confidence: 1 } });
+    await applyBackup(snap);
+    expect(await db.aiJobs.count()).toBe(1);
+    expect(await db.decisions.count()).toBe(2);
+  });
+
   it('keeps the newest automatic snapshots and every manual one', async () => {
     await takeSnapshot('manual', 0);
     for (let t = 1; t <= MAX_AUTO_SNAPSHOTS + 2; t++) await takeSnapshot('before-rekey', t);
