@@ -2,6 +2,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { handlers, registerHandlers } from '@/src/background/handlers';
 import { sendMessage } from '@/src/messaging';
 import { db } from '@/src/store/db';
+import { saveSettings, withDefaults } from '@/src/store/settings';
 
 const draft = {
   id: 'a',
@@ -72,6 +73,13 @@ describe('background handlers', () => {
     await db.items.clear();
     await db.kept.put({ key: 'dev.to:a', at: 1 });
     expect(await handlers.autoGhostify({ ...draft, auto })).toBeNull();
+  });
+
+  it('enrich says why it could not summarize', async () => {
+    await saveSettings(withDefaults({ ai: { ...withDefaults({}).ai, enabled: true } }));
+    const item = await handlers.ghostify(draft);
+    await expect(handlers.enrich({ key: item.key })).rejects.toThrow(/download/i);
+    await saveSettings(withDefaults({}));
   });
 
   it('opens the dashboard in a new tab', async () => {
