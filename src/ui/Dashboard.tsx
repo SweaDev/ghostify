@@ -6,9 +6,9 @@ import { sendMessage } from '../messaging';
 import type { TopAction } from '../store/actions';
 import type { GhostItem, ItemState } from '../store/db';
 import { db } from '../store/db';
-import { expireSnoozes, listLater, restore, snapshot, unghost } from '../store/items';
+import { expireSnoozes, restore, snapshot, unghost } from '../store/items';
 import { DEFAULT_SETTINGS } from '../store/settings';
-import { INBOX, pageTabs, tabGlyph, tabLabel } from '../store/tabs';
+import { pageTabs, tabGlyph, tabLabel } from '../store/tabs';
 import { AiActivity } from './AiActivity';
 import { BulkBar } from './BulkBar';
 import { EMPTY, emptyFor, type View } from './empty-states';
@@ -18,6 +18,7 @@ import { ItemDetail, type ViewerTab } from './ItemDetail';
 import { ItemList } from './ItemList';
 import { LaterList } from './LaterList';
 import { viewerHash } from './open';
+import { QueueList } from './QueueList';
 import { RekeyBanner } from './RekeyBanner';
 import { sortItems } from './sort';
 import { Tabs } from './Tabs';
@@ -184,10 +185,9 @@ function Feed() {
   const [settings, setSettings] = useSettings();
   const tabSettings = settings?.tabs ?? DEFAULT_SETTINGS.tabs;
   const order = pageTabs(tabSettings);
-  // It opens on the popup's first tab (Inbox unless moved or turned off there).
-  const tab = chosen ?? ((order[0] ?? INBOX) as View);
-  const inbox = tab === INBOX;
-  const state: ItemState = inbox ? 'later' : tab;
+  // It opens on the popup's first tab (Queued unless moved or turned off there).
+  const tab: View = chosen ?? ((order[0] ?? 'queued') as View);
+  const state: ItemState = tab;
   const [search, setSearch] = useState<Filters>({ text: '', host: '' });
   // The semantic toggle is saved in settings so the page reopens with it.
   const filters: Filters = { ...search, semantic: settings?.ui.semantic };
@@ -223,15 +223,16 @@ function Feed() {
   const found = semanticOn ? semantic?.items : keywordItems;
   const ranked = semanticOn && !semantic?.fallback;
   const filtering = !!(filters.text || filters.host || filters.tag || filters.kind);
-  // Later keeps its own order unless searched or filtered.
+  // Later keeps its own order and Queued its days unless searched or filtered.
   const ordered = state === 'later' && !filtering;
-  const inboxSize = settings?.actions.inboxSize ?? DEFAULT_SETTINGS.actions.inboxSize;
-  const inboxItems = useLiveQuery(() => listLater(inboxSize), [inboxSize]);
+  const byDay = state === 'queued' && !filtering;
   const items = useMemo(
     // Waits for settings, so a saved sort doesn't reorder the list after it shows.
     () =>
-      ordered ? found : found && sort && sortItems(found, sort, { text: filters.text, ranked }),
-    [found, sort, filters.text, ranked, ordered],
+      ordered || byDay
+        ? found
+        : found && sort && sortItems(found, sort, { text: filters.text, ranked }),
+    [found, sort, filters.text, ranked, ordered, byDay],
   );
   // Read by key, so the viewer stays open when its item leaves the filtered list (e.g. moved to Later).
   const listed = items?.find((i) => i.key === openKey);
@@ -249,10 +250,10 @@ function Feed() {
   const now = Date.now();
   const topActions = settings?.actions.list ?? DEFAULT_SETTINGS.actions.list;
   const { remove, actions: cardActions, note: cardNote } = useItemActions(toast, topActions);
-  const actions = (item: GhostItem) => cardActions(item, inbox);
+  const actions = (item: GhostItem) => cardActions(item);
   const note = (item: GhostItem) => cardNote(item, now);
   /** The shown items that are selected (items that left the list drop out). */
-  const shownItems = (inbox ? inboxItems : items) ?? [];
+  const shownItems = items ?? [];
   const picked = shownItems.filter((i) => selected.has(i.key));
   const runAll = async (action: TopAction) => {
     const keys = picked.map((i) => i.key);
@@ -293,10 +294,7 @@ function Feed() {
                 key: id as View,
                 label: tabLabel(tabSettings, id),
                 glyph: tabGlyph(tabSettings, id),
-                count:
-                  id === INBOX
-                    ? counts && Math.min(counts.later, inboxSize)
-                    : counts?.[id as keyof typeof counts],
+                count: counts?.[id as keyof typeof counts],
               }))}
             />
           </nav>
@@ -312,37 +310,36 @@ function Feed() {
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">
         <RekeyBanner onDone={(m) => toast.show(m)} />
-        {inbox ? (
-          <p className="mb-4 px-2 text-sm text-zinc-500">
-            The next {inboxSize} from Later. Bookmark, ghostify, snooze, send back to Later or
-            unghostify each one, and the next comes in.
-          </p>
-        ) : (
-          <div className="mb-6">
-            <FilterBar
-              hosts={hosts ?? []}
-              semanticAvailable={settings?.ai.enabled}
-              value={filters}
-              onChange={setFilters}
-              sort={sort ?? DEFAULT_SETTINGS.ui.sort}
-              onSort={(s) =>
-                settings && setSettings({ ...settings, ui: { ...settings.ui, sort: s } })
-              }
-            />
-            {semantic?.fallback && (
-              <p className="mt-2 text-amber-600 text-xs">
-                Semantic search is unavailable (check Settings → AI); showing keyword matches.
-              </p>
-            )}
-            {ordered && (
-              <p className="mt-2 px-2 text-xs text-zinc-500">
-                Later is in your order: drag the handles, or use Move to top and Move to bottom. The
-                sort applies while you search or filter.
-              </p>
-            )}
-          </div>
-        )}
-        {!inbox && semanticOn && !semantic && (
+        <div className="mb-6">
+          <FilterBar
+            hosts={hosts ?? []}
+            semanticAvailable={settings?.ai.enabled}
+            value={filters}
+            onChange={setFilters}
+            sort={sort ?? DEFAULT_SETTINGS.ui.sort}
+            onSort={(s) =>
+              settings && setSettings({ ...settings, ui: { ...settings.ui, sort: s } })
+            }
+          />
+          {semantic?.fallback && (
+            <p className="mt-2 text-amber-600 text-xs">
+              Semantic search is unavailable (check Settings → AI); showing keyword matches.
+            </p>
+          )}
+          {ordered && (
+            <p className="mt-2 px-2 text-xs text-zinc-500">
+              Later is in your order: drag the handles, or use Move to top and Move to bottom. The
+              sort applies while you search or filter.
+            </p>
+          )}
+          {byDay && (
+            <p className="mt-2 px-2 text-xs text-zinc-500">
+              Queued is grouped by the day you queued each post, the latest first. The sort applies
+              while you search or filter.
+            </p>
+          )}
+        </div>
+        {semanticOn && !semantic && (
           <p className="px-2 py-6 text-center text-sm text-zinc-500">Searching…</p>
         )}
         <BulkBar
@@ -354,17 +351,18 @@ function Feed() {
           onRun={(a) => void runAll(a)}
           onUnghost={() => void unghostAll()}
         />
-        {inbox ? (
-          <ItemList
+        {byDay ? (
+          <QueueList
             selected={selected}
             onSelect={onSelect}
-            items={inboxItems}
-            empty={EMPTY.inbox}
+            items={items}
+            now={now}
             actions={actions}
             note={note}
             onUnghost={(i) => void remove(i)}
             onOpen={(i) => setOpenKey(i.key)}
             onTag={onTag}
+            activeTag={filters.tag}
           />
         ) : ordered ? (
           <LaterList
