@@ -3,6 +3,8 @@
  * validation only (no art), so content scripts and the store stay light.
  */
 
+import { isRecord } from '../util';
+
 /** Ghostify's own drawn glyphs (`src/ui/glyph-art.ts`). */
 export const ART_IDS = [
   'ghost',
@@ -76,13 +78,11 @@ export function isGlyphChar(s: unknown): s is string {
   return true;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
-
 /** A stored glyph made safe to use, else `fallback`; `button` only where `allowButton`. */
 export function normalizeGlyph(v: unknown, fallback: Glyph, allowButton: true): Glyph;
 export function normalizeGlyph(v: unknown, fallback: ButtonGlyph, allowButton?: false): ButtonGlyph;
 export function normalizeGlyph(v: unknown, fallback: Glyph, allowButton = false): Glyph {
-  if (!isObj(v)) return fallback;
+  if (!isRecord(v)) return fallback;
   if (v.kind === 'button') return allowButton ? BUTTON : fallback;
   const color = hex(v.color);
   if (v.kind === 'art' && ART_IDS.includes(v.id as ArtId)) {
