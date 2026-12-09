@@ -20,14 +20,20 @@ export function siteOrigins(site: Site): string[] {
   return h.startsWith('www.') ? [`*://${h}/*`] : [`*://${h}/*`, `*://www.${h}/*`];
 }
 
+let syncing: Promise<unknown> = Promise.resolve();
+
 /**
  * Registers the feed content script for every enabled, user-added site whose host permission is
- * granted, and unregisters the rest. Built-in sites use static manifest content scripts.
+ * granted, and unregisters the rest. Built-in sites use static manifest content scripts. Calls run
+ * one after another, so two quick edits never register the same script id twice.
  */
-export async function syncRegistrations(
-  sites: Site[],
-  api: RegistrationApi = browser,
-): Promise<void> {
+export function syncRegistrations(sites: Site[], api: RegistrationApi = browser): Promise<void> {
+  const run = syncing.then(() => sync(sites, api));
+  syncing = run.catch(() => {});
+  return run;
+}
+
+async function sync(sites: Site[], api: RegistrationApi): Promise<void> {
   const wanted = new Map<string, string[]>();
   for (const s of sites) {
     if (!s.enabled || s.builtin) continue;
