@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.3.0] - 2026-12-09
+### Added
+- A Queue action that hides a post into the new Queued tab; the tray and popup buttons start as Queue, Bookmark, Ghostify, Later, Snooze.
+- Queued groups posts by the day they were queued, latest first; Today always shows and says when nothing was queued today.
+### Removed
+- Inbox and its size setting: Queued takes its place in the popup's tabs.
+
 ## [7.2.0] - 2026-12-07
 ### Added
 - The popup's eye button is a menu of three views of hidden posts, each with an icon and a label: Hidden, Blurred and Showing hidden, which shows them in full with only an undo icon.
@@ -438,7 +445,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.2.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.0...HEAD
+[7.3.0]: https://github.com/SweaDev/ghostify/compare/v7.2.0...v7.3.0
 [7.2.0]: https://github.com/SweaDev/ghostify/compare/v7.1.0...v7.2.0
 [7.1.0]: https://github.com/SweaDev/ghostify/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/SweaDev/ghostify/compare/v6.1.0...v7.0.0
