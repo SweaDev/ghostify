@@ -84,7 +84,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T194
   Done: one `isRecord`, `bareHost`, `safeUrl` and `sleep`; `browser` from `wxt/browser`; tests pass.
 
-- [ ] T196: Field selectors through feedgrab
+- [x] T196: Field selectors through feedgrab
   Refs: specs/PLAN-v8.md L23
   Files: src/grab/session.ts, tests/grab-session.test.ts
   Depends: T193
