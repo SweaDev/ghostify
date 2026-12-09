@@ -117,6 +117,15 @@ describe('mergeItems ranks', () => {
     const bm = item(watch('a', '1'), { createdAt: 2, state: 'bookmark' });
     expect(mergeItems(viewed, bm).state).toBe('bookmark');
   });
+  it('ranks Queued above Later and keeps when it was queued', () => {
+    const later = item(watch('a'), { createdAt: 1, state: 'later', order: 2 });
+    const queued = item(watch('a', '1'), { createdAt: 2, state: 'queued', queuedAt: 7 });
+    const m = mergeItems(later, queued);
+    expect(m).toMatchObject({ state: 'queued', queuedAt: 7 });
+    expect(m.order).toBeUndefined();
+    const snoozed = item(watch('a', '2'), { createdAt: 3, state: 'snoozed', snoozeUntil: 9 });
+    expect(mergeItems(queued, snoozed).queuedAt).toBeUndefined();
+  });
 });
 
 describe('applyRekey', () => {
