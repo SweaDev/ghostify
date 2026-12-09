@@ -160,7 +160,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T206; feedgrab T74 (released in v0.14.x)
   Done: the tarball is installed; no `www.` rewrites; tests pass.
 
-- [ ] T208: Item ids from `itemIdFor`
+- [x] T208: Item ids from `itemIdFor`
   Refs: specs/PLAN-v8.md L37
   Files: src/store/rekey.ts, src/sites/links.ts, tests/rekey.test.tsx
   Depends: T207; feedgrab T75
