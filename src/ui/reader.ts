@@ -1,6 +1,6 @@
 /** Reader view: used by extension pages (dashboard), never by content scripts. */
 
-import type { PageDescription } from 'feedgrab';
+import { MEDIA_KINDS, type PageDescription } from 'feedgrab';
 import { extractArticle } from 'feedgrab/article';
 import { describePage } from 'feedgrab/page';
 import { browser } from 'wxt/browser';
@@ -45,7 +45,7 @@ export function parsePage(html: string, url: string): ParsedPage {
   return article ? { page, article } : { page };
 }
 
-const PLAYABLE = new Set(['video', 'audio', 'pdf']);
+const PLAYABLE = new Set<string>(MEDIA_KINDS);
 
 /**
  * What the item's page adds to the item: its player or file when the item is media without one,
