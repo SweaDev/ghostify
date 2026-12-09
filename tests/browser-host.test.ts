@@ -1,6 +1,6 @@
 import { DeviceUnsupportedError, specFor, specKey } from '@/src/ai/browser/catalog';
 import { gatedFetch } from '@/src/ai/browser/gate';
-import { BrowserHost, type Channel } from '@/src/ai/browser/host';
+import { BrowserHost, type Channel, ready } from '@/src/ai/browser/host';
 import type { HostEnvelope, HostEvent } from '@/src/ai/browser/protocol';
 import { deleteModel, downloadModel, isDownloaded } from '@/src/background/browser-models';
 import { downloadedItem, downloadsItem } from '@/src/store/browser-models';
@@ -148,5 +148,14 @@ describe('downloads', () => {
 
     await deleteModel('Xenova/all-MiniLM-L6-v2', host);
     expect(await isDownloaded(spec)).toBe(false);
+  });
+});
+
+describe('channel readiness', () => {
+  it('closes a channel that never answers', async () => {
+    const close = vi.fn();
+    const ch: Channel = { post() {}, onEvent() {}, onClose() {}, close };
+    await expect(ready(ch, 5)).rejects.toThrow('did not answer');
+    expect(close).toHaveBeenCalledOnce();
   });
 });
