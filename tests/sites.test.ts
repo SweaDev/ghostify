@@ -49,6 +49,15 @@ describe('resolveProfile', () => {
     expect(r?.profile.feeds[0]?.id).toBe('devto-stories-logged-in');
   });
 
+  it('matches the www. host of a bare-host site with its stored profile', () => {
+    const r = resolveProfile(sites, 'https://www.dev.to/latest', doc('logged-out'));
+    expect(r?.view).toBe('loggedOut');
+    expect(r?.profile).toBe(
+      DEVTO_SITE.profiles.find((e) => e.view === 'loggedOut' && e.profile.pathPattern === '/latest')
+        ?.profile,
+    );
+  });
+
   it('ignores article pages', () => {
     expect(resolveProfile(sites, 'https://dev.to/someone/a-post-1abc', doc('logged-out'))).toBe(
       undefined,
