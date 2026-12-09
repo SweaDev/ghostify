@@ -116,7 +116,7 @@ To build it yourself, see [Developing Ghostify](docs/DEVELOPMENT.md).
   rules such as "posts that are mostly self-promotion". Set it up with the [guide](docs/GUIDE.md).
 
 ## Updates
-Latest: [**v7.3.2**](https://github.com/SweaDev/ghostify/tree/v7.3.2) ([release](https://github.com/SweaDev/ghostify/releases/tag/v7.3.2))
+Latest: [**v7.4.0**](https://github.com/SweaDev/ghostify/tree/v7.4.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v7.4.0))
 
 - **Queue** a post and find it in **Queued**, grouped by the day you queued it with Today on top (v7.3).
 - The popup's eye button shows hidden posts **Hidden**, **Blurred** under a veil, or in full (v7.2).
