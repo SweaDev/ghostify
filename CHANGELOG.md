@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.3.1] - 2026-12-09
+### Fixed
+- AI pause follows restores and resets at once, as the pause button does.
+- Regenerate says why a summary can't be made instead of doing nothing; a failed semantic search says why too.
+- Posts Ghostify hid come back when a site is turned off or a single-page site moves to a page Ghostify doesn't cover.
+- A post that should be hidden stays hidden when the background is briefly unavailable.
+- Popping the Grab panel out keeps it docked until its window opens; the popup says why the panel couldn't open.
+- The page card always finishes loading, and recognizes a site's feeds on its www. host.
+- Sites added at the same time, or with similar names (a.b.com and a-b.com), never overwrite each other; settings pages keep changes made elsewhere meanwhile.
+- A full restore leaves no thumbnails of posts it removed; a backup from a newer Ghostify is refused with a message.
+- The Grab panel's Advanced sections remember their state as a preference, in backups, restores and resets.
+- A page can't turn off the veil over hidden posts; only Ghostify's picker does.
+- Old undo entries and unanswered AI page channels no longer pile up.
+
 ## [7.3.0] - 2026-12-09
 ### Added
 - A Queue action that hides a post into the new Queued tab; the tray and popup buttons start as Queue, Bookmark, Ghostify, Later, Snooze.
@@ -445,7 +459,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.1...HEAD
+[7.3.1]: https://github.com/SweaDev/ghostify/compare/v7.3.0...v7.3.1
 [7.3.0]: https://github.com/SweaDev/ghostify/compare/v7.2.0...v7.3.0
 [7.2.0]: https://github.com/SweaDev/ghostify/compare/v7.1.0...v7.2.0
 [7.1.0]: https://github.com/SweaDev/ghostify/compare/v7.0.0...v7.1.0
