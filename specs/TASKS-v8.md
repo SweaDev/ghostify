@@ -78,7 +78,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T193
   Done: the options and popup entrypoints mount a `src/ui` component; nothing under `src/feed` imports the database; tests pass.
 
-- [ ] T195: One helper per job
+- [x] T195: One helper per job
   Refs: specs/PLAN-v8.md L22
   Files: src/util.ts, tests/util.test.ts, the modules that had copies
   Depends: T194
