@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { grabContent, requestAccess } from '../feed/reader';
 import { type ContentRow, db, type GhostItem } from '../store/db';
+import { grabContent, requestAccess } from './reader';
 
 export interface Grab {
   content: ContentRow | undefined;
