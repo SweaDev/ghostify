@@ -11,11 +11,10 @@ import type { TabDef } from './tabs';
 export interface Preferences {
   ui: Settings['ui'];
   page: Settings['page'];
-  actions: Pick<
-    Settings['actions'],
-    'page' | 'tray' | 'siteTrays' | 'inboxSize' | 'longPressMs'
-  > & { list: Pick<TopAction, 'id' | 'label' | 'enabled' | 'glyph'>[] };
-  tabs: Pick<Settings['tabs'], 'popup' | 'inboxGlyph'> & {
+  actions: Pick<Settings['actions'], 'page' | 'tray' | 'siteTrays' | 'longPressMs'> & {
+    list: Pick<TopAction, 'id' | 'label' | 'enabled' | 'glyph'>[];
+  };
+  tabs: Pick<Settings['tabs'], 'popup'> & {
     list: Pick<TabDef, 'id' | 'label' | 'glyph'>[];
   };
 }
@@ -23,8 +22,8 @@ export interface Preferences {
 /** Storage keys that are preferences (a subset of `SETTINGS_KEYS`). */
 export const PREFERENCE_KEYS = ['local:grabDock', 'local:showHidden'] as const;
 
-const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'inboxSize', 'longPressMs'] as const;
-const TAB_FIELDS = ['popup', 'inboxGlyph'] as const;
+const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'longPressMs'] as const;
+const TAB_FIELDS = ['popup'] as const;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -41,13 +40,11 @@ export function pickPreferences(s: Settings): Preferences {
       page: a.page,
       tray: a.tray,
       siteTrays: a.siteTrays,
-      inboxSize: a.inboxSize,
       longPressMs: a.longPressMs,
       list: a.list.map(({ id, label, enabled, glyph }) => ({ id, label, enabled, glyph })),
     },
     tabs: {
       popup: t.popup,
-      inboxGlyph: t.inboxGlyph,
       list: t.list.map(({ id, label, glyph }) => ({ id, label, glyph })),
     },
   };
