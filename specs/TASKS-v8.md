@@ -40,7 +40,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: colliding ids get a suffix; concurrent `sync` calls run one after another; writes re-read first; tests pass.
 
-- [ ] T189: No leaks or silent failures
+- [x] T189: No leaks or silent failures
   Refs: specs/PLAN-v8.md L14-15
   Files: src/ai/browser/host.ts, src/actions/run.ts, entrypoints/background.ts, src/ui/CurrentSite.tsx, src/ui/Dashboard.tsx, tests/actions-run.test.ts
   Depends: T184
