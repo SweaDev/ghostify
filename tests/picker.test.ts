@@ -27,6 +27,18 @@ describe('picker merge', () => {
     expect(s.profiles[0]?.profile.hostname).toBe('news.example');
   });
 
+  it('gives a new site an id no other site has', () => {
+    const first = mergePicked([], 'a.b.com', 'A', {
+      profile: profile('a.b.com', '/'),
+      view: 'any',
+    });
+    const second = mergePicked([first], 'a-b.com', 'B', {
+      profile: profile('a-b.com', '/'),
+      view: 'any',
+    });
+    expect([first.id, second.id]).toEqual(['a-b-com', 'a-b-com-2']);
+  });
+
   it('replaces same view + path and keeps others, enabling the site', () => {
     const site = { ...DEVTO_SITE, enabled: false };
     const merged = mergePicked([site], 'dev.to', 'DEV', {
@@ -103,7 +115,7 @@ describe('addSite handler', () => {
   it('opens the panel window only for the tab that holds the token', async () => {
     const create = vi.spyOn(fakeBrowser.windows, 'create').mockResolvedValue({} as never);
     await fakeBrowser.storage.session.set({ 'grab:7': 'secret' });
-    await handlers.openGrabWindow({ token: 'wrong', tabId: 7 });
+    await expect(handlers.openGrabWindow({ token: 'wrong', tabId: 7 })).rejects.toThrow();
     expect(create).not.toHaveBeenCalled();
     await handlers.openGrabWindow({ token: 'secret', tabId: 7 });
     expect(create).toHaveBeenCalledWith(
