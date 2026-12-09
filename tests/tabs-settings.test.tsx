@@ -3,7 +3,7 @@ import { db } from '@/src/store/db';
 import { art, BUTTON } from '@/src/store/glyph';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
-import { INBOX, MAX_TABS, newTab } from '@/src/store/tabs';
+import { MAX_TABS, newTab } from '@/src/store/tabs';
 import { glyphSvg } from '@/src/ui/button-look';
 import { TabsSettings } from '@/src/ui/TabsSettings';
 
@@ -17,24 +17,24 @@ const preview = () =>
   [...popup().getByRole('img', { name: 'Popup tabs preview' }).children].map((c) => c.textContent);
 
 describe('Settings → Tabs', () => {
-  it('orders the popup’s tabs, Inbox too, three and More', async () => {
+  it('orders the popup’s tabs, Queued too, three and More', async () => {
     render(<TabsSettings />);
     await screen.findByText('Popup tabs');
-    expect(preview()).toEqual(['Inbox', 'Bookmarked', 'Ghostified', 'More']);
+    expect(preview()).toEqual(['Queued', 'Bookmarked', 'Ghostified', 'More']);
     expect(popup().getByText('In More')).toBeTruthy();
-    await click(popup().getByLabelText('Move Inbox down'));
+    await click(popup().getByLabelText('Move Queued down'));
     await vi.waitFor(async () =>
-      expect((await saved()).popup).toEqual(['bookmark', INBOX, 'ghost', 'later', 'snoozed']),
+      expect((await saved()).popup).toEqual(['bookmark', 'queued', 'ghost', 'later', 'snoozed']),
     );
-    expect(preview()).toEqual(['Bookmarked', 'Inbox', 'Ghostified', 'More']);
-    // Inbox can be turned off too; Viewed added.
-    await click(popup().getByLabelText('Remove Inbox from the popup'));
+    expect(preview()).toEqual(['Bookmarked', 'Queued', 'Ghostified', 'More']);
+    // Queued can be turned off too; Viewed added.
+    await click(popup().getByLabelText('Remove Queued from the popup'));
     const add = popup().getByLabelText('Add to the popup');
     expect(
       within(add)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Add to the popup…', 'Inbox', 'Viewed']);
+    ).toEqual(['Add to the popup…', 'Queued', 'Viewed']);
     fireEvent.change(add, { target: { value: 'viewed' } });
     await vi.waitFor(async () =>
       expect((await saved()).popup).toEqual(['bookmark', 'ghost', 'later', 'snoozed', 'viewed']),
@@ -50,13 +50,12 @@ describe('Settings → Tabs', () => {
     render(<TabsSettings />);
     await screen.findByText('Popup tabs');
     const tabs = within(screen.getByRole('region', { name: 'Tabs' }));
-    expect(tabs.getByText('Inbox')).toBeTruthy();
-    expect(tabs.queryByLabelText('Name of Inbox')).toBeNull();
+    expect(tabs.queryByText(/Inbox/)).toBeNull();
     fireEvent.change(tabs.getByLabelText('Name of Bookmarked'), {
       target: { value: 'Keep forever and ever' },
     });
     await vi.waitFor(async () =>
-      expect((await saved()).list[0]).toMatchObject({
+      expect((await saved()).list[1]).toMatchObject({
         id: 'bookmark',
         label: 'Keep forever and ever',
       }),
@@ -64,7 +63,7 @@ describe('Settings → Tabs', () => {
     expect(preview()[1]).toBe('Keep fore…');
     expect(popup().getByTitle('Keep forever and ever')).toBeTruthy();
     await click(tabs.getByLabelText("Reset Bookmarked's name"));
-    await vi.waitFor(async () => expect((await saved()).list[0]?.label).toBe('Bookmarked'));
+    await vi.waitFor(async () => expect((await saved()).list[1]?.label).toBe('Bookmarked'));
   });
 
   it('makes a tab of your own, named, in the popup too', async () => {
@@ -118,7 +117,7 @@ describe('Settings → Tabs', () => {
       within(to)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Bookmarked', 'Ghostified', 'Later', 'Viewed']);
+    ).toEqual(['Queued', 'Bookmarked', 'Ghostified', 'Later', 'Viewed']);
     expect((to as HTMLSelectElement).value).toBe('ghost');
     fireEvent.change(to, { target: { value: 'bookmark' } });
     await click(confirm.getByRole('button', { name: 'Delete tab' }));
@@ -137,17 +136,19 @@ describe('Settings → Tabs', () => {
     await vi.waitFor(() => expect(screen.getByDisplayValue(`T${MAX_TABS - 1}`)).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'New tab' })).toBeNull();
   });
-  it('picks each tab’s glyph, Inbox’s too', async () => {
+  it('picks each tab’s glyph, Queued’s too', async () => {
     render(<TabsSettings />);
-    const inbox = await screen.findByLabelText('Inbox glyph: Inbox');
-    await click(inbox);
+    const queued = await screen.findByLabelText('Queued glyph: Queue');
+    await click(queued);
     await click(screen.getByRole('button', { name: 'Star' }));
-    await vi.waitFor(async () => expect((await saved()).inboxGlyph).toEqual(art('star')));
+    await vi.waitFor(async () =>
+      expect((await saved()).list.find((t) => t.id === 'queued')?.glyph).toEqual(art('star')),
+    );
     await click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByLabelText('Ghostified glyph: Same as ghost button')).toBeTruthy();
-    // The popup preview shows the new Inbox glyph.
-    const inboxSlot = popup().getByRole('img', { name: 'Popup tabs preview' }).children[0];
-    expect(inboxSlot?.querySelector('.glyph svg')?.innerHTML).toBe(
+    // The popup preview shows the new Queued glyph.
+    const queuedSlot = popup().getByRole('img', { name: 'Popup tabs preview' }).children[0];
+    expect(queuedSlot?.querySelector('.glyph svg')?.innerHTML).toBe(
       document
         .createRange()
         .createContextualFragment(glyphSvg(art('star')))
