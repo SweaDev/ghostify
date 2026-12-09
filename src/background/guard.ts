@@ -5,6 +5,7 @@ import {
   MEDIA_KINDS,
   type MediaInfo,
 } from 'feedgrab';
+import { parseLlmRequest } from 'feedgrab/llm';
 import { browser } from 'wxt/browser';
 import type { ProtocolMap } from '../messaging';
 import type { GhostDraft, PageRole } from '../store/db';
@@ -172,6 +173,14 @@ export function guard<K extends keyof ProtocolMap>(
       (k): k is string => typeof k === 'string' && k.length <= MAX.id + 254,
     );
     clean = { ...(data as object), draft: cleanDraft(d.draft), keys: keys.slice(0, MAX.ids) };
+  }
+  // An AI request reaches a model only in the shape feedgrab sends (pages could send anything).
+  if (type === 'llm') {
+    try {
+      clean = { req: parseLlmRequest((data as { req?: unknown }).req) };
+    } catch {
+      deny('malformed AI request');
+    }
   }
   if (!isContentScript(sender, extBase)) return clean as never;
   if (!CONTENT_MESSAGES.has(type)) deny(`${type} is not allowed from web pages`);
