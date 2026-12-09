@@ -64,7 +64,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T191
   Done: open sections live in `local:grabAdvanced`; preference and settings backups, restores and resets cover it; tests pass.
 
-- [ ] T193: Docs and version 7.3.1
+- [x] T193: Docs and version 7.3.1
   Refs: specs/PLAN-v8.md L46
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T183-T192
