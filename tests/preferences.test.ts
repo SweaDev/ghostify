@@ -121,3 +121,12 @@ describe('preferences', () => {
     expect(reset.tabs.popup).toEqual(DEFAULT_SETTINGS.tabs.popup);
   });
 });
+
+describe('preference storage keys', () => {
+  it('cover the Grab panel and are all in settings backups', async () => {
+    const { PREFERENCE_KEYS } = await import('@/src/store/preferences');
+    const { SETTINGS_KEYS } = await import('@/src/store/backup');
+    expect(PREFERENCE_KEYS).toContain('local:grabAdvanced');
+    for (const k of PREFERENCE_KEYS) expect(SETTINGS_KEYS).toContain(k);
+  });
+});
