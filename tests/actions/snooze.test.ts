@@ -12,6 +12,14 @@ describe('snooze', () => {
     expect(ctx.item.snoozeEnd).toBeUndefined();
   });
 
+  it('takes a queued item out of Queued', async () => {
+    const ctx = await makeCtx({ now: 1000 });
+    await ctx.patch({ state: 'queued', queuedAt: 900 });
+    await run(snooze, ctx);
+    expect(ctx.item.state).toBe('snoozed');
+    expect(ctx.item.queuedAt).toBeUndefined();
+  });
+
   it('takes its days option, clamped', async () => {
     const ctx = await makeCtx({ now: 0 });
     await run(snooze, ctx, { days: 0.5 });
