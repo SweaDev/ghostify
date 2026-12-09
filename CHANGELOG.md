@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.4.0] - 2026-12-09
+### Added
+- `bun run screenshots` takes the README pictures from a demo feed, for the feed, popup, Queued, a post in the dark theme and Appearance.
+- Docs: a feature tour, a guide to AI setup and known limits, and a developer page with every command, the release steps, the specs and the permissions.
+### Changed
+- A short README with today's pictures, install, a quick start, privacy and AI, and only the updates that still matter.
+- `AGENTS.md` lists every script, the commit prefixes, the tag name and the README's shape, in step with feedgrab's.
+### Removed
+- The DEV challenge post; its pictures stay for the published article.
+
 ## [7.3.2] - 2026-12-09
 ### Changed
 - Snapshots leave out the AI activity log and the decision cache, so they stay small; restoring one keeps the current ones.
@@ -468,7 +478,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.3.2...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.4.0...HEAD
+[7.4.0]: https://github.com/SweaDev/ghostify/compare/v7.3.2...v7.4.0
 [7.3.2]: https://github.com/SweaDev/ghostify/compare/v7.3.1...v7.3.2
 [7.3.1]: https://github.com/SweaDev/ghostify/compare/v7.3.0...v7.3.1
 [7.3.0]: https://github.com/SweaDev/ghostify/compare/v7.2.0...v7.3.0
