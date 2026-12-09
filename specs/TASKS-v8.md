@@ -72,7 +72,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 41: Tidy (v7.3.2)
 
-- [ ] T194: Entrypoints only mount; the reader leaves the feed folder
+- [x] T194: Entrypoints only mount; the reader leaves the feed folder
   Refs: specs/SPEC-v8.md L18; specs/PLAN-v8.md L21
   Files: src/ui/SettingsApp.tsx, src/ui/PopupApp.tsx, entrypoints/options/App.tsx, entrypoints/popup/App.tsx, src/ui/reader.ts, src/feed/reader.ts, importers and tests
   Depends: T193
