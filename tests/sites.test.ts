@@ -1,7 +1,7 @@
 import { DEVTO_SITE, LEGACY_DEVTO_INDICATOR } from '@/src/sites/defaults';
 import { detectView, pageKey, resolveProfile } from '@/src/sites/model';
 import { ensureDefaultSites, getSites, saveSite } from '@/src/sites/registry';
-import { DEFAULT_SETTINGS, getSettings } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, getSettings, mergeSettings } from '@/src/store/settings';
 
 function doc(status: 'logged-in' | 'logged-out'): Document {
   const d = document.implementation.createHTMLDocument('t');
@@ -69,6 +69,27 @@ describe('sites storage', () => {
     await saveSite({ ...DEVTO_SITE, id: 'x', hostname: 'x.test', builtin: false });
     await ensureDefaultSites();
     expect((await getSites()).map((s) => s.id)).toEqual(['devto', 'x']);
+  });
+});
+
+describe('concurrent writes', () => {
+  it('keeps every site saved at the same time', async () => {
+    await ensureDefaultSites();
+    await Promise.all(
+      ['x', 'y', 'z'].map((id) =>
+        saveSite({ ...DEVTO_SITE, id, hostname: `${id}.test`, builtin: false }),
+      ),
+    );
+    expect((await getSites()).map((s) => s.id)).toEqual(['devto', 'x', 'y', 'z']);
+  });
+
+  it('a settings page saves only what it changed over newer settings', () => {
+    const base = DEFAULT_SETTINGS;
+    const latest = { ...base, ai: { ...base.ai, enabled: !base.ai.enabled } };
+    const next = { ...base, tabs: { ...base.tabs, popup: [...base.tabs.popup].reverse() } };
+    const merged = mergeSettings(base, next, latest);
+    expect(merged.ai.enabled).toBe(latest.ai.enabled);
+    expect(merged.tabs).toEqual(next.tabs);
   });
 });
 
