@@ -30,19 +30,19 @@ afterEach(cleanup);
 
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 const click = (el: HTMLElement) => act(async () => void fireEvent.click(el));
-/** The page opens on Inbox; most tests work on Ghostified. */
+/** The page opens on Queued; most tests work on Ghostified. */
 const openGhostified = async () => {
   render(<Dashboard />);
   await click(await screen.findByRole('tab', { name: /Ghostified/ }));
 };
 
 describe('dashboard', () => {
-  it('opens on Inbox, with the tab order and names of the popup', async () => {
+  it('opens on Queued, with the tab order and names of the popup', async () => {
     render(<Dashboard />);
-    await screen.findByText('Inbox zero');
+    await screen.findByText(/Nothing queued today/);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent?.replace(/\d+$/, ''))).toEqual([
-      'Inbox',
+      'Queued',
       'Bookmarked',
       'Ghostified',
       'Later',
@@ -65,7 +65,7 @@ describe('dashboard', () => {
       expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\d+$/, ''))).toEqual([
         'Read later',
         'Ghostified',
-        'Inbox',
+        'Queued',
         'Bookmarked',
         'Snoozed',
         'Viewed',
@@ -134,7 +134,63 @@ describe('dashboard', () => {
   });
 });
 
-describe('dashboard Inbox and Later', () => {
+describe('dashboard Queued', () => {
+  const DAY = 86_400_000;
+  const queue = async (id: string, at: number) => {
+    const { setState } = await import('@/src/store/items');
+    await ghostify(draft(id), 1);
+    await setState(`dev.to:${id}`, 'queued', undefined, at);
+  };
+  const day = (name: string) => within(screen.getByRole('region', { name }));
+
+  it('groups Queued by day, the latest first, and always shows Today', async () => {
+    const now = Date.now();
+    const old = new Date(2025, 0, 15, 12).getTime();
+    await queue('y', now - DAY);
+    await queue('o1', old);
+    await queue('o2', old + 60_000);
+    render(<Dashboard />);
+    await screen.findByText('Post y');
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Today',
+      'Yesterday',
+      'Wed, Jan 15, 2025',
+    ]);
+    expect(day('Today').getByText('Nothing queued today.')).toBeTruthy();
+    expect(day('Yesterday').getByText('Post y')).toBeTruthy();
+    const titles = day('Wed, Jan 15, 2025')
+      .getAllByRole('article')
+      .map((a) => a.querySelector('.min-w-0 > :first-child')?.textContent);
+    expect(titles).toEqual(['Post o2', 'Post o1']);
+    expect(tab(/Queued/).textContent).toContain('3');
+  });
+
+  it('queues a post from another tab under Today, and Queue is not offered again there', async () => {
+    await ghostify(draft('a'));
+    await openGhostified();
+    const card = (await screen.findByText('Post a')).closest('article') as HTMLElement;
+    await click(within(card).getByLabelText('Queue'));
+    await vi.waitFor(() => expect(tab(/Queued/).textContent).toContain('1'));
+    await click(tab(/Queued/));
+    await vi.waitFor(() => expect(day('Today').getByText('Post a')).toBeTruthy());
+    expect(screen.queryByText(/Nothing queued today/)).toBeNull();
+    expect(day('Today').queryByLabelText('Queue')).toBeNull();
+    expect((await db.items.get('dev.to:a'))?.queuedAt).toBeGreaterThan(0);
+  });
+
+  it('shows matches without days while searching', async () => {
+    await queue('apple', Date.now());
+    await queue('kiwi', Date.now());
+    render(<Dashboard />);
+    await screen.findByText('Post apple');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'kiwi' } });
+    await vi.waitFor(() => expect(screen.queryByText('Post apple')).toBeNull());
+    expect(screen.getByText('Post kiwi')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Today' })).toBeNull();
+  });
+});
+
+describe('dashboard Later', () => {
   const later = async (n: number) => {
     const { setState } = await import('@/src/store/items');
     for (let i = 0; i < n; i++) {
@@ -146,23 +202,6 @@ describe('dashboard Inbox and Later', () => {
     screen
       .getAllByRole('article')
       .map((a) => a.querySelector('.min-w-0 > :first-child')?.textContent);
-
-  it('shows the first Later items in Inbox and the next one after acting', async () => {
-    await later(6);
-    render(<Dashboard />);
-    await click(tab(/Inbox/));
-    await screen.findByText('Post l4');
-    expect(tab(/Inbox/).textContent).toContain('5');
-    expect(screen.queryByText('Post l5')).toBeNull();
-    const card = screen.getByText('Post l0').closest('article') as HTMLElement;
-    // Later is offered in Inbox: it sends the item to the end of Later.
-    await click(within(card).getByLabelText('Later'));
-    await screen.findByText('Post l5');
-    expect(screen.queryByText('Post l0')).toBeNull();
-    const next = screen.getByText('Post l1').closest('article') as HTMLElement;
-    await click(within(next).getByLabelText('Bookmark'));
-    await vi.waitFor(() => expect(screen.getByText('Post l0')).toBeTruthy());
-  });
 
   it('keeps Later in its own order and moves items to the top or bottom', async () => {
     await later(3);
