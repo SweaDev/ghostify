@@ -16,6 +16,7 @@ export function ItemList(props: {
   page?: number;
   selected?: Set<string>;
   onSelect?: ItemCardProps['onSelect'];
+  compact?: boolean;
 }) {
   const page = props.page ?? 50;
   const [limit, setLimit] = useState(page);
@@ -29,6 +30,7 @@ export function ItemList(props: {
         <li key={item.key}>
           <ItemCard
             item={item}
+            compact={props.compact}
             actions={props.actions?.(item)}
             note={props.note?.(item)}
             onUnghost={props.onUnghost}
