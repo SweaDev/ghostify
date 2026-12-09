@@ -28,7 +28,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: the dock hides only after the window opened; a stale token rejects; tests pass.
 
-- [ ] T187: The page card always loads, also on www. hosts
+- [x] T187: The page card always loads, also on www. hosts
   Refs: specs/SPEC-v8.md L11; specs/PLAN-v8.md L12
   Files: src/ui/page-draft.ts, src/ui/useCurrentPage.ts, tests/page-draft.test.ts
   Depends: none
