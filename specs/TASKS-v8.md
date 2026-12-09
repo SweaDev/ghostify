@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: setting `aiPaused` from elsewhere pauses or resumes the queue; no `isPaused`; tests pass.
 
-- [ ] T184: Regenerate says why
+- [x] T184: Regenerate says why
   Refs: specs/SPEC-v8.md L7; specs/PLAN-v8.md L9
   Files: src/background/handlers.ts, src/ui/Dashboard.tsx, tests/handlers.test.ts
   Depends: none
