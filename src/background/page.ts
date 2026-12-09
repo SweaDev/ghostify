@@ -1,10 +1,10 @@
 import type { ActionServices } from '../actions/define';
 import { type ActionResult, runAction } from '../actions/run';
-import type { Readable } from '../feed/reader';
 import { actionById } from '../store/actions';
 import { type ContentRow, db, type GhostDraft } from '../store/db';
 import { itemKey } from '../store/items';
 import type { Settings } from '../store/settings';
+import type { Readable } from '../ui/reader';
 
 /** What the popup sends to run an action on the open page. */
 export interface SavePageRequest {
