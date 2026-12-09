@@ -58,7 +58,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: a full restore removes orphan thumbs; a backup with a newer `dbVersion` is refused; tests pass.
 
-- [ ] T192: The Grab panel's Advanced sections are a preference
+- [x] T192: The Grab panel's Advanced sections are a preference
   Refs: specs/SPEC-v8.md L14; specs/PLAN-v8.md L18
   Files: src/store/preferences.ts, src/store/backup.ts, src/ui/grab/bits.tsx, tests/preferences.test.ts, tests/backup.test.ts, tests/reset.test.ts
   Depends: T191
