@@ -6,13 +6,14 @@ import { syncRegistrations } from '@/src/sites/registration';
 import { ensureDefaultSites, getSites, sitesItem } from '@/src/sites/registry';
 
 export default defineBackground(() => {
+  const warn = (what: string) => (e: unknown) => console.warn(`[ghostify] ${what}`, e);
   void initQueue();
   registerHandlers();
-  void initSnooze();
-  void initIndexer();
+  void initSnooze().catch(warn('snooze'));
+  void initIndexer().catch(warn('indexer'));
 
-  const sync = () => void getSites().then(syncRegistrations).catch(console.warn);
-  const init = () => void ensureDefaultSites().then(sync);
+  const sync = () => void getSites().then(syncRegistrations).catch(warn('site scripts'));
+  const init = () => void ensureDefaultSites().then(sync, warn('default sites'));
   browser.runtime.onInstalled.addListener(init);
   browser.runtime.onStartup.addListener(init);
   sitesItem.watch(sync);
