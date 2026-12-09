@@ -184,7 +184,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T207; feedgrab T78
   Done: content-script bundles have no AI SDK; the plugin is gone; builds pass.
 
-- [ ] T212: Providers and errors from feedgrab
+- [x] T212: Providers and errors from feedgrab
   Refs: specs/PLAN-v8.md L41
   Files: src/ai/models.ts, src/background/handlers.ts
   Depends: T207
