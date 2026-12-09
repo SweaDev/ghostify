@@ -134,7 +134,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T201
   Done: `bun run screenshots` writes the feed, popup, Queued, detail (dark) and appearance pictures; checked by eye.
 
-- [ ] T204: A README that invites, with docs/
+- [x] T204: A README that invites, with docs/
   Refs: specs/SPEC-v8.md L24-25; specs/PLAN-v8.md L32
   Files: README.md, docs/FEATURES.md, docs/GUIDE.md, docs/DEVELOPMENT.md
   Depends: T202, T203
