@@ -3,7 +3,7 @@ import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
 import type { View } from '../sites/model';
 
 /** The built-in lists. */
-export type BuiltinState = 'ghost' | 'bookmark' | 'later' | 'snoozed' | 'viewed';
+export type BuiltinState = 'queued' | 'ghost' | 'bookmark' | 'later' | 'snoozed' | 'viewed';
 /** The list an item is in: a built-in one, or a tab of the user's own (`tab-…`). */
 export type ItemState = BuiltinState | `tab-${string}`;
 
@@ -11,6 +11,7 @@ export type ItemState = BuiltinState | `tab-${string}`;
 export type PageRole = 'item' | 'feed' | 'page';
 
 export const ITEM_STATES: readonly BuiltinState[] = [
+  'queued',
   'ghost',
   'bookmark',
   'later',
@@ -59,6 +60,8 @@ export interface GhostItem {
   index?: 1;
   /** Position in Later, ascending. */
   order?: number;
+  /** When it was added to Queued (Queued groups its items by this day). */
+  queuedAt?: number;
   auto?: { ruleId: string; criteria: string; confidence: number };
   summary?: string;
   tags?: string[];
