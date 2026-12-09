@@ -35,15 +35,15 @@ export function useItemActions(toast: ReturnType<typeof useToast>, topActions: T
       toast.show(`${action.label} failed: ${(e as Error).message}`);
     }
   };
-  /** The card's action buttons; `all` offers the item's own action too (Inbox). */
-  const actions = (item: GhostItem, all = false) => (
+  /** The card's action buttons. */
+  const actions = (item: GhostItem) => (
     <>
       {item.auto && (
         <IconButton label="Not this (keep it on the site)" onClick={() => void rescue(item.key)}>
           <Undo2 className="size-4" />
         </IconButton>
       )}
-      <ActionMenu item={item} actions={topActions} all={all} onRun={(i, a) => void run(i, a)} />
+      <ActionMenu item={item} actions={topActions} onRun={(i, a) => void run(i, a)} />
       <SnoozeMenu onSnooze={(until) => void setState(item.key, 'snoozed', until)} />
       {item.url && (
         <IconButton label="Open original" onClick={() => openUrl(item.url as string, 'tab')}>
