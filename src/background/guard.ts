@@ -1,4 +1,10 @@
-import type { ContentKind, ImageInfo, MediaInfo } from 'feedgrab';
+import {
+  CONTENT_KINDS,
+  type ContentKind,
+  type ImageInfo,
+  MEDIA_KINDS,
+  type MediaInfo,
+} from 'feedgrab';
 import { browser } from 'wxt/browser';
 import type { ProtocolMap } from '../messaging';
 import type { GhostDraft, PageRole } from '../store/db';
@@ -35,9 +41,9 @@ const MAX = {
   html: 20_000,
   short: 60,
 };
-const KINDS = new Set<ContentKind>(['post', 'image', 'video', 'audio', 'pdf']);
+const KINDS = new Set<ContentKind>(CONTENT_KINDS);
 const PAGE_ROLES = new Set<PageRole>(['item', 'feed', 'page']);
-const MEDIA_KINDS = new Set<MediaInfo['kind']>(['video', 'audio', 'pdf']);
+const PLAYABLE = new Set<MediaInfo['kind']>(MEDIA_KINDS);
 
 /** A content script: it runs in a tab and its URL is the page's, not an extension page. */
 export function isContentScript(sender: Sender, extBase = browser.runtime.getURL('/')): boolean {
@@ -77,7 +83,7 @@ function cleanImages(list: unknown): ImageInfo[] | undefined {
 
 function cleanMedia(m: unknown): MediaInfo | undefined {
   const v = m as Partial<MediaInfo> | undefined;
-  if (!v || !MEDIA_KINDS.has(v.kind as MediaInfo['kind'])) return undefined;
+  if (!v || !PLAYABLE.has(v.kind as MediaInfo['kind'])) return undefined;
   const out: MediaInfo = { kind: v.kind as MediaInfo['kind'] };
   for (const k of ['url', 'embedUrl', 'poster'] as const) {
     const u = safeUrl(v[k]);
