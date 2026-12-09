@@ -1,3 +1,4 @@
+import { isRecord } from '../util';
 import type { ItemState } from './db';
 import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 import type { Settings } from './settings';
@@ -42,10 +43,8 @@ export const DEFAULT_TABS: TabSettings = {
   popup: ['queued', 'bookmark', 'ghost', 'later', 'snoozed'],
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
-
 function normalizeTab(v: unknown): TabDef | undefined {
-  if (!isObj(v)) return undefined;
+  if (!isRecord(v)) return undefined;
   const builtin = BUILTIN_TABS.find((b) => b.id === v.id);
   if (!builtin && !isCustom(v.id)) return undefined;
   // Kept as typed (a trailing space may be the next word); a blank one gets a name.
@@ -62,7 +61,7 @@ function normalizeTab(v: unknown): TabDef | undefined {
  * known tabs. Inbox (before 7.3) becomes Queued.
  */
 export function normalizeTabs(v: unknown): TabSettings {
-  const s = isObj(v) ? v : {};
+  const s = isRecord(v) ? v : {};
   const seen = new Set<string>();
   let custom = 0;
   const list = (Array.isArray(s.list) ? s.list : [])
