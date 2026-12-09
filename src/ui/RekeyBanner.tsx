@@ -5,6 +5,7 @@ import type { Site } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { createBackup } from '../store/backup';
 import { applyRekey, pendingRekeys } from '../store/rekey';
+import { bareHost } from '../util';
 import { downloadBackup } from './BackupSettings';
 import { btn, btnPrimary, btnQuiet } from './kit';
 
@@ -30,7 +31,7 @@ export function RekeyBanner({ onDone }: { onDone(message: string): void }) {
   if (!pending?.size || later) return null;
   const moves = [...pending.values()].flat();
   const n = moves.length;
-  const hosts = [...pending.keys()].map((h) => h.replace(/^www\./, '')).join(', ');
+  const hosts = [...pending.keys()].map(bareHost).join(', ');
   const update = async () => {
     setBusy(true);
     try {
