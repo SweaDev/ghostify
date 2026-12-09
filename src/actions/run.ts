@@ -43,6 +43,15 @@ const UNDO_MS = 60_000;
 /** The item before its last action (null: it was new), for Undo. Lost when the worker sleeps. */
 const undos = new Map<string, { before: Snapshot | null; at: number }>();
 
+/** Records what Undo brings back, dropping undos too old to run. */
+function remember(key: string, before: Snapshot | null, now: number) {
+  for (const [k, u] of undos) if (now - u.at > UNDO_MS) undos.delete(k);
+  undos.set(key, { before, at: now });
+}
+
+/** How many undos are kept (for tests). */
+export const undoCount = () => undos.size;
+
 const log = (e: unknown) => console.warn('[ghostify:actions]', e);
 
 /** The atomic actions of a step list that exist; unknown ids are skipped. */
@@ -70,7 +79,7 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
   const before = existing ? ((await snapshot(key)) ?? null) : null;
   const atoms = resolve(action.steps.map((s) => s.atomic));
   const hides = atoms.some((a) => a?.hides);
-  undos.set(key, { before, at: now });
+  remember(key, before, now);
 
   if (existing && !hides && existing.pin === action.id) {
     await unghost(key);
@@ -103,7 +112,7 @@ export async function runAction(o: RunOptions): Promise<ActionResult> {
 /** Unghostifies an item (out of its list, a plain post again), so `undoAction` can put it back. */
 export async function unghostItem(key: string, now = Date.now()): Promise<void> {
   const before = (await snapshot(key)) ?? null;
-  if (before) undos.set(key, { before, at: now });
+  if (before) remember(key, before, now);
   await unghost(key);
 }
 
