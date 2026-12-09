@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-09
+### Changed
+- Built on feedgrab 0.14.2: its www. host match, item ids, content kinds, provider names, overlay attribute and model providers replace Ghostify's copies.
+- Content scripts leave out the AI SDK through feedgrab's own proxy-only build.
+### Removed
+- The build plugin that stubbed feedgrab's model runner.
+### Security
+- AI requests from web pages reach a model only in the shape feedgrab sends; anything else is refused.
+
 ## [7.4.1] - 2026-12-09
 ### Changed
 - The release workflow uses Node 24 actions (checkout and setup-node v7), so GitHub no longer warns that Node 20 is deprecated.
@@ -482,7 +491,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v7.4.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v8.0.0...HEAD
+[8.0.0]: https://github.com/SweaDev/ghostify/compare/v7.4.1...v8.0.0
 [7.4.1]: https://github.com/SweaDev/ghostify/compare/v7.4.0...v7.4.1
 [7.4.0]: https://github.com/SweaDev/ghostify/compare/v7.3.2...v7.4.0
 [7.3.2]: https://github.com/SweaDev/ghostify/compare/v7.3.1...v7.3.2
