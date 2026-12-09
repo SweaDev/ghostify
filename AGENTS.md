@@ -39,7 +39,7 @@ Never insert or delete lines in a spec or plan once its tasks file exists (task 
 Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19 via `@wxt-dev/module-react`, Tailwind v4, Dexie, `@webext-core/messaging`, feedgrab from its release tarball (not on npm), AI SDK v7. Tests: Vitest with `wxt/testing` (`WxtVitest`, `fakeBrowser`), happy-dom, fake-indexeddb. Lint/format: Biome.
 
 ## Environment
-`scripts/setup-env.sh` sets up a machine for both repos. It is idempotent, so run it in any new or existing VM, container or computer. It installs the tools and Bun, finds or clones `../feedgrab`, runs `bun install`, takes the git name and email from git config (in agent environments where that is unset or an agent identity, from `GIT_AUTHOR_*`/`GIT_COMMITTER_*`), or asks, and asks whether to create an SSH signing key or use an existing one. Then it prints the public key to add on GitHub as both a **Signing key** (Verified commits and tags) and an **Authentication key** (push over SSH). It clones the sibling repo over SSH (`git@github.com:SweaDev/<repo>.git`); HTTPS remotes can't push with that key. For agents, pass `--key new|skip|<path>` and `--yes` after asking the user for their key choice; the name and email default to git config, else `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, so pass `--name` and `--email` only when none of these holds the user's identity, after asking the user. Never hardcode anyone's identity or keys. The same script is in feedgrab; keep the two copies identical.
+`scripts/setup-env.sh` sets up a machine for both repos. It is idempotent, so run it in any new or existing VM, container or computer. It installs the tools and Bun, finds or clones `../feedgrab`, runs `bun install`, takes the git name and email from git config (in agent environments where that is unset or an agent identity, from `GIT_AUTHOR_*`/`GIT_COMMITTER_*`), or asks, and asks whether to create an SSH signing key or use an existing one. Then it prints the public key to add on GitHub as both a **Signing key** (Verified commits and tags) and an **Authentication key** (push over SSH). It clones the sibling repo over SSH (`git@github.com:SweaDev/<repo>.git`); HTTPS remotes can't push with that key. `--playwright` also installs the Playwright browsers for feedgrab's e2e tests (Ghostify's `bun run screenshots` needs only Chromium: `bunx playwright install chromium`, or `CHROMIUM_PATH`). For agents, pass `--key new|skip|<path>` and `--yes` after asking the user for their key choice; the name and email default to git config, else `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, so pass `--name` and `--email` only when none of these holds the user's identity, after asking the user. Never hardcode anyone's identity or keys. The same script is in feedgrab; keep the two copies identical.
 
 ## Commands
 - `bun install` — install
@@ -47,11 +47,15 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - `bun run build` / `bun run build:firefox` — production build (`.output/`)
 - `bun run build:newtab` / `bun run build:newtab:firefox` — new-tab flavor
 - `bun run zip` / `bun run zip:firefox` — release zips (Firefox also makes a sources zip)
+- `bun run zip:newtab` / `bun run zip:newtab:firefox` — release zips of the new-tab flavor
 - `bun run test` — Vitest
 - `bun run lint` / `bun run format` — Biome
 - `bun run typecheck` — `wxt prepare && tsc --noEmit`
 - `bun run check:env` — Node and Bun against `package.json` `engines` (Vitest and WXT run on the `node` on PATH; jsdom sets the Node range)
 - `bun run check` — check:env + lint + typecheck + test
+- `bun run icon` — renders `assets/icon*.png` from `src/ui/ghost-art.ts`
+- `bun run gen:glyphs` — regenerates `src/ui/glyph-names.json` for the glyph picker
+- `bun run screenshots` — builds Chrome and retakes the README pictures (`docs/images/`) from a demo feed (`--no-build`, `CHROMIUM_PATH`)
 
 ## Conventions
 - Content scripts never open IndexedDB or see API keys; they go through `src/messaging.ts` to the background.
@@ -81,9 +85,10 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
   `scripts/setup-env.sh`, before committing. Ask only when neither holds the user's identity.
   Commits that slipped through are fixed by `scripts/resign-history.sh`, which gives them the
   user's identity (`--fix-identity`, dates kept).
-- **Commits:** one file per commit, with a single-line message and no body. Order the commits so they are easy to review:
+- **Commits:** one file per commit, with a single-line message, a conventional prefix (`feat(scope):`, `fix:`, `test:`, `docs:`, `build:`, `ci:`, `chore:`, `refactor:`) and no body. Order the commits so they are easy to review:
   - a dependency goes before its user. If function A in file X uses function B in file Y, commit Y (with B) before X (with A).
   - Several commits to the same file are fine when that reads better. For example: Y with B, then X with A, then Y with D, then Z with C (which uses D).
+  - When working a tasks file, the checkbox tick is its own commit after the task's code: `docs(tasks): T<nn> done`.
 - **Tags, not commits, must work.** A single commit doesn't have to build or pass tests. Every tag must: the full check passes at every tagged commit.
 - **Work in tag-sized slices.** A single bug fix is one tag. A large feature is several smaller tags, each a reviewable step. For each slice:
   1. make the changes;
@@ -112,10 +117,11 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - **CI runs per tag, not per commit.** `.github/workflows/release.yml` runs on pushed `v*` tags only: it checks, builds and publishes the zips. Don't add workflows that run on every push.
 
 ## Versions and docs
-- Every tag is a release with its own version: a minor bump for a feature slice, a patch for a fix, and a major for a version that completes a new spec (for example v2). Phase tags follow the same rule; the README task of a phase explains loading the build unpacked in Chrome and Firefox, from a local build or a Release zip.
+- Every tag is a release with its own version, and its name is `v` plus `package.json` `version` (`release.yml` refuses any other): a minor bump for a feature slice, a patch for a fix, and a major for a version that completes a new spec (for example v2). Phase tags follow the same rule; the README task of a phase explains loading the build unpacked in Chrome and Firefox, from a local build or a Release zip.
 - Before every version bump and tag, update the docs (each its own commit, before the version commit):
   - `CHANGELOG.md`: move `## [Unreleased]` entries into a new `## [<version>] - <YYYY-MM-DD>` section ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) groups: Added, Changed, Deprecated, Removed, Fixed, Security; one brief line each), leave an empty `## [Unreleased]`, and add/update the compare links at the bottom.
   - `README.md` `## Updates`: set **Latest** to the new version. List only significant user-facing updates since v1.0.0 (one very brief line each, newest first, tagged with the version), not every release. Add a line only when a release brings one, and drop lines that no longer matter. Keep the link to `CHANGELOG.md` last.
+- **README shape:** keep `README.md` short and inviting: a hero (icon, pitch, badges, a picture), why, highlights with pictures, install, quick start, privacy and AI, `## Updates`, built on feedgrab, docs links, license. Detail goes in `docs/` (`FEATURES.md`, `GUIDE.md`, `DEVELOPMENT.md`); pictures are `docs/images/*.png` from `bun run screenshots`, retaken when the UI they show changes. The DEV challenge is history: it stays only in `CHANGELOG.md` (its images stay in `submission/`).
 - Publishing to browser stores is out of scope.
 
 ## Standards
