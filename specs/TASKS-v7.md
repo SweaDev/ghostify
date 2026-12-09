@@ -102,7 +102,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T178
   Done: `queued` is a built-in state; entering it stamps `queuedAt`, leaving clears it; `listQueued` lists the latest queued first; rekey merges keep it; tests pass.
 
-- [ ] T180: The Queue action and Queued tab in settings, Inbox gone
+- [x] T180: The Queue action and Queued tab in settings, Inbox gone
   Refs: specs/SPEC-v7.md L31-32; specs/PLAN-v7.md L50-51
   Files: src/store/glyph.ts, src/ui/glyph-art.ts, src/store/tabs.ts, src/store/actions.ts, src/store/preferences.ts, tests/tabs.test.ts, tests/actions-settings.test.ts, tests/preferences.test.ts
   Depends: T179
