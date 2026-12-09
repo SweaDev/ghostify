@@ -5,6 +5,7 @@ import { IconButton } from './ItemCard';
 
 /** The built-in action an item's tab stands for, so its button isn't offered again. */
 const CURRENT: Record<BuiltinState, string> = {
+  queued: 'queue',
   ghost: 'ghostify',
   bookmark: 'bookmark-hide',
   later: 'later',
@@ -29,15 +30,13 @@ export const ActionIcon = ({ action, className }: { action: TopAction; className
   <Glyph glyph={action.glyph} className={className} />
 );
 
-/** One button per enabled top-level action, except the one the item is in (unless `all`). */
+/** One button per enabled top-level action, except the one the item is in. */
 export function ActionMenu(props: {
   item: GhostItem;
   actions: TopAction[];
   onRun(item: GhostItem, action: TopAction): void;
-  /** Offer the item's own action too (Inbox: Later sends it to the end of Later). */
-  all?: boolean;
 }) {
-  const now = props.all ? undefined : currentAction(props.item, props.actions);
+  const now = currentAction(props.item, props.actions);
   return (
     <>
       {props.actions
