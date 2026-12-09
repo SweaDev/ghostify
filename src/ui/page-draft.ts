@@ -48,8 +48,9 @@ export function readOpenPage(
   freshHtml?: string,
 ): OpenPage {
   const doc = parseDocument(html, tab.url);
+  // A bare-host site's profiles also apply on its www. host, as in `resolveProfile`.
   const opts = {
-    profiles: site?.profiles.map((e) => e.profile),
+    profiles: site?.profiles.map((e) => ({ ...e.profile, hostname: hostOf(tab.url) })),
     ignoreParams: site?.ignoreParams,
   };
   const open = describePageItem(doc, tab.url, opts);
