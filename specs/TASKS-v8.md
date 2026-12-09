@@ -122,7 +122,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 42: Presentable (v7.4.0)
 
-- [ ] T202: No challenge text
+- [x] T202: No challenge text
   Refs: specs/SPEC-v8.md L23; specs/PLAN-v8.md L30
   Files: submission/POST.md
   Depends: T201
