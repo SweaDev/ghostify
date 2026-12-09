@@ -44,6 +44,7 @@ export const SETTINGS_KEYS = [
   'local:settings',
   'local:sites',
   'local:grabDock',
+  'local:grabAdvanced',
   'local:showHidden',
   'local:aiPaused',
 ] as const;
