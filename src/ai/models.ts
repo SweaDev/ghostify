@@ -1,14 +1,16 @@
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { createOpenAI } from '@ai-sdk/openai';
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { EmbeddingModel, LanguageModel } from 'ai';
-import { createModel } from 'feedgrab/llm';
+import { createModel, DEFAULT_BASE_URLS } from 'feedgrab/llm';
+import { allProviders } from 'feedgrab/llm/providers';
 import type { Keys, ModelRef, Settings } from '../store/settings';
 import { browserModels } from './browser/catalog';
 import { browserEmbeddingModel, browserLanguageModel, browserSpec } from './browser/provider';
 
-export const OPENROUTER_URL = 'https://openrouter.ai/api/v1';
+/** OpenRouter's API, as feedgrab knows it (its System One endpoint is under it too). */
+export const OPENROUTER_URL = DEFAULT_BASE_URLS.openrouter ?? missing('OpenRouter');
+
+function missing(provider: string): never {
+  throw new Error(`feedgrab has no default base URL for ${provider}`);
+}
 
 export const ollamaV1 = (s: Settings) => `${s.ai.ollamaBaseUrl.replace(/\/+$/, '')}/v1`;
 
@@ -18,13 +20,6 @@ export function key(ref: ModelRef, keys: Keys): string | undefined {
   if (!k) throw new Error(`Add an API key for ${ref.provider} in Settings → AI`);
   return k;
 }
-
-const factories = {
-  ollama: createOpenAICompatible,
-  openai: createOpenAI,
-  openrouter: createOpenRouter,
-  gemini: createGoogleGenerativeAI,
-};
 
 /** A chat model for a purpose's provider + model (via feedgrab's provider wiring). */
 export function languageModel(ref: ModelRef, settings: Settings, keys: Keys): LanguageModel {
@@ -37,7 +32,7 @@ export function languageModel(ref: ModelRef, settings: Settings, keys: Keys): La
       apiKey: key(ref, keys),
       baseURL: ref.provider === 'ollama' ? ollamaV1(settings) : undefined,
     },
-    factories,
+    allProviders,
   );
 }
 
@@ -48,19 +43,21 @@ export function embeddingModel(ref: ModelRef, settings: Settings, keys: Keys): E
     case 'browser':
       return browserEmbeddingModel(browserSpec(ref, 'embedding', settings));
     case 'ollama':
-      return createOpenAICompatible({ name: 'ollama', baseURL: ollamaV1(settings) }).embeddingModel(
-        ref.model,
-      );
+      return allProviders
+        .ollama({ name: 'ollama', baseURL: ollamaV1(settings) })
+        .embeddingModel(ref.model);
     case 'openrouter':
-      return createOpenAICompatible({
-        name: 'openrouter',
-        baseURL: OPENROUTER_URL,
-        apiKey,
-      }).embeddingModel(ref.model);
+      return allProviders
+        .ollama({
+          name: 'openrouter',
+          baseURL: OPENROUTER_URL,
+          apiKey,
+        })
+        .embeddingModel(ref.model);
     case 'openai':
-      return createOpenAI({ apiKey }).embeddingModel(ref.model);
+      return allProviders.openai({ apiKey }).embeddingModel(ref.model);
     case 'gemini':
-      return createGoogleGenerativeAI({ apiKey }).embeddingModel(ref.model);
+      return allProviders.gemini({ apiKey }).embeddingModel(ref.model);
   }
 }
 
