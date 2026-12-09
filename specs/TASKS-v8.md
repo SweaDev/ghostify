@@ -22,7 +22,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: disposing a runtime with no active profile restores hidden posts; a failed `isGhosted` batch is retried; tests pass.
 
-- [ ] T186: The Grab panel never disappears
+- [x] T186: The Grab panel never disappears
   Refs: specs/SPEC-v8.md L10; specs/PLAN-v8.md L11
   Files: src/background/handlers.ts, src/grab/agent.ts, tests/grab-agent.test.ts
   Depends: none
