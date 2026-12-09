@@ -114,7 +114,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T193
   Done: setup-node 24, pinned Bun, `bun run zip*`, tag = version, `contents: write` only on the release job.
 
-- [ ] T201: Docs and version 7.3.2
+- [x] T201: Docs and version 7.3.2
   Refs: specs/PLAN-v8.md L47
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T194-T200
