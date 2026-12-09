@@ -1,5 +1,7 @@
+import { OVERLAY_ATTR } from 'feedgrab';
+
 /** Nodes Ghostify and feedgrab add to the page; never the site's own. */
-const OWN = '[data-ghostify],[data-ghostify-pins],[data-ghostify-grab],[data-feedgrab-overlay]';
+const OWN = `[data-ghostify],[data-ghostify-pins],[data-ghostify-grab],[${OVERLAY_ATTR}]`;
 
 /**
  * Puts a top-level host at the document's origin, so its absolutely placed children scroll with
