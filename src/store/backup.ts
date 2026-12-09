@@ -97,6 +97,8 @@ export function parseBackup(raw: unknown): Backup {
   if (b.storage !== undefined && !isObject(b.storage)) throw new Error('Bad storage in backup.');
   if (b.kind === 'preferences' && !isObject(b.preferences))
     throw new Error('The backup has no preferences.');
+  if (Number(b.dbVersion) > db.verno)
+    throw new Error('This backup is from a newer Ghostify. Update Ghostify to restore it.');
   return {
     format: 'ghostify-backup',
     kind: b.kind as BackupKind,
@@ -163,11 +165,14 @@ async function applyTables(b: Backup): Promise<void> {
   }
   if (b.kind === 'settings') return;
   const names = tableNames('full');
-  await db.transaction('rw', names, async () => {
+  await db.transaction('rw', [...names, 'thumbs'], async () => {
     for (const n of names) {
       await db.table(n).clear();
       if (b.tables[n]) await db.table(n).bulkAdd(rowsOf(b, n));
     }
+    // Thumbnails aren't backed up: keep those of items the backup holds, drop the rest.
+    const keys = new Set(await db.items.toCollection().primaryKeys());
+    await db.thumbs.filter((t) => !keys.has(t.key)).delete();
   });
 }
 
