@@ -1,6 +1,7 @@
 import type { FeedContentType, Selector } from 'feedgrab';
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
+import { grabAdvancedItem, setAdvancedOpen } from '../../store/grab-advanced';
 import { KIND_INFO } from '../kinds';
 import { field } from '../kit';
 
@@ -17,24 +18,22 @@ export function TypeBadge({ type }: { type: FeedContentType }) {
   );
 }
 
-const ADVANCED_KEY = 'ghostify:grab:advanced';
-
-function remembered(id: string): boolean {
-  try {
-    return localStorage.getItem(`${ADVANCED_KEY}:${id}`) === '1';
-  } catch {
-    return false;
-  }
-}
-
 /** "Advanced options", folded unless the user opened it before (remembered per section). */
 export function Advanced(props: { id: string; children: ReactNode; label?: string }) {
-  const [open, setOpen] = useState(() => remembered(props.id));
+  const [open, setOpenState] = useState(false);
   useEffect(() => {
-    try {
-      localStorage.setItem(`${ADVANCED_KEY}:${props.id}`, open ? '1' : '0');
-    } catch {}
-  }, [open, props.id]);
+    let live = true;
+    void grabAdvancedItem.getValue().then((v) => {
+      if (live) setOpenState(!!v[props.id]);
+    });
+    return () => {
+      live = false;
+    };
+  }, [props.id]);
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    void setAdvancedOpen(props.id, v);
+  };
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800">
       <button
