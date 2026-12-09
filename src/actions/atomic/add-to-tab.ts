@@ -1,8 +1,8 @@
-import { laterEnd } from '../../store/items';
+import { laterEnd, queuedAt } from '../../store/items';
 import { targetTabs } from '../../store/tabs';
 import { defineAtomic } from '../define';
 
-/** Puts the item in a tab, built in or the user's own; Later adds it at the end. */
+/** Puts the item in a tab, built in or the user's own; Later adds it at the end, Queued stamps when. */
 export default defineAtomic({
   id: 'add-to-tab',
   label: 'Add to a tab',
@@ -16,6 +16,7 @@ export default defineAtomic({
       snoozeUntil: undefined,
       snoozeEnd: undefined,
       order: state === 'later' ? await laterEnd() : undefined,
+      queuedAt: queuedAt(state, ctx.now),
     });
   },
 });
