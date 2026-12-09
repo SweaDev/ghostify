@@ -93,3 +93,29 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T177
   Done: CHANGELOG 7.2.0 and links; README Updates, Latest and the Show hidden texts name the three views; version 7.2.0; build rule 5 from a clean state; tag v7.2.0 (listed in release-tags.txt).
+
+## Phase 39: Queue (v7.3.0)
+
+- [ ] T179: Queued items in the store
+  Refs: specs/SPEC-v7.md L30-33; specs/PLAN-v7.md L49-52
+  Files: src/store/db.ts, src/store/items.ts, src/actions/atomic/add-to-tab.ts, src/actions/atomic/snooze.ts, src/store/rekey.ts, tests/items.test.ts, tests/actions/add-to-tab.test.ts, tests/actions/snooze.test.ts, tests/rekey.test.tsx
+  Depends: T178
+  Done: `queued` is a built-in state; entering it stamps `queuedAt`, leaving clears it; `listQueued` lists the latest queued first; rekey merges keep it; tests pass.
+
+- [ ] T180: The Queue action and Queued tab in settings, Inbox gone
+  Refs: specs/SPEC-v7.md L31-32; specs/PLAN-v7.md L50-51
+  Files: src/store/glyph.ts, src/ui/glyph-art.ts, src/store/tabs.ts, src/store/actions.ts, src/store/preferences.ts, tests/tabs.test.ts, tests/actions-settings.test.ts, tests/preferences.test.ts
+  Depends: T179
+  Done: Queue hides into Queued with AI steps; defaults are Queue, Bookmark, Ghostify, Later, Snooze and a popup of Queued, Bookmarked, Ghostified, Later, Snoozed; a stored `inbox` becomes `queued`, `inboxSize` and `inboxGlyph` are dropped, the old default order gets Queue once; tests pass.
+
+- [ ] T181: The Queued tab, grouped by day
+  Refs: specs/SPEC-v7.md L31-33; specs/PLAN-v7.md L52
+  Files: src/ui/queue-days.ts, src/ui/ItemList.tsx, src/ui/QueueList.tsx, src/ui/empty-states.ts, src/ui/ActionMenu.tsx, src/ui/useItemActions.tsx, src/ui/Dashboard.tsx, entrypoints/popup/App.tsx, src/ui/ActionsSettings.tsx, src/ui/TabsSettings.tsx, entrypoints/options/App.tsx, tests/queue-days.test.ts, tests/dashboard.test.tsx, tests/popup.test.tsx, tests/empty-states.test.ts, tests/actions-settings-ui.test.tsx, tests/tabs-settings.test.tsx, tests/page-card.test.tsx
+  Depends: T180
+  Done: The Ghostify page and the popup open on Queued, grouped by day with Today always shown ("Nothing queued today." when empty) and other days only with items; search and filters list matches without days; no Inbox anywhere in the UI; tests pass.
+
+- [ ] T182: Docs and version 7.3.0
+  Refs: specs/PLAN-v7.md L49
+  Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
+  Depends: T181
+  Done: CHANGELOG 7.3.0 and links; README Updates, Latest and the Queue, Queued and Inbox texts; version 7.3.0; build rule 5 from a clean state; tag v7.3.0 (listed in release-tags.txt).
