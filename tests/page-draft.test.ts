@@ -84,6 +84,13 @@ describe('readOpenPage', () => {
     expect(p.keys[0]).toBe(itemKey('blog.test', p.draft.id));
   });
 
+  it('recognizes the feed on the www. host of a bare-host site', () => {
+    const html = feedHtml.replaceAll('https://blog.test/', 'https://www.blog.test/');
+    const p = readOpenPage(html, { url: 'https://www.blog.test/' }, site);
+    expect(p.role).toBe('feed');
+    expect(p.keys[0]).toBe(itemKey('www.blog.test', p.draft.id));
+  });
+
   it('reads any page without a site, falling back to the tab title', () => {
     const p = readOpenPage('<html><body><p>Hi</p></body></html>', {
       url: 'https://else.test/a',
