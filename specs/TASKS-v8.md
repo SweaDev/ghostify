@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: `enrich` rejects with the model's reason; the Dashboard toasts it; tests pass.
 
-- [ ] T185: Leaving a site shows its posts; no hidden post slips through
+- [x] T185: Leaving a site shows its posts; no hidden post slips through
   Refs: specs/SPEC-v8.md L8-9; specs/PLAN-v8.md L10
   Files: src/feed/runtime.ts, tests/runtime.test.ts
   Depends: none
