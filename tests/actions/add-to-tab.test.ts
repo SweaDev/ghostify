@@ -26,6 +26,14 @@ describe('add-to-tab', () => {
     expect(ctx.item.order).toBeUndefined();
   });
 
+  it('stamps when the item is queued, and clears it when it moves on', async () => {
+    const ctx = await makeCtx();
+    await run(add, ctx, { tab: 'queued' });
+    expect(ctx.item).toMatchObject({ state: 'queued', queuedAt: ctx.now });
+    await run(add, ctx, { tab: 'bookmark' });
+    expect(ctx.item.queuedAt).toBeUndefined();
+  });
+
   it('moves the item to Viewed', async () => {
     const ctx = await makeCtx();
     await ctx.patch({ state: 'later', order: 3 });
