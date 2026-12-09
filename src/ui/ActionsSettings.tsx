@@ -498,14 +498,7 @@ export function ActionsSettings() {
       </section>
 
       <div className={`${card} flex flex-col gap-3`}>
-        <h2 className="font-semibold">Inbox and long press</h2>
-        <Num
-          label="Items in Inbox (the first of Later)"
-          value={acts.inboxSize}
-          min={L.inboxSize[0]}
-          max={L.inboxSize[1]}
-          onChange={(inboxSize) => set({ inboxSize })}
-        />
+        <h2 className="font-semibold">Long press</h2>
         <Num
           label="Long press (ms)"
           value={acts.longPressMs}
