@@ -171,8 +171,6 @@ export function whenIdle(): Promise<void> {
   return new Promise((r) => waiters.push(r));
 }
 
-export const isPaused = () => paused;
-
 const find = (id: string) => (active?.rec.id === id ? active : queue.find((e) => e.rec.id === id));
 
 function abort(e: Entry, why: Entry['why']) {
@@ -219,23 +217,31 @@ export async function resumeJob(id: string): Promise<void> {
   void pump();
 }
 
-/** Pauses all AI work: the running job goes back to the queue, callers waiting on a job are told it stopped. */
-export async function pauseAll(): Promise<void> {
+function applyPause() {
   paused = true;
-  await aiPaused.setValue(true);
   for (const e of queue.filter((q) => !q.rec.pausable)) stopQueued(e);
   if (active) abort(active, active.rec.pausable ? 'requeue' : 'stop');
 }
 
-/** Lifts the global pause and resumes individually paused jobs too. */
-export async function resumeAll(): Promise<void> {
+function applyResume() {
   paused = false;
-  await aiPaused.setValue(false);
   for (const e of queue.filter((q) => q.rec.status === 'paused')) {
     e.rec.status = 'queued';
     void save(e.rec);
   }
   void pump();
+}
+
+/** Pauses all AI work: the running job goes back to the queue, callers waiting on a job are told it stopped. */
+export async function pauseAll(): Promise<void> {
+  applyPause();
+  await aiPaused.setValue(true);
+}
+
+/** Lifts the global pause and resumes individually paused jobs too. */
+export async function resumeAll(): Promise<void> {
+  applyResume();
+  await aiPaused.setValue(false);
 }
 
 /** Stops every queued, paused and running job (the pause setting is unchanged). */
@@ -248,8 +254,19 @@ export async function stopAll(): Promise<void> {
   notify();
 }
 
-/** Loads the pause setting and closes log entries left open by a previous background run. */
+let unwatch: (() => void) | undefined;
+
+/**
+ * Loads the pause setting, follows it when something else sets it (a restore, a reset), and closes
+ * log entries left open by a previous background run.
+ */
 export function initQueue(): Promise<void> {
+  unwatch?.();
+  unwatch = aiPaused.watch((v) => {
+    if (!!v === paused) return;
+    if (v) applyPause();
+    else applyResume();
+  });
   ready = (async () => {
     paused = await aiPaused.getValue();
     await db.aiJobs
