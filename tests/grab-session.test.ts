@@ -105,6 +105,18 @@ describe('grab session', () => {
     expect(s.state.content?.fields.find((f) => f.field === 'author')?.rule).toBeUndefined();
   });
 
+  it('outlines a field by its item-relative rule (:scope > …)', async () => {
+    const shown: { el: Element; kind: string }[][] = [];
+    const { deps } = fakes({ highlight: (e) => void shown.push(e as never) });
+    const s = new GrabSession(deps);
+    await s.init();
+    await s.run({ type: 'step', step: 'content' });
+    const selector = { type: 'css' as const, value: ':scope > a.channel-name' };
+    await s.run({ type: 'setField', field: 'author', rule: { selector } });
+    await s.run({ type: 'highlightField', field: 'author' });
+    expect(shown.at(-1)?.find((e) => e.kind === 'part')?.el.className).toBe('channel-name');
+  });
+
   it('keeps or ignores query parameters for the site or one feed', async () => {
     const { deps } = fakes();
     const s = new GrabSession(deps);
