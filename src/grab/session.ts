@@ -5,7 +5,6 @@ import {
   describeFeed,
   detectFeeds,
   detectFromSelector,
-  type FeedContentType,
   type FeedDescriptor,
   type FeedItem,
   type FieldName,
@@ -13,6 +12,7 @@ import {
   fieldRuleFor,
   generateSelector,
   inspectFromElement,
+  matchSelector,
   partCoverage,
   partText,
   type SiteProfile,
@@ -336,8 +336,7 @@ export class GrabSession {
         this.state.content?.fields.find((f) => f.field === field)?.candidates[0]?.rule.selector;
       if (ref && sel) {
         try {
-          const el =
-            sel.type === 'css' ? ref.querySelector(sel.value.replace(/^:scope\s*/, '')) : null;
+          const [el] = matchSelector(ref.ownerDocument, sel, { root: ref }).elements;
           if (el) entries.push({ el, kind: 'part', label: field });
         } catch {}
       }
@@ -465,7 +464,7 @@ export class GrabSession {
         draft.descriptor = this.withContent(draft.descriptor, (c) => {
           if (cmd.contentType) return { ...c, type: cmd.contentType };
           // Back to detected: keep field rules under the detected type, which sets no kind.
-          return c.fields ? { type: 'mixed' as FeedContentType, fields: c.fields } : undefined;
+          return c.fields ? { type: 'mixed', fields: c.fields } : undefined;
         });
         return this.refresh();
       case 'reference':
