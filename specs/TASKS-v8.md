@@ -46,7 +46,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T184
   Done: timed-out ports disconnect; old undos are pruned; rejections are caught and shown where the user waits; tests pass.
 
-- [ ] T190: The page can't unveil hidden posts
+- [x] T190: The page can't unveil hidden posts
   Refs: specs/SPEC-v8.md L15; specs/PLAN-v8.md L16
   Files: src/feed/reveal.ts, tests/reveal.test.ts
   Depends: none
