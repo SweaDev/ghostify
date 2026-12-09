@@ -52,7 +52,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: setting the attribute or dispatching the event from the page changes nothing; the picker still unveils; tests pass.
 
-- [ ] T191: Restores are exact
+- [x] T191: Restores are exact
   Refs: specs/SPEC-v8.md L13; specs/PLAN-v8.md L17
   Files: src/store/backup.ts, tests/backup.test.ts
   Depends: none
