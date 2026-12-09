@@ -102,7 +102,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T195
   Done: the new tests pass; every test file is named after its module.
 
-- [ ] T199: The proxy-only plugin fails loudly
+- [x] T199: The proxy-only plugin fails loudly
   Refs: specs/PLAN-v8.md L26
   Files: build/feedgrab-proxy-only.ts
   Depends: T193
