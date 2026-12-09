@@ -121,6 +121,7 @@ describe('backups', () => {
     await db.secrets.add({ id: 'openai', value: 'sk' });
     await storage.setItem('local:settings', { ui: { semantic: true } });
     await storage.setItem('local:grabDock', { mode: 'window' });
+    await storage.setItem('local:grabAdvanced', { link: true });
     const b = parseBackup(JSON.stringify(await createBackup('settings', 5)));
     expect(b).toMatchObject({ kind: 'settings', tables: {} });
     expect(b.storage?.['local:grabDock']).toEqual({ mode: 'window' });
@@ -129,8 +130,10 @@ describe('backups', () => {
     await ghostify(draft('b'), 2);
     await storage.setItem('local:settings', { ui: { semantic: false } });
     await storage.removeItem('local:grabDock');
+    await storage.removeItem('local:grabAdvanced');
     await storage.setItem('local:showHidden', true);
     await restoreBackup(b, 10);
+    expect(await storage.getItem('local:grabAdvanced')).toEqual({ link: true });
     expect(await storage.getItem('local:settings')).toEqual({ ui: { semantic: true } });
     expect(await storage.getItem('local:grabDock')).toEqual({ mode: 'window' });
     expect(await storage.getItem('local:showHidden')).toBeNull();
@@ -150,7 +153,11 @@ describe('backups', () => {
     await storage.setItem('local:aiPaused', true);
     const b = parseBackup(JSON.stringify(await createBackup('preferences', 5)));
     expect(b).toMatchObject({ kind: 'preferences', tables: {} });
-    expect(Object.keys(b.storage ?? {})).toEqual(['local:grabDock', 'local:showHidden']);
+    expect(Object.keys(b.storage ?? {})).toEqual([
+      'local:grabDock',
+      'local:grabAdvanced',
+      'local:showHidden',
+    ]);
     expect(b.preferences?.ui.theme).toBe('dark');
     expect(b.preferences).not.toHaveProperty('ai');
     expect(JSON.stringify(b)).not.toContain('sk');
