@@ -53,7 +53,8 @@ const ACTIVE: Record<BuiltinState, number> = {
   viewed: 1,
   bookmark: 2,
   later: 3,
-  snoozed: 4,
+  queued: 4,
+  snoozed: 5,
 };
 
 /** One item from two that now share a key: the earlier one, the more active state, all tags. */
@@ -63,7 +64,7 @@ export function mergeItems(a: GhostItem, b: GhostItem): GhostItem {
   const rank = (s: ItemState) => ACTIVE[s as BuiltinState] ?? ACTIVE.bookmark;
   const active = rank(other.state) > rank(base.state) ? other : base;
   const tags = [...new Set([...(base.tags ?? []), ...(other.tags ?? [])])];
-  const { snoozeUntil: _, snoozeEnd: __, pin: ___, order: ____, ...rest } = base;
+  const { snoozeUntil: _, snoozeEnd: __, pin: ___, order: ____, queuedAt: _____, ...rest } = base;
   return {
     ...rest,
     state: active.state,
@@ -71,6 +72,7 @@ export function mergeItems(a: GhostItem, b: GhostItem): GhostItem {
     ...(active.snoozeEnd !== undefined && { snoozeEnd: active.snoozeEnd }),
     ...(active.pin !== undefined && { pin: active.pin }),
     ...(active.order !== undefined && { order: active.order }),
+    ...(active.queuedAt !== undefined && { queuedAt: active.queuedAt }),
     ...((a.index || b.index) && { index: 1 as const }),
     ...(tags.length && { tags }),
     ...(!base.summary && other.summary && { summary: other.summary }),
