@@ -2,9 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { AppWindow, ArrowUpRight, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
-import { listLater } from '@/src/store/items';
+import { listLater, listQueued } from '@/src/store/items';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
-import { INBOX, pageTabs, tabGlyph, tabLabel } from '@/src/store/tabs';
+import { pageTabs, tabGlyph, tabLabel } from '@/src/store/tabs';
 import { CurrentSite } from '@/src/ui/CurrentSite';
 import { EmptyState } from '@/src/ui/EmptyState';
 import { emptyFor, type View } from '@/src/ui/empty-states';
@@ -14,6 +14,7 @@ import { IconButton, ItemCard } from '@/src/ui/ItemCard';
 import { openUrl } from '@/src/ui/open';
 import { PageCard } from '@/src/ui/PageCard';
 import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
+import { QueueList } from '@/src/ui/QueueList';
 import { useToast } from '@/src/ui/Toast';
 import { useItemActions } from '@/src/ui/useItemActions';
 import { useCounts, useItems } from '@/src/ui/useItems';
@@ -29,17 +30,16 @@ export function App() {
   const counts = useCounts();
   const [settings] = useSettings();
   const tabSettings = settings?.tabs ?? DEFAULT_SETTINGS.tabs;
-  // It opens on its first tab (Inbox unless moved or turned off).
-  const tab = picked ?? ((tabSettings.popup[0] ?? pageTabs(tabSettings)[0] ?? INBOX) as View);
-  const inboxSize = settings?.actions.inboxSize ?? DEFAULT_SETTINGS.actions.inboxSize;
-  const ordered = tab === 'inbox' || tab === 'later';
-  // Inbox is the first Later items; Later keeps its own order.
-  const later = useLiveQuery(
-    () => (ordered ? listLater(tab === 'inbox' ? inboxSize : LIMIT) : undefined),
-    [ordered, tab, inboxSize],
+  // It opens on its first tab (Queued unless moved or turned off).
+  const tab = picked ?? ((tabSettings.popup[0] ?? pageTabs(tabSettings)[0] ?? 'queued') as View);
+  // Later keeps its own order; Queued shows the latest queued, by day.
+  const own = tab === 'later' || tab === 'queued';
+  const ownList = useLiveQuery(
+    () => (tab === 'later' ? listLater(LIMIT) : tab === 'queued' ? listQueued(LIMIT) : undefined),
+    [tab],
   );
-  const listed = useItems({ state: ordered ? 'later' : tab, limit: LIMIT });
-  const items = ordered ? later : listed;
+  const listed = useItems({ state: tab, limit: LIMIT });
+  const items = own ? ownList : listed;
   const toast = useToast();
   const { remove, actions, note } = useItemActions(
     toast,
@@ -49,10 +49,7 @@ export function App() {
     key: id as View,
     label: tabLabel(tabSettings, id),
     glyph: tabGlyph(tabSettings, id),
-    count:
-      id === INBOX
-        ? counts && Math.min(counts.later, inboxSize)
-        : counts?.[id as keyof typeof counts],
+    count: counts?.[id as keyof typeof counts],
   }));
   const shown = all.length < SLOTS ? all : all.slice(0, SLOTS - 1);
   const more = all.slice(shown.length);
@@ -74,20 +71,29 @@ export function App() {
         <PopupTabs<View> tabs={shown} more={more} active={tab} onChange={setTab} />
       )}
       <section role="tabpanel" className="flex-1 overflow-y-auto p-2">
-        {tab === 'inbox' && !!items?.length && (
-          <p className="px-2 pb-1 text-xs text-zinc-500">The next {inboxSize} from Later.</p>
-        )}
-        {items?.length === 0 && <EmptyState title={empty.title}>{empty.hint}</EmptyState>}
-        {items?.map((item) => (
-          <ItemCard
-            key={item.key}
-            item={item}
+        {tab === 'queued' ? (
+          <QueueList
+            items={items}
             compact
-            actions={actions(item, tab === 'inbox')}
-            note={note(item)}
+            actions={actions}
+            note={note}
             onUnghost={(i) => void remove(i)}
           />
-        ))}
+        ) : (
+          <>
+            {items?.length === 0 && <EmptyState title={empty.title}>{empty.hint}</EmptyState>}
+            {items?.map((item) => (
+              <ItemCard
+                key={item.key}
+                item={item}
+                compact
+                actions={actions(item)}
+                note={note(item)}
+                onUnghost={(i) => void remove(i)}
+              />
+            ))}
+          </>
+        )}
       </section>
       <footer className="flex gap-1.5 border-zinc-100 border-t p-2 dark:border-zinc-800">
         <button
