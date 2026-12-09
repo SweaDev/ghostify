@@ -70,6 +70,8 @@ describe('backups', () => {
       type: 'image/webp',
       width: 1,
       height: 1,
+      src: '',
+      at: 0,
     });
     await db.thumbs.bulkPut([thumb(a.key), thumb(c.key)]);
     await applyBackup(b);
