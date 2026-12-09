@@ -48,6 +48,20 @@ describe('loadOpenPage', () => {
     }
   });
 
+  it('falls back to the tab when the page cannot be read', async () => {
+    scripting('<html><body>x</body></html>');
+    const read = vi.spyOn(await import('@/src/ui/page-draft'), 'readOpenPage');
+    read.mockImplementation(() => {
+      throw new Error('bad');
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const p = await loadOpenPage(TAB, undefined);
+    expect(read).toHaveBeenCalled();
+    expect(p.draft).toMatchObject({ title: 'Tab', page: 'page' });
+    read.mockRestore();
+    warn.mockRestore();
+  });
+
   it('falls back to the tab when scripts are refused', async () => {
     scripting(new Error('refused'));
     const p = await loadOpenPage(TAB, undefined);
