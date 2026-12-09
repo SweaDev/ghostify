@@ -166,7 +166,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T207; feedgrab T75
   Done: rekey and links use `itemIdFor`; tests pass.
 
-- [ ] T209: Kinds, provider labels and the overlay attribute from feedgrab
+- [x] T209: Kinds, provider labels and the overlay attribute from feedgrab
   Refs: specs/PLAN-v8.md L38
   Files: src/background/guard.ts, src/ui/reader.ts, src/ui/viewers/MediaView.tsx, src/feed/anchor.ts
   Depends: T207; feedgrab T76
