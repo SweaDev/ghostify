@@ -1,3 +1,4 @@
+import { FILE_PROVIDER, providerLabel } from 'feedgrab';
 import { ExternalLink, FileText, Loader2, Play, Search, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
@@ -11,14 +12,6 @@ import { sanitizeHtml } from '../sanitize';
  * without a web page's referrer), so Ghostify shows the poster and plays them on the site.
  */
 const NO_EXTENSION_EMBED = new Set(['youtube']);
-
-const PROVIDER_NAME: Record<string, string> = {
-  youtube: 'YouTube',
-  vimeo: 'Vimeo',
-  dailymotion: 'Dailymotion',
-  spotify: 'Spotify',
-  soundcloud: 'SoundCloud',
-};
 
 /** A provider player that hasn't loaded after this long gets the "Play on site" hint. */
 export const EMBED_TIMEOUT_MS = 6000;
@@ -97,7 +90,7 @@ function EmbedFrame(props: { src: string; title: string; height?: number; fallba
 function MediaBar({ item }: { item: GhostItem }) {
   const m = item.media;
   const facts = [
-    m?.provider && m.provider !== 'file' ? (PROVIDER_NAME[m.provider] ?? m.provider) : undefined,
+    m?.provider && m.provider !== FILE_PROVIDER ? providerLabel(m.provider) : undefined,
     m?.duration ? duration(m.duration) : undefined,
   ].filter(Boolean);
   return (
