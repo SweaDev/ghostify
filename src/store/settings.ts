@@ -186,5 +186,17 @@ export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || D
 
 export const getSettings = async () => withDefaults(await settingsItem.getValue());
 export const saveSettings = (s: Settings) => settingsItem.setValue(s);
+
+/**
+ * `next`'s changes from `base` applied to `latest`, per top-level key, so a page saving a copy
+ * it edited keeps what another page saved meanwhile.
+ */
+export function mergeSettings(base: Settings, next: Settings, latest: Settings): Settings {
+  const out = { ...latest };
+  for (const k of Object.keys(next) as (keyof Settings)[]) {
+    if (JSON.stringify(next[k]) !== JSON.stringify(base[k])) Object.assign(out, { [k]: next[k] });
+  }
+  return out;
+}
 export const watchSettings = (cb: (s: Settings) => void) =>
   settingsItem.watch((v) => cb(withDefaults(v ?? {})));
