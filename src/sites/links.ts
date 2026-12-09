@@ -8,6 +8,7 @@ import {
   suggestPermalinkParams,
   suggestPermalinks,
 } from 'feedgrab';
+import { bareHost } from '../util';
 import { poolAround } from './structure';
 
 export const NO_SELECTOR: Selector = { type: 'css', value: '' };
@@ -132,8 +133,8 @@ export function optionLabel(o: PermalinkCandidate, base: string): string {
   let where = o.url;
   try {
     const u = new URL(o.url);
-    const host = (h: string) => h.replace(/^www\./, '');
-    if (host(u.hostname) === host(new URL(base).hostname)) where = `${u.pathname}${u.search}`;
+    if (bareHost(u.hostname) === bareHost(new URL(base).hostname))
+      where = `${u.pathname}${u.search}`;
   } catch {}
   return o.text ? `${where} · ${o.text}` : where;
 }
