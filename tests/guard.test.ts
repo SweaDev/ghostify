@@ -35,6 +35,20 @@ describe('sender guard', () => {
     expect(guard('ghostify', draft, page, EXT).title).toBe('A');
   });
 
+  it('passes only well-formed AI requests to a model', () => {
+    const req = {
+      task: 'classify',
+      criteria: ['crypto hype'],
+      items: [{ id: 'i_1', text: 'Buy' }],
+    };
+    expect(guard('llm', { req }, page, EXT)).toEqual({ req });
+    for (const bad of [undefined, {}, { task: 'run', prompt: 'x' }, { ...req, criteria: [] }])
+      expect(() => guard('llm', { req: bad }, page, EXT)).toThrow(/malformed AI request/);
+    expect(() => guard('llm', { req: {} }, { url: `${EXT}dashboard.html` }, EXT)).toThrow(
+      /malformed/,
+    );
+  });
+
   it('marks actions from web pages, for their own host only, without rule labels', () => {
     const auto = { ruleId: 'r', criteria: 'c', confidence: 1 };
     const a = guard('act', { draft: { ...draft, auto }, actionId: 'later' }, page, EXT);
