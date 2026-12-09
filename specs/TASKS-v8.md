@@ -178,7 +178,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T207; feedgrab T77
   Done: a malformed `llm` message is refused before it reaches a model; tests pass.
 
-- [ ] T211: The proxy-only build from feedgrab
+- [x] T211: The proxy-only build from feedgrab
   Refs: specs/PLAN-v8.md L40
   Files: wxt.config.ts, build/feedgrab-proxy-only.ts
   Depends: T207; feedgrab T78
