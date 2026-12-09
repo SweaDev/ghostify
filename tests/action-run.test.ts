@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import type { ActionServices } from '@/src/actions/define';
-import { runAction, undoAction, unghostItem } from '@/src/actions/run';
+import { runAction, undoAction, undoCount, unghostItem } from '@/src/actions/run';
 import { normalizeActions } from '@/src/store/actions';
 import { db, type GhostDraft } from '@/src/store/db';
 import { BUTTON } from '@/src/store/glyph';
@@ -215,5 +215,23 @@ describe('action runner', () => {
     expect(r.item).toMatchObject({ state: 'viewed' });
     expect(create).not.toHaveBeenCalled();
     create.mockRestore();
+  });
+  it('drops undos too old to run', async () => {
+    const s = settings();
+    // Later than every undo the other tests left.
+    const t = Date.now() + 600_000;
+    for (const [id, now] of [
+      ['u1', t],
+      ['u2', t + 1_000],
+      ['u3', t + 120_000],
+    ] as const)
+      await runAction({
+        draft: { ...draft, id },
+        actionId: 'ghostify',
+        settings: s,
+        services: services(),
+        now,
+      });
+    expect(undoCount()).toBe(1);
   });
 });
