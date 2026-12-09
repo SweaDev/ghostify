@@ -28,13 +28,16 @@ import { watchSamples } from './samples';
 export const STRUCTURE_CHECK_MS = 4000;
 /** Items a feed must show before it can be said to match none. */
 const STRUCTURE_MIN_ITEMS = 3;
+const FLUSH_RETRIES = 5;
+const FLUSH_RETRY_MS = 500;
 
 export interface FeedRuntime {
   /** False when no enabled site profile matches the page. */
   readonly active: boolean;
   /** Hides hidden items, shows them blurred under the veil, or shows them in full. */
   setHiddenView(view: HiddenView): void;
-  dispose(): void;
+  /** Stops the runtime; with `restore`, the items it hid show again (the page left its feed). */
+  dispose(opts?: { restore?: boolean }): void;
 }
 
 export interface RuntimeOptions {
@@ -119,9 +122,9 @@ export function startFeedRuntime(opts: RuntimeOptions): FeedRuntime {
   return {
     active: runtime.active,
     setHiddenView: runtime.setHiddenView,
-    dispose() {
+    dispose(o) {
       stopWatch();
-      runtime.dispose();
+      runtime.dispose(o);
     },
   };
 }
@@ -217,13 +220,30 @@ function startFeed({
     pins.remove(id);
   };
 
+  let flushFails = 0;
   const flush = async () => {
     const batch = queue;
     queue = [];
-    const state = await api.isGhosted(
-      host,
-      batch.map((i) => i.id),
-    );
+    let state: Awaited<ReturnType<RuntimeApi['isGhosted']>>;
+    try {
+      state = await api.isGhosted(
+        host,
+        batch.map((i) => i.id),
+      );
+    } catch (e) {
+      // The background was briefly away (a restart): ask again rather than show ghosted posts.
+      if (
+        !disposed &&
+        !isContextInvalidated(e) &&
+        alive?.() !== false &&
+        flushFails < FLUSH_RETRIES
+      ) {
+        queue = [...batch, ...queue];
+        setTimeout(() => void flush().catch(warn), FLUSH_RETRY_MS * 2 ** flushFails++);
+      }
+      throw e;
+    }
+    flushFails = 0;
     if (disposed) return;
     const ghosted = new Set(state.hidden);
     for (const item of batch) {
@@ -477,8 +497,9 @@ function startFeed({
   return {
     active: true,
     setHiddenView,
-    dispose() {
+    dispose(o) {
       disposed = true;
+      if (o?.restore) for (const id of [...hidden.keys()]) restore(id);
       clearTimeout(structureTimer);
       stopPicking();
       veiled?.destroy();
