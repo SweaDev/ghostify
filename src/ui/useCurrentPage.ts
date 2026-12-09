@@ -1,11 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
-import { MAX_PAGE_BYTES } from '../feed/reader';
 import type { Site } from '../sites/model';
 import { findSite } from '../sites/picker';
 import { db, type GhostItem } from '../store/db';
 import { type OpenPage, readOpenPage, type TabInfo, tabPage } from './page-draft';
+import { MAX_PAGE_BYTES } from './reader';
 import { useSites } from './SitesSettings';
 
 /** Serializes the open tab's DOM (runs in the page), or null when it is too large. */
