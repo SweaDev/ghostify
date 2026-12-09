@@ -2,30 +2,30 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { AppWindow, ArrowUpRight, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { browser } from 'wxt/browser';
-import { listLater, listQueued } from '@/src/store/items';
-import { DEFAULT_SETTINGS } from '@/src/store/settings';
-import { pageTabs, tabGlyph, tabLabel } from '@/src/store/tabs';
-import { CurrentSite } from '@/src/ui/CurrentSite';
-import { EmptyState } from '@/src/ui/EmptyState';
-import { emptyFor, type View } from '@/src/ui/empty-states';
-import { GhostMark } from '@/src/ui/GhostIcon';
-import { HiddenViewMenu } from '@/src/ui/HiddenViewMenu';
-import { IconButton, ItemCard } from '@/src/ui/ItemCard';
-import { openUrl } from '@/src/ui/open';
-import { PageCard } from '@/src/ui/PageCard';
-import { type PopupTab, PopupTabs } from '@/src/ui/PopupTabs';
-import { QueueList } from '@/src/ui/QueueList';
-import { useToast } from '@/src/ui/Toast';
-import { useItemActions } from '@/src/ui/useItemActions';
-import { useCounts, useItems } from '@/src/ui/useItems';
-import { useSettings } from '@/src/ui/useSettings';
+import { listLater, listQueued } from '../store/items';
+import { DEFAULT_SETTINGS } from '../store/settings';
+import { pageTabs, tabGlyph, tabLabel } from '../store/tabs';
+import { CurrentSite } from './CurrentSite';
+import { EmptyState } from './EmptyState';
+import { emptyFor, type View } from './empty-states';
+import { GhostMark } from './GhostIcon';
+import { HiddenViewMenu } from './HiddenViewMenu';
+import { IconButton, ItemCard } from './ItemCard';
+import { openUrl } from './open';
+import { PageCard } from './PageCard';
+import { type PopupTab, PopupTabs } from './PopupTabs';
+import { QueueList } from './QueueList';
+import { useToast } from './Toast';
+import { useItemActions } from './useItemActions';
+import { useCounts, useItems } from './useItems';
+import { useSettings } from './useSettings';
 
 /** Items a popup list shows; the Ghostify page has them all. */
 const LIMIT = 50;
 /** Tabs in the bar; past them the last slot is More. */
 const SLOTS = 4;
 
-export function App() {
+export function PopupApp() {
   const [picked, setTab] = useState<View>();
   const counts = useCounts();
   const [settings] = useSettings();
