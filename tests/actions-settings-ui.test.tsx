@@ -39,7 +39,7 @@ describe('Settings → Actions', () => {
     ).toBeNull();
     await click(screen.getByLabelText('Reset Later to default'));
     await vi.waitFor(async () =>
-      expect((await saved()).list.find((a) => a.id === 'later')).toEqual(BUILTIN_ACTIONS[3]),
+      expect((await saved()).list.find((a) => a.id === 'later')).toEqual(BUILTIN_ACTIONS[4]),
     );
   });
 
@@ -58,9 +58,11 @@ describe('Settings → Actions', () => {
       d.innerHTML = markup;
       return d.innerHTML;
     };
-    // Bookmark, Ghostify (the look's glyph), Later, Snooze.
+    // Queue, Bookmark, Ghostify (the look's glyph), Later, Snooze.
     expect([...tray.querySelectorAll('.gb')].map((b) => b.innerHTML)).toEqual(
-      [art('bookmark'), EMOJI_GHOST, art('later'), art('snooze')].map((g) => html(glyphSvg(g))),
+      [art('queue'), art('bookmark'), EMOJI_GHOST, art('later'), art('snooze')].map((g) =>
+        html(glyphSvg(g)),
+      ),
     );
   });
 
@@ -123,8 +125,8 @@ describe('Settings → Actions', () => {
     render(<ActionsSettings />);
     await screen.findByText('Actions');
     await click(screen.getByRole('button', { name: /New action/ }));
-    await vi.waitFor(async () => expect((await saved()).list).toHaveLength(7));
-    const mine = (await saved()).list[6];
+    await vi.waitFor(async () => expect((await saved()).list).toHaveLength(8));
+    const mine = (await saved()).list[7];
     expect(mine).toMatchObject({ label: 'New action', steps: [{ atomic: 'hide', wait: true }] });
     fireEvent.change(screen.getByLabelText('Add to the tray'), { target: { value: mine?.id } });
     await vi.waitFor(async () => expect((await saved()).tray).toContain(mine?.id));
@@ -159,10 +161,16 @@ describe('Settings → Actions', () => {
     const tray = within(screen.getByRole('region', { name: 'Long-press tray' }));
     await click(tray.getByLabelText('Move Snooze up'));
     await vi.waitFor(async () =>
-      expect((await saved()).tray).toEqual(['bookmark-hide', 'ghostify', 'snooze', 'later']),
+      expect((await saved()).tray).toEqual([
+        'queue',
+        'bookmark-hide',
+        'ghostify',
+        'snooze',
+        'later',
+      ]),
     );
     await click(tray.getByLabelText('Remove Ghostify from the tray'));
-    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(3));
+    await vi.waitFor(async () => expect((await saved()).tray).toHaveLength(4));
 
     await vi.waitFor(() => expect(tray.getByRole('option', { name: 'DEV' })).toBeTruthy());
     fireEvent.change(tray.getByLabelText('Applies to'), { target: { value: 'devto' } });
@@ -171,8 +179,8 @@ describe('Settings → Actions', () => {
     await click(tray.getByLabelText('Remove Later from the tray'));
     await vi.waitFor(async () => {
       const a = await saved();
-      expect(a.siteTrays.devto).toEqual(['bookmark-hide', 'snooze']);
-      expect(a.tray).toEqual(['bookmark-hide', 'snooze', 'later']);
+      expect(a.siteTrays.devto).toEqual(['queue', 'bookmark-hide', 'snooze']);
+      expect(a.tray).toEqual(['queue', 'bookmark-hide', 'snooze', 'later']);
     });
     await click(tray.getByRole('switch', { name: 'Own tray on DEV' }));
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
@@ -202,12 +210,20 @@ describe('Settings → Actions', () => {
       [...popup.getByRole('img', { name: 'Popup buttons preview' }).children].map(
         (c) => c.textContent,
       );
-    expect(preview()).toEqual(['Bookmark', 'Ghostify', 'Later', 'More']);
+    expect(preview()).toEqual(['Queue', 'Bookmark', 'Ghostify', 'More']);
     expect(popup.getByText('In More')).toBeTruthy();
     await click(popup.getByLabelText('Move Snooze up'));
     await vi.waitFor(async () =>
-      expect((await saved()).page).toEqual(['bookmark-hide', 'ghostify', 'snooze', 'later']),
+      expect((await saved()).page).toEqual([
+        'queue',
+        'bookmark-hide',
+        'ghostify',
+        'snooze',
+        'later',
+      ]),
     );
+    await click(popup.getByLabelText('Remove Queue from the popup'));
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(4));
     expect(preview()).toEqual(['Bookmark', 'Ghostify', 'Snooze', 'More']);
     await click(popup.getByLabelText('Remove Later from the popup'));
     await vi.waitFor(async () => expect((await saved()).page).toHaveLength(3));
@@ -216,7 +232,7 @@ describe('Settings → Actions', () => {
     fireEvent.change(popup.getByLabelText('Add to the popup'), { target: { value: 'view' } });
     await vi.waitFor(async () => expect((await saved()).page.at(-1)).toBe('view'));
     // The tray keeps its own order.
-    expect((await saved()).tray).toEqual(['bookmark-hide', 'ghostify', 'later', 'snooze']);
+    expect((await saved()).tray).toEqual(['queue', 'bookmark-hide', 'ghostify', 'later', 'snooze']);
   });
 
   it('drops a deleted action from the popup and the trays', async () => {
@@ -227,9 +243,9 @@ describe('Settings → Actions', () => {
     fireEvent.change(popup.getByLabelText('Add to the popup'), {
       target: { value: (await saved()).list.at(-1)?.id },
     });
-    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(5));
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(6));
     await click(within(card('Bookmark copy')).getByLabelText('Delete Bookmark copy'));
-    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(4));
+    await vi.waitFor(async () => expect((await saved()).page).toHaveLength(5));
   });
 
   it('offers the tabs in settings, your own too, to an add-to-tab step', async () => {
@@ -243,7 +259,7 @@ describe('Settings → Actions', () => {
       within(select)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Bookmarked', 'Ghostified', 'Later', 'Viewed', 'Recipes']);
+    ).toEqual(['Queued', 'Bookmarked', 'Ghostified', 'Later', 'Viewed', 'Recipes']);
     fireEvent.change(select, { target: { value: id } });
     await vi.waitFor(async () =>
       expect((await saved()).list.find((a) => a.id === 'later')?.steps[1]?.params).toEqual({
@@ -252,18 +268,13 @@ describe('Settings → Actions', () => {
     );
   });
 
-  it('edits the inbox size and long press, and points to Appearance for labels', async () => {
+  it('edits the long press, and points to Appearance for labels', async () => {
     render(<ActionsSettings />);
     const link = await screen.findByRole('link', { name: 'Appearance → Labels' });
     expect(link.getAttribute('href')).toBe('#appearance');
     expect(screen.queryByRole('switch', { name: 'Show labels' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Items in Inbox (the first of Later)'), {
-      target: { value: '8' },
-    });
+    expect(screen.queryByText(/Inbox/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Long press (ms)'), { target: { value: '9999' } });
-    await vi.waitFor(async () => {
-      const a = await saved();
-      expect(a).toMatchObject({ inboxSize: 8, longPressMs: 1500 });
-    });
+    await vi.waitFor(async () => expect((await saved()).longPressMs).toBe(1500));
   });
 });
