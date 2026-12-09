@@ -96,7 +96,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T193
   Done: snapshots hold no `aiJobs` or `decisions`; restoring one keeps the current ones; tests pass.
 
-- [ ] T198: Tests for untested modules, names that match
+- [x] T198: Tests for untested modules, names that match
   Refs: specs/PLAN-v8.md L25
   Files: tests/sanitize.test.ts, tests/decision-cache.test.ts, tests/dock.test.ts, renamed test files
   Depends: T195
