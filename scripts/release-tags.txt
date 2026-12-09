@@ -45,3 +45,4 @@ v7.3.1 309fdd0e6887c897f76eba69e54f9aee335a2a85 v7.3.1: fixes from an audit: AI 
 v7.3.2 a29bb0558116b8bdca4c0fd10d96e6ccfd49846a v7.3.2: tidy: thin entrypoints, one helper per job, small snapshots, field outlines through feedgrab, tests for untested modules, a release workflow on the right toolchain
 v7.4.0 f259e02329632d4295e6f6260a262a024c97343d v7.4.0: a short, inviting README with fresh pictures from a demo feed, a feature tour, a guide and developer docs, and no more challenge post
 v7.4.1 e2a3086b5f5580d0527a3e100e1a041997b1a90a v7.4.1: release workflow on Node 24 actions (checkout and setup-node v7)
+v8.0.0 627b6d46f5e4684c44a444f6bd457371a789dfc1 v8.0.0: built on feedgrab 0.14.2 (www. host match, item ids, kinds, provider names, overlay attribute, model providers, proxy-only build), and AI requests from pages are validated
