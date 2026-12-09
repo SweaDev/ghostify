@@ -1,4 +1,4 @@
-import { canonicalUrl, permalinkId } from 'feedgrab';
+import { canonicalUrl, itemIdFor, permalinkId } from 'feedgrab';
 import type { Site } from '../sites/model';
 import { type BuiltinState, db, type GhostItem, type ItemState } from './db';
 import { itemKey } from './items';
@@ -12,13 +12,9 @@ export interface RekeyMove {
   url: string;
 }
 
-/** The query-parameter rules for an item: its feed's own choice, else the site's. */
-function rulesFor(site: Site, feedId?: string): { keep?: string[]; drop?: string[] } {
-  const feed = feedId
-    ? site.profiles.flatMap((e) => e.profile.feeds).find((f) => f.id === feedId)
-    : undefined;
-  return feed?.permalinkParams ? { keep: feed.permalinkParams } : { drop: site.ignoreParams };
-}
+/** The item's feed, whose query-parameter choice wins over the site's (feedgrab's rule). */
+const feedOf = (site: Site, feedId?: string) =>
+  feedId ? site.profiles.flatMap((e) => e.profile.feeds).find((f) => f.id === feedId) : undefined;
 
 /**
  * Items whose saved link the site's current query-parameter rules change. Only items whose id
@@ -29,10 +25,12 @@ export function planRekey(items: GhostItem[], sites: Site[]): RekeyMove[] {
   return items.flatMap((item) => {
     const site = byId.get(item.siteId);
     if (!site || !item.url || item.id !== permalinkId(item.url)) return [];
-    const { keep, drop } = rulesFor(site, item.feedId);
-    const url = canonicalUrl(item.url, item.url, keep, drop);
-    if (!url || url === item.url) return [];
-    const id = permalinkId(url);
+    const descriptor = feedOf(site, item.feedId);
+    const id = itemIdFor(item.url, { descriptor, ignoreParams: site.ignoreParams });
+    if (!id || id === item.id) return [];
+    // The link that id comes from, stored with it so the item's id still comes from its link.
+    const url = canonicalUrl(item.url, item.url, descriptor?.permalinkParams, site.ignoreParams);
+    if (!url) return [];
     return [{ from: item.key, to: itemKey(item.host, id), id, url }];
   });
 }
