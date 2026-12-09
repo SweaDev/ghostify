@@ -115,6 +115,19 @@ export const ART: Record<ArtId, Art> = {
       ],
     ],
   },
+  queue: {
+    label: 'Queue',
+    layers: [
+      [
+        'body',
+        `<path d="${rr(2.5, 3.5, 19, 4.6, 2.3)}"/><path d="${rr(2.5, 9.7, 19, 4.6, 2.3)}"/><path d="${rr(2.5, 15.9, 19, 4.6, 2.3)}"/>`,
+      ],
+      [
+        'face',
+        '<path d="M5.4 4.5l3.4 1.3-3.4 1.3z"/><rect x="10.6" y="11.1" width="7.6" height="1.8" rx=".9"/><rect x="10.6" y="17.3" width="7.6" height="1.8" rx=".9"/>',
+      ],
+    ],
+  },
   folder: {
     label: 'Folder',
     layers: [
