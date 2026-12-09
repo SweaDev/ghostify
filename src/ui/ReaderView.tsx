@@ -62,7 +62,7 @@ export function ReaderView(props: { item: GhostItem; grab: Grab }) {
         </div>
         {grab.error && <p className="mt-2 text-amber-600 text-xs">{grab.error}</p>}
       </header>
-      {/* Sanitized with DOMPurify when grabbed (src/feed/reader.ts). */}
+      {/* Sanitized with DOMPurify when grabbed (src/ui/reader.ts). */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized article HTML */}
       <div className="reader" dangerouslySetInnerHTML={{ __html: c.html }} />
     </article>
