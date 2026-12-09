@@ -92,6 +92,9 @@ describe('picker merge', () => {
       'devto-stories-logged-in',
     );
     expect(existingProfile(DEVTO_SITE, 'https://dev.to/tags', 'loggedIn')).toBeUndefined();
+    expect(existingProfile(DEVTO_SITE, 'https://www.dev.to/latest', 'loggedOut')?.pathPattern).toBe(
+      '/latest',
+    );
   });
 });
 
