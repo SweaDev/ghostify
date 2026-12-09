@@ -20,7 +20,11 @@ export interface Preferences {
 }
 
 /** Storage keys that are preferences (a subset of `SETTINGS_KEYS`). */
-export const PREFERENCE_KEYS = ['local:grabDock', 'local:showHidden'] as const;
+export const PREFERENCE_KEYS = [
+  'local:grabDock',
+  'local:grabAdvanced',
+  'local:showHidden',
+] as const;
 
 const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'longPressMs'] as const;
 const TAB_FIELDS = ['popup'] as const;
