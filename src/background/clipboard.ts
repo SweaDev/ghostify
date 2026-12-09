@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { sleep } from '../util';
 import { ensureOffscreen } from './offscreen';
 
 /** The message the background sends the offscreen document to copy text. */
@@ -16,8 +17,6 @@ export function execCopy(doc: Document, text: string): boolean {
     area.remove();
   }
 }
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Writes text to the clipboard from the background: through the offscreen document on Chrome (its
