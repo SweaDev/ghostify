@@ -38,6 +38,7 @@ async function customise() {
   await storage.setItem('local:sites', [{ ...DEFAULT_SITES[0], enabled: false }]);
   await storage.setItem('local:showHidden', true);
   await storage.setItem('local:grabDock', { mode: 'window' });
+  await storage.setItem('local:grabAdvanced', { link: true });
   await storage.setItem('local:browserModels', { m: { at: 1 } });
   return id;
 }
@@ -75,6 +76,7 @@ describe('factoryReset', () => {
     expect(s.tabs.list.map((t) => t.id)).toContain(tab);
     expect(await storage.getItem('local:showHidden')).toBeNull();
     expect(await storage.getItem('local:grabDock')).toBeNull();
+    expect(await storage.getItem('local:grabAdvanced')).toBeNull();
     expect(await storage.getItem('local:aiPaused')).toBe(true);
     expect((await storage.getItem<Site[]>('local:sites'))?.[0]?.enabled).toBe(false);
     expect(await db.secrets.count()).toBe(1);
