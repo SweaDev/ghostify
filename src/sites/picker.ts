@@ -20,11 +20,12 @@ export function existingEntry(
   view: View,
 ): SiteProfileEntry | undefined {
   if (!site) return undefined;
-  const host = new URL(url).hostname;
   const entries = site.profiles.filter((e) => e.view === view);
-  const candidates = entries.map((e) => ({ ...e.profile, hostname: host }));
-  const match = matchProfile(url, candidates);
-  return match && entries[candidates.indexOf(match)];
+  const match = matchProfile(
+    url,
+    entries.map((e) => e.profile),
+  );
+  return match && entries.find((e) => e.profile === match);
 }
 
 export const existingProfile = (
