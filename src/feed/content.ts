@@ -1,4 +1,5 @@
 import { createLlmProxy } from 'feedgrab';
+import { browser } from 'wxt/browser';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { sendMessage } from '../messaging';
 import { hostMatches, resolveProfile } from '../sites/model';
