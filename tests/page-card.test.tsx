@@ -103,17 +103,17 @@ describe('PageCardView', () => {
     expect(screen.getByText(/blog\.test · Post/)).toBeTruthy();
     expect(screen.getByText('feed item')).toBeTruthy();
     const row = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(row).toEqual(['Bookmark', 'Ghostify', 'Later', 'More']);
+    expect(row).toEqual(['Queue', 'Bookmark', 'Ghostify', 'More']);
     expect(pressed()).toEqual([]);
     fireEvent.click(more());
-    expect(screen.getAllByRole('menuitem').map((b) => b.textContent)).toEqual(['Snooze']);
+    expect(screen.getAllByRole('menuitem').map((b) => b.textContent)).toEqual(['Later', 'Snooze']);
   });
 
   it('shows each action’s glyph, Ghostify’s as the ghost button’s', () => {
     render(<Card />);
     const svgOf = (name: RegExp) => button(name).querySelector('.glyph svg');
     expect(svgOf(/^Bookmark$/)?.innerHTML).toContain('g-body');
-    expect(svgOf(/^Later$/)?.innerHTML).toContain('<circle cx="12" cy="12" r="9.2"');
+    expect(svgOf(/^Queue$/)?.innerHTML).toContain('g-face');
     // The default look's ghost stays the sticker.
     expect(button(/^Ghostify$/).querySelector('img')).toBeTruthy();
     fireEvent.click(more());
@@ -132,9 +132,9 @@ describe('PageCardView', () => {
       article: undefined,
     });
     expect(screen.getByRole('status').textContent).toContain('Saved to Bookmarked.');
-    fireEvent.click(button(/^Later$/));
-    await vi.waitFor(() => expect(pressed()).toEqual(['Later']));
-    expect(await db.items.get('blog.test:p1')).toMatchObject({ state: 'later', page: 'item' });
+    fireEvent.click(button(/^Queue$/));
+    await vi.waitFor(() => expect(pressed()).toEqual(['Queued']));
+    expect(await db.items.get('blog.test:p1')).toMatchObject({ state: 'queued', page: 'item' });
     // Undo puts it back where it was.
     fireEvent.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }));
     await vi.waitFor(() => expect(pressed()).toEqual(['Bookmarked']));
@@ -230,7 +230,6 @@ describe('PageCardView', () => {
           { id: 'tab-recipes', label: 'Recipes', glyph: BUTTON },
         ],
         popup: DEFAULT_SETTINGS.tabs.popup,
-        inboxGlyph: DEFAULT_SETTINGS.tabs.inboxGlyph,
       },
     };
     render(<Card />);
@@ -246,7 +245,7 @@ describe('PageCardView', () => {
     const { unmount } = render(<Card captureOffline />);
     const box = screen.getByRole('checkbox', { name: /Offline copy/ }) as HTMLInputElement;
     expect(box.checked).toBe(true);
-    fireEvent.click(button(/^Later$/));
+    fireEvent.click(button(/^Queue$/));
     await vi.waitFor(() => expect(screen.queryByRole('checkbox')).toBeNull());
     expect(await db.contents.get('blog.test:p1')).toMatchObject(article);
     unmount();
