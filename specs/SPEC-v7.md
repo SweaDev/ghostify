@@ -26,3 +26,8 @@ All of v7 is Ghostify's product UI and storage; feedgrab is unchanged.
   - **Blurred** (eye in a frame): what *Showing hidden* did before: each hidden post shows blurred under the veil, and a labelled button at the ghost button's spot unghostifies it, with Undo.
   - **Showing hidden** (open eye): each hidden post shows in full and works as usual; only its list's icon sits at the ghost button's spot, and clicking it unghostifies the post, with Undo.
 - The header button shows the current view's icon and label; Blurred and Showing hidden are filled, so they are hard to forget. The view is a preference: backups, restores and resets keep it, and an older backup's *Show hidden on* restores as Blurred.
+
+## Queue (v7.3)
+- **Queue** is a new built-in action: it hides the post and adds it to the new **Queued** tab (with AI work, like Bookmark and Later). The tray, the popup's page buttons and new installs order the actions **Queue, Bookmark, Ghostify, Later, Snooze**; a tray or page card still in the old default order gets Queue too.
+- **Queued replaces Inbox.** Inbox (the first Later items), its glyph and the Inbox size setting are gone. Queued takes Inbox's place in the popup's tabs, first by default, and the popup and the Ghostify page open on it.
+- **Queued is grouped by date**: by the day each post was queued, the latest day and post first. **Today** always shows; when nothing was queued today it says so. Other days show only when something was queued on them. Searching or filtering shows the matches without days, in the chosen sort.
