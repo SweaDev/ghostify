@@ -34,7 +34,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: a `www.` page of a bare-host site gets the feed's role and ids; a throwing read falls back to the tab's page; tests pass.
 
-- [ ] T188: Sites never overwrite each other
+- [x] T188: Sites never overwrite each other
   Refs: specs/SPEC-v8.md L12; specs/PLAN-v8.md L13
   Files: src/sites/picker.ts, src/sites/registry.ts, src/sites/registration.ts, src/ui/useSettings.ts, tests/sites.test.ts, tests/registration.test.ts
   Depends: none
