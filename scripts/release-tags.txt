@@ -40,3 +40,4 @@ v6.1.0 5e9efe716b95b08c32015c0cd8d0227e8948bec5 v6.1.0: settings backups (sites,
 v7.0.0 6b9e3d15f0e2ff66859b6fb43f2b56e0b437e658 v7.0.0: Ghostify 7, factory reset in Settings → General (settings only, or settings and data) after a snapshot that undoes it, and settings backups
 v7.1.0 61305896a19382e829d7ef533e179806cc82fd1d v7.1.0: preferences backups, restore and Reset preferences in Settings → General (looks, which buttons and tabs show and in what order, their names and glyphs)
 v7.2.0 1cad8412449898fb8952ae04d975c19163e2a526 v7.2.0: the popup's eye button is a menu of three views of hidden posts: Hidden, Blurred (the old Show hidden) and Showing hidden (in full, with just an undo icon)
+v7.3.0 915c1c3e90d6d93c0c5aeac5598567360440bdb3 v7.3.0: a Queue action and the Queued tab in place of Inbox, grouped by the day each post was queued with Today always shown
