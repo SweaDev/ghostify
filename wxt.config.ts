@@ -1,8 +1,8 @@
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import sharp from 'sharp';
+import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'wxt';
-import { feedgrabProxyOnly } from './build/feedgrab-proxy-only';
 
 const newtab = process.env.GHOSTIFY_FLAVOR === 'newtab';
 
@@ -13,7 +13,10 @@ export default defineConfig({
   outDirTemplate: `{{browser}}-mv{{manifestVersion}}${newtab ? '-newtab' : ''}`,
   autoIcons: { baseIconPath: 'assets/icon.png' },
   vite: () => ({
-    plugins: [tailwindcss(), feedgrabProxyOnly()],
+    plugins: [tailwindcss()],
+    // feedgrab without its AI SDK model runner: Ghostify passes feedgrab only proxy backends (the
+    // background runs models through `feedgrab/llm`), so content scripts carry no AI SDK.
+    resolve: { conditions: ['feedgrab-proxy-only', ...defaultClientConditions] },
     // The model worker imports ONNX Runtime's module glue at runtime.
     worker: { format: 'es' },
   }),
