@@ -1,6 +1,7 @@
 import type { FeedItem } from 'feedgrab';
 import type { View } from '../sites/model';
 import type { GhostDraft } from '../store/db';
+import { safeUrl } from '../util';
 
 export interface ExtractContext {
   host: string;
@@ -15,15 +16,7 @@ const MAX_TITLE = 120;
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-function absolute(href: string | null | undefined, base: string): string | undefined {
-  if (!href) return undefined;
-  try {
-    const u = new URL(href, base);
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
+const absolute = (href: string | null | undefined, base: string) => safeUrl(href, base);
 
 /**
  * Turns a feedgrab item into what Ghostify stores. feedgrab recognizes the item's kind and
