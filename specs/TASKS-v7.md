@@ -114,7 +114,7 @@ Spec: `specs/SPEC-v7.md`. Plan: `specs/PLAN-v7.md`.
   Depends: T180
   Done: The Ghostify page and the popup open on Queued, grouped by day with Today always shown ("Nothing queued today." when empty) and other days only with items; search and filters list matches without days; no Inbox anywhere in the UI; tests pass.
 
-- [ ] T182: Docs and version 7.3.0
+- [x] T182: Docs and version 7.3.0
   Refs: specs/PLAN-v7.md L49
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T181
