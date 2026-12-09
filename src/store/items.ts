@@ -108,7 +108,7 @@ export async function laterEnd(): Promise<number> {
   return (last?.order ?? 0) + 1;
 }
 
-/** Later items in their order; the first `limit` of them are the Inbox. */
+/** Later items in their order, at most `limit`. */
 export async function listLater(limit?: number): Promise<GhostItem[]> {
   const q = db.items
     .where('[state+order]')
@@ -132,7 +132,21 @@ export async function moveLater(key: string, to: number, now = Date.now()): Prom
   });
 }
 
-/** Moves an item between tabs. `snoozed` needs `snoozeUntil`; `later` adds it at the end. */
+/** When an item moved to `state` was queued: now for Queued, else none. */
+export const queuedAt = (state: ItemState, now: number) => (state === 'queued' ? now : undefined);
+
+/** Queued items, the most recently queued first (items without a time by when they changed). */
+export async function listQueued(limit?: number): Promise<GhostItem[]> {
+  const items = await db.items.where('state').equals('queued').toArray();
+  const at = (i: GhostItem) => i.queuedAt ?? i.updatedAt;
+  items.sort((a, b) => at(b) - at(a));
+  return limit ? items.slice(0, limit) : items;
+}
+
+/**
+ * Moves an item between tabs. `snoozed` needs `snoozeUntil`; `later` adds it at the end; `queued`
+ * stamps when.
+ */
 export async function setState(
   key: string,
   state: ItemState,
@@ -147,6 +161,7 @@ export async function setState(
     snoozeUntil: state === 'snoozed' ? snoozeUntil : undefined,
     snoozeEnd: undefined,
     order: state === 'later' ? await laterEnd() : undefined,
+    queuedAt: queuedAt(state, now),
     pin: undefined,
     updatedAt: now,
   });
@@ -249,7 +264,7 @@ export async function countByState(): Promise<
 
 /**
  * Moves every item of one list to another (not Snoozed, which needs a time), as when a tab is
- * deleted; items moved to Later go to its end. Returns how many moved.
+ * deleted; items moved to Later go to its end, and to Queued are stamped now. Returns how many moved.
  */
 export async function moveState(from: ItemState, to: ItemState, now = Date.now()): Promise<number> {
   if (to === 'snoozed') throw new Error('Items can not be moved to Snoozed without a time');
@@ -263,6 +278,7 @@ export async function moveState(from: ItemState, to: ItemState, now = Date.now()
         snoozeUntil: undefined,
         snoozeEnd: undefined,
         order,
+        queuedAt: queuedAt(to, now),
         pin: undefined,
         updatedAt: now,
       });
