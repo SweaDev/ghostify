@@ -1,4 +1,5 @@
 import {
+  initQueue,
   JobStopped,
   pauseAll,
   pauseJob,
@@ -99,6 +100,23 @@ describe('ai queue', () => {
     await tick();
     expect(await status('a')).toBe('queued');
     await resumeAll();
+    await tick();
+    a.release('ok');
+    expect(await pa).toBe('ok');
+  });
+
+  it('follows aiPaused when a restore or reset sets it', async () => {
+    await initQueue();
+    const a = gate();
+    const pa = runJob({ id: 'a', kind: 'enrich', label: 'A' }, a.task);
+    await tick();
+    await aiPaused.setValue(true);
+    await tick();
+    expect(await status('a')).toBe('queued');
+    await expect(
+      runJob({ kind: 'search', label: 'S', failIfPaused: true }, async () => 1),
+    ).rejects.toThrow('AI is paused');
+    await aiPaused.setValue(false);
     await tick();
     a.release('ok');
     expect(await pa).toBe('ok');
