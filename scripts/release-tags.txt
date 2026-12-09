@@ -42,3 +42,4 @@ v7.1.0 61305896a19382e829d7ef533e179806cc82fd1d v7.1.0: preferences backups, res
 v7.2.0 1cad8412449898fb8952ae04d975c19163e2a526 v7.2.0: the popup's eye button is a menu of three views of hidden posts: Hidden, Blurred (the old Show hidden) and Showing hidden (in full, with just an undo icon)
 v7.3.0 915c1c3e90d6d93c0c5aeac5598567360440bdb3 v7.3.0: a Queue action and the Queued tab in place of Inbox, grouped by the day each post was queued with Today always shown
 v7.3.1 309fdd0e6887c897f76eba69e54f9aee335a2a85 v7.3.1: fixes from an audit: AI pause follows restores, regenerate says why, posts come back when a page leaves the feed, the Grab panel never vanishes, exact restores, and no site or settings overwrites
+v7.3.2 a29bb0558116b8bdca4c0fd10d96e6ccfd49846a v7.3.2: tidy: thin entrypoints, one helper per job, small snapshots, field outlines through feedgrab, tests for untested modules, a release workflow on the right toolchain
