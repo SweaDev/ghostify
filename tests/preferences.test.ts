@@ -31,7 +31,7 @@ function customised(): { s: Settings; tab: string } {
       list: tabs.list.map((t) =>
         t.id === 'later' ? { ...t, label: 'Soon', glyph: char('⏳') } : t,
       ),
-      popup: ['inbox', id],
+      popup: ['queued', id],
     },
   });
   return { s, tab: id };
@@ -58,7 +58,7 @@ describe('preferences', () => {
     expect(back.actions.list.map((a) => a.id)).not.toContain('mine');
     expect(back.actions.tray).toEqual(['later']);
     expect(back.tabs.list).toHaveLength(DEFAULT_SETTINGS.tabs.list.length);
-    expect(back.tabs.popup).toEqual(['inbox']);
+    expect(back.tabs.popup).toEqual(['queued']);
     // Order follows the backup's (reversed list).
     expect(back.actions.list.map((a) => a.id)).toEqual(
       DEFAULT_SETTINGS.actions.list.map((a) => a.id).reverse(),
@@ -79,13 +79,22 @@ describe('preferences', () => {
     const back = applyPreferences(DEFAULT_SETTINGS, {
       ui: { sort: 'nope' },
       actions: { longPressMs: 99999, tray: ['gone', 'later'], list: [{ id: 'later', glyph: 5 }] },
-      tabs: { inboxGlyph: { kind: 'art', id: 'nope' }, list: 'x' },
+      tabs: { list: 'x' },
     });
     expect(back.actions.longPressMs).toBe(1500);
     expect(back.actions.tray).toEqual(['later']);
     expect(back.actions.list.find((a) => a.id === 'later')?.glyph).toEqual(art('later'));
-    expect(back.tabs.inboxGlyph).toEqual(DEFAULT_SETTINGS.tabs.inboxGlyph);
+    expect(back.tabs.list).toEqual(DEFAULT_SETTINGS.tabs.list);
     expect(applyPreferences(DEFAULT_SETTINGS, 'junk')).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('take an older backup’s Inbox as Queued and drop its Inbox size and glyph', () => {
+    const back = applyPreferences(DEFAULT_SETTINGS, {
+      actions: { inboxSize: 9 },
+      tabs: { popup: ['ghost', 'inbox'], inboxGlyph: art('star') },
+    });
+    expect(back.tabs).toEqual({ ...DEFAULT_SETTINGS.tabs, popup: ['ghost', 'queued'] });
+    expect(back.actions).toEqual(DEFAULT_SETTINGS.actions);
   });
 
   it('defaults reset built-ins, keep custom names with the ghost button glyph', () => {
