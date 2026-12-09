@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" alt="" width="96">
 
-# Ghostify
+# Ghostify (beta)
 
 **Ghost the posts you've seen. Keep the ones you want for later.**
 
