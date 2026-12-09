@@ -190,7 +190,7 @@ Spec: `specs/SPEC-v8.md`. Plan: `specs/PLAN-v8.md`. feedgrab: `../feedgrab/spec/
   Depends: T207
   Done: no copied provider factories or base URLs; errors checked with `instanceof FeedgrabError`; tests pass.
 
-- [ ] T213: Docs and version 8.0.0
+- [x] T213: Docs and version 8.0.0
   Refs: specs/PLAN-v8.md L49
   Files: CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T207-T212
