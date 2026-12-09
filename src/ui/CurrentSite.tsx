@@ -5,6 +5,7 @@ import { sendMessage } from '../messaging';
 import type { Site } from '../sites/model';
 import { findSite } from '../sites/picker';
 import { siteOrigins } from '../sites/registration';
+import { bareHost } from '../util';
 import { useSites } from './SitesSettings';
 
 interface ActiveTab {
@@ -29,7 +30,7 @@ export function CurrentSite() {
 
   const pick = () => {
     // permissions.request must run directly in the click handler (user gesture).
-    const origins = siteOrigins(site ?? ({ hostname: tab.host.replace(/^www\./, '') } as Site));
+    const origins = siteOrigins(site ?? ({ hostname: bareHost(tab.host) } as Site));
     const request = site?.builtin
       ? Promise.resolve(true)
       : browser.permissions.request({ origins });
