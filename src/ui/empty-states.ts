@@ -1,13 +1,13 @@
 import type { ItemState } from '../store/db';
 
-/** A list of items: a state, or Inbox (the first Later items). */
-export type View = ItemState | 'inbox';
+/** A list of items (a tab). */
+export type View = ItemState;
 
 /** What an empty list says, on the Ghostify page and in the popup. */
 export const EMPTY: Record<View, { title: string; hint: string }> = {
-  inbox: {
-    title: 'Inbox zero',
-    hint: 'The first items of Later wait here. Deal with one and the next comes in.',
+  queued: {
+    title: 'Nothing queued',
+    hint: 'Long-press the ghost on a post and pick Queue.',
   },
   ghost: {
     title: 'No ghosts here',
