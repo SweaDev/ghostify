@@ -3,13 +3,13 @@ import type { GhostDraft, GhostItem } from '../store/db';
 import {
   getItem,
   ghostify,
-  itemKey,
   patchItem,
   restore,
   type Snapshot,
   snapshot,
   unghost,
 } from '../store/items';
+import { itemKey } from '../store/keys';
 import type { Settings } from '../store/settings';
 import type { ActionCtx, ActionServices, AtomicAction } from './define';
 import { atomicAction, paramsFor } from './registry';
@@ -48,6 +48,9 @@ function remember(key: string, before: Snapshot | null, now: number) {
   for (const [k, u] of undos) if (now - u.at > UNDO_MS) undos.delete(k);
   undos.set(key, { before, at: now });
 }
+
+/** Forgets every undo: the items they'd bring back have other keys now. */
+export const forgetUndos = () => undos.clear();
 
 /** How many undos are kept (for tests). */
 export const undoCount = () => undos.size;
