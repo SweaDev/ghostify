@@ -2,10 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ImageDown, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
-import { backfillThumbs, imageOrigins } from '../background/thumbs';
-import type { Site } from '../sites/model';
-import { db } from '../store/db';
-import { btn } from './kit';
+import { backfillThumbs, imageOrigins } from '../../background/thumbs';
+import type { Site } from '../../sites/model';
+import { db } from '../../store/db';
+import { btn } from '../kit';
 
 const hostOf = (origin: string) => origin.replace(/^https?:\/\//, '').replace(/\/\*$/, '');
 
