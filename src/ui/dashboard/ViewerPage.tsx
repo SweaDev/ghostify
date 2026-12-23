@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { sendMessage } from '../../messaging';
 import { db } from '../../store/db';
+import { errorText } from '../../util';
 import { GhostIcon } from '../GhostIcon';
 import { ItemDetail, type ViewerTab } from '../ItemDetail';
 import { useToast } from '../Toast';
@@ -10,7 +11,7 @@ import { useSettings } from '../useSettings';
 /** Regenerates an item's summary; a failure (no model, model not downloaded) is shown. */
 export const regenerate = (key: string, show: (message: string) => void) =>
   sendMessage('enrich', { key }).catch((e: unknown) =>
-    show(`Couldn't regenerate: ${e instanceof Error ? e.message : String(e)}`),
+    show(`Couldn't regenerate: ${errorText(e)}`),
   );
 
 /** One item's viewer as a whole page (`dashboard.html#item=<key>`). */
