@@ -84,7 +84,7 @@ const SECTIONS: {
   {
     key: 'general',
     label: 'General',
-    hint: 'Backups, snapshots, factory reset and about Ghostify',
+    hint: 'Upgrades, backups, storage, factory reset and about Ghostify',
     icon: Info,
     Body: GeneralSettings,
   },
@@ -114,8 +114,8 @@ export function SettingsApp() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => {
-    if (sub) window.scrollTo(0, 0);
-  }, [sub]);
+    if (sub && section === 'sites') window.scrollTo(0, 0);
+  }, [sub, section]);
   const go = (s: Section) => {
     history.replaceState(null, '', `#${s}`);
     setRoute({ section: s });
@@ -164,7 +164,7 @@ export function SettingsApp() {
           </nav>
         </aside>
         <main className="min-w-0 flex-1">
-          {!sub && (
+          {(!sub || section !== 'sites') && (
             <header className="mb-4">
               <h2 className="font-semibold text-lg">{current.label}</h2>
               <p className="text-sm text-zinc-500">{current.hint}</p>
