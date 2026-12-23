@@ -1,9 +1,9 @@
 import { mountGhostButton } from '@/src/feed/ghost-button';
+import { glyphSvg } from '@/src/look/button-look';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { art, BUTTON, char, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '@/src/store/label-style';
 import type { ButtonPlacement } from '@/src/store/settings';
-import { glyphSvg } from '@/src/ui/button-look';
 
 function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
   document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul><footer>x</footer>';
