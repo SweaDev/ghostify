@@ -4,6 +4,7 @@ import type { CheckResult } from './ai/check';
 import type { GhostDraft, GhostItem, ItemState, Readable } from './store/db';
 import type { ListQuery } from './store/items';
 import type { Purpose } from './store/settings';
+import type { UpgradeNotice } from './upgrades/notice';
 
 export type LlmReply =
   { ok: true; res: unknown } | { ok: false; error: { code: string; message: string } };
@@ -53,7 +54,8 @@ export interface ProtocolMap {
   runAction(data: { key: string; actionId: string; tabId?: number }): ActionResult;
   /** Undoes the last action on an item (within a minute); false when too late. */
   undoAction(data: { key: string }): boolean;
-  unghost(data: { key: string }): void;
+  /** Returns the key the item was stored under, for `undoAction`. */
+  unghost(data: { key: string }): string;
   /** Ghostify by an auto rule (no AI work); null when the user rescued the item before. */
   autoGhostify(data: GhostDraft): GhostItem | null;
   setState(data: { key: string; state: ItemState; snoozeUntil?: number }): GhostItem;
@@ -61,6 +63,12 @@ export interface ProtocolMap {
   /** From the popup: runs an action on the open page (on its stored item when there is one). */
   savePage(data: SavePageRequest): { key: string; item: GhostItem | null };
   openDashboard(): void;
+  /** The upgrade a page should tell the user about, once in total (null: none). */
+  claimUpgradeNotice(): UpgradeNotice | null;
+  /** Opens Settings → General at the upgrades (the notice's button). */
+  openUpgrades(): void;
+  /** From Settings: runs a version's upgrade; returns what it did. */
+  runUpgrade(data: { version: string }): string;
   /** Feeds of a site (on the sender's page) that need a fresh selector-check sample. */
   samplesNeeded(data: { siteId: string; feedIds: string[]; url: string }): string[];
   /** Stores a feed sample (feedgrab `captureSample`) for checking selectors in Settings. */
