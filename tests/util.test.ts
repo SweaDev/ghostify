@@ -1,4 +1,12 @@
-import { bareHost, isRecord, safeUrl, sleep } from '@/src/util';
+import {
+  atMostEvery,
+  bareHost,
+  errorText,
+  isRecord,
+  safeUrl,
+  sleep,
+  withoutSlash,
+} from '@/src/util';
 
 describe('util', () => {
   it('isRecord takes plain objects only', () => {
@@ -26,4 +34,21 @@ describe('util', () => {
     await sleep(15);
     expect(Date.now() - t).toBeGreaterThanOrEqual(10);
   });
+});
+
+it('atMostEvery drops calls that come too soon', () => {
+  vi.useFakeTimers();
+  const f = vi.fn();
+  const g = atMostEvery(100, f);
+  g(1);
+  g(2);
+  vi.advanceTimersByTime(100);
+  g(3);
+  expect(f.mock.calls).toEqual([[1], [3]]);
+  vi.useRealTimers();
+});
+
+it('joins server URLs and reads any error', () => {
+  expect(withoutSlash('http://localhost:11434//')).toBe('http://localhost:11434');
+  expect([errorText(new Error('no')), errorText('no'), errorText(3)]).toEqual(['no', 'no', '3']);
 });
