@@ -16,13 +16,13 @@ import { db } from '../store/db';
 import { feedState, getItem, itemKey, listItems, setState } from '../store/items';
 import { samplesNeeded, saveSample } from '../store/samples';
 import { getSettings } from '../store/settings';
+import { makeThumb } from '../thumbs';
 import { pauseAll, pauseJob, resumeAll, resumeJob, runJob, stopAll, stopJob } from './ai-queue';
 import { deleteModel, downloadModel } from './browser-models';
 import { guard } from './guard';
 import { backfill, reindex } from './indexer';
 import { actionServices, ask, digest, embedKey, enrich, forget, searchSemantic } from './jobs';
 import { savePage } from './page';
-import { makeThumb } from './thumbs';
 
 const JOB = { pause: pauseJob, resume: resumeJob, stop: stopJob };
 
