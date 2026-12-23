@@ -55,6 +55,16 @@ describe('background handlers', () => {
     await expect(
       handlers.act({ draft, actionId: 'bookmark-only', fromPage: true }),
     ).rejects.toThrow(/not offered/);
+    // One in the tray of a feed of the site runs too; the same feed name on another site doesn't.
+    const feedTrays = { 'devto|home-feed-1': ['bookmark-hide'], 'other|home-feed-1': ['view'] };
+    await saveSettings({
+      ...s,
+      actions: { ...s.actions, siteTrays: { devto: ['later'] }, feedTrays },
+    });
+    await expect(handlers.act({ draft, actionId: 'view', fromPage: true })).rejects.toThrow(
+      /not offered/,
+    );
+    await handlers.act({ draft, actionId: 'bookmark-hide', fromPage: true });
     await handlers.act({ draft, actionId: 'later', fromPage: true });
     await db.items.update('dev.to:a', { pin: 'snooze' });
     await expect(
