@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { serializer } from '../util';
 import type { Site } from './model';
 
 /** The WXT-built bundle of `entrypoints/feed.content.ts`. */
@@ -20,18 +21,15 @@ export function siteOrigins(site: Site): string[] {
   return h.startsWith('www.') ? [`*://${h}/*`] : [`*://${h}/*`, `*://www.${h}/*`];
 }
 
-let syncing: Promise<unknown> = Promise.resolve();
+const queue = serializer('registrations');
 
 /**
  * Registers the feed content script for every enabled, user-added site whose host permission is
  * granted, and unregisters the rest. Built-in sites use static manifest content scripts. Calls run
  * one after another, so two quick edits never register the same script id twice.
  */
-export function syncRegistrations(sites: Site[], api: RegistrationApi = browser): Promise<void> {
-  const run = syncing.then(() => sync(sites, api));
-  syncing = run.catch(() => {});
-  return run;
-}
+export const syncRegistrations = (sites: Site[], api: RegistrationApi = browser): Promise<void> =>
+  queue(() => sync(sites, api));
 
 async function sync(sites: Site[], api: RegistrationApi): Promise<void> {
   const wanted = new Map<string, string[]>();
