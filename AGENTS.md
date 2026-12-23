@@ -55,7 +55,7 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - `bun run typecheck` — `wxt prepare && tsc --noEmit`
 - `bun run check:env` — Node and Bun against `package.json` `engines` (Vitest and WXT run on the `node` on PATH; jsdom sets the Node range)
 - `bun run check` — check:env + lint + typecheck + test
-- `bun run icon` — renders `assets/icon*.png` from `src/ui/ghost-art.ts`
+- `bun run icon` — renders `assets/icon*.png` from `src/look/ghost-art.ts`
 - `bun run gen:glyphs` — regenerates `src/ui/glyph-names.json` for the glyph picker
 - `bun run screenshots` — builds Chrome and retakes the README pictures (`docs/images/`) from a demo feed (`--no-build`, `CHROMIUM_PATH`)
 
