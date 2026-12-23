@@ -7,14 +7,9 @@ import {
   downloadsItem,
   MODEL_CACHE,
 } from '../store/browser-models';
+import { serializer } from '../util';
 
-// Storage writes are read-modify-write; run them one after another.
-let chain: Promise<unknown> = Promise.resolve();
-const serial = <T>(f: () => Promise<T>): Promise<T> => {
-  const next = chain.then(f, f);
-  chain = next.catch(() => {});
-  return next;
-};
+const serial = serializer('browser-models');
 
 const setProgress = (key: string, p?: DownloadProgress) =>
   serial(async () => {
