@@ -267,10 +267,9 @@ function startFeed({
       .catch(warn);
   /** Unghostifies a veiled item (blurred or shown): a plain post again, with Undo. */
   const unhide = async (item: FeedItem) => {
-    const key = `${host}:${item.id}`;
     hidden.restore(item.id);
     try {
-      await api.unghost(key);
+      const key = await api.unghost(`${host}:${item.id}`);
       button.toast('Unghostified', {
         label: 'Undo',
         run: () => {
