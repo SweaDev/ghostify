@@ -352,8 +352,8 @@ describe('feed runtime', () => {
         sites: [DEVTO_SITE],
         api,
         hiddenView: 'blurred',
-        veilStyle: { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'media' },
-        feedVeilStyles: { 'home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
+        look: { veil: { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'media' } },
+        feedLooks: { 'home-feed-1': { veil: { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } } },
       });
       await vi.waitFor(() => expect(veilBoxes().length).toBeGreaterThan(0));
       const backed = stories().map((el) => el.style.backgroundColor === 'rgb(15, 15, 15)');
@@ -726,8 +726,15 @@ describe('tray actions and pins', () => {
       sites: [DEVTO_SITE],
       api,
       actions: DEFAULT_ACTIONS.list,
-      tray: trayFor({ ...DEFAULT_ACTIONS, tray: ['bookmark-hide', 'bookmark-only', 'later'] }),
+      look: {
+        tray: trayFor({ ...DEFAULT_ACTIONS, tray: ['bookmark-hide', 'bookmark-only', 'later'] }),
+      },
       longPressMs: 10,
+    });
+  const hover = (el: Element) =>
+    vi.waitFor(() => {
+      el.querySelector('h2')?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      expect(button().classList.contains('on')).toBe(true);
     });
   const trayItem = (label: string) =>
     document
@@ -737,7 +744,7 @@ describe('tray actions and pins', () => {
   it('shows each tray action’s glyph', async () => {
     const { api } = fakeApi();
     const rt = startWithTray(api);
-    await vi.waitFor(() => expect(trayItem('Later')).toBeTruthy());
+    await hover(stories()[0] as HTMLElement);
     const html = (markup: string) => {
       const d = document.createElement('div');
       d.innerHTML = markup;
@@ -747,6 +754,71 @@ describe('tray actions and pins', () => {
     expect(trayItem('Bookmark only').innerHTML).toBe(html(glyphSvg(art('bookmark-eye'))));
     expect(trayItem('Later').innerHTML).toBe(html(glyphSvg(art('later'))));
     rt.dispose();
+  });
+
+  it('shows a feed’s own look, labels and tray on its items, pins and undo buttons', async () => {
+    const own = {
+      placement: { corner: 'bottom-left', vertical: 4, horizontal: 12 } as const,
+      style: { ...DEFAULT_SETTINGS.ui.buttonStyle, size: 50 },
+      label: { ...DEFAULT_SETTINGS.ui.labelStyle, size: 17 },
+      tray: trayFor({ ...DEFAULT_ACTIONS, tray: ['bookmark-only'] }),
+    };
+    const seen = async (url: string) => {
+      devtoDoc();
+      const { api } = fakeApi();
+      const rt = startFeedRuntime({
+        doc: document,
+        url,
+        sites: [DEVTO_SITE],
+        api,
+        actions: DEFAULT_ACTIONS.list,
+        look: { tray: trayFor({ ...DEFAULT_ACTIONS, tray: ['later', 'bookmark-only'] }) },
+        feedLooks: { 'home-feed-1': own },
+      });
+      const [first, second] = stories() as [HTMLElement, HTMLElement];
+      for (const el of [first, second])
+        el.getBoundingClientRect = () => new DOMRect(10, 100, 400, 200);
+      await hover(first);
+      const root = document.querySelector('[data-ghostify]')?.shadowRoot;
+      const vars = (el?: HTMLElement | null) => [
+        el?.style.getPropertyValue('--gb-size'),
+        el?.style.getPropertyValue('--lb-size'),
+        el?.style.left,
+      ];
+      const offered = [...(root?.querySelectorAll('.tray .gb') ?? [])].map((b) =>
+        b.getAttribute('aria-label'),
+      );
+      const left = button().style.left;
+      button().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      trayItem('Bookmark only').click();
+      await vi.waitFor(() => expect(pinButtons()).toHaveLength(1));
+      const pin = vars(pinRoot()?.querySelector<HTMLElement>('.slot'));
+      await vi.waitFor(() => expect(button().classList.contains('on')).toBe(false));
+      await hover(second);
+      button().click();
+      await vi.waitFor(() => expect(isHidden(second)).toBe(true));
+      rt.setHiddenView('blurred');
+      const undo = second
+        .querySelector('[data-ghostify-veil]')
+        ?.shadowRoot?.querySelector<HTMLElement>('.slot');
+      const undoAt = [undo?.style.getPropertyValue('--gb-size'), undo?.style.bottom];
+      rt.dispose();
+      return { offered, left, pin, undoAt };
+    };
+    expect(await seen('https://dev.to/')).toEqual({
+      offered: ['Bookmark only'],
+      left: '22px',
+      pin: ['50px', '17px', '22px'],
+      undoAt: ['50px', '4px'],
+    });
+    // Another page's feed has the same selectors and feedgrab id, but its own name.
+    const size = `${DEFAULT_SETTINGS.ui.labelStyle.size}px`;
+    expect(await seen('https://dev.to/latest')).toEqual({
+      offered: ['Later', 'Bookmark only'],
+      left: '366px',
+      pin: ['36px', size, '366px'],
+      undoAt: ['36px', ''],
+    });
   });
 
   it('runs a tray action that hides the item', async () => {
