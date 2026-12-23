@@ -166,7 +166,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T249
   Done: data backups convert both ways; a full snapshot undoes the upgrade; tests pass.
 
-- [ ] T251: Settings → General → Upgrades
+- [x] T251: Settings → General → Upgrades
   Refs: specs/SPEC-v10.md L41; specs/PLAN-v10.md L67
   Files: src/ui/UpgradeSettings.tsx, src/ui/GeneralSettings.tsx, tests/upgrade-settings.test.tsx
   Depends: T249
