@@ -341,6 +341,38 @@ describe('feed runtime', () => {
     rt.dispose();
   });
 
+  it('draws each feed’s own veil, by feed name, else the site’s', async () => {
+    const { api, state } = fakeApi();
+    state.ghostAll = true;
+    document.body.style.backgroundColor = 'rgb(15, 15, 15)';
+    const veiled = async (url: string) => {
+      const rt = startFeedRuntime({
+        doc: document,
+        url,
+        sites: [DEVTO_SITE],
+        api,
+        hiddenView: 'blurred',
+        veilStyle: { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'media' },
+        feedVeilStyles: { 'home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
+      });
+      await vi.waitFor(() => expect(veilBoxes().length).toBeGreaterThan(0));
+      const backed = stories().map((el) => el.style.backgroundColor === 'rgb(15, 15, 15)');
+      const media = stories().map((el) => el.hasAttribute('data-feedgrab-media'));
+      rt.dispose();
+      return { backed: new Set(backed), media: new Set(media) };
+    };
+    expect(await veiled('https://dev.to/')).toEqual({
+      backed: new Set([true]),
+      media: new Set([false]),
+    });
+    // The feed of another page has the same selectors and feedgrab id, but its own name.
+    expect(await veiled('https://dev.to/latest')).toEqual({
+      backed: new Set([false]),
+      media: new Set([true]),
+    });
+    document.body.removeAttribute('style');
+  });
+
   it('gives veiled items an undo button at the ghost button spot while blurred', async () => {
     const { api, ghosted, state } = fakeApi();
     // The first story seen is in Later.
