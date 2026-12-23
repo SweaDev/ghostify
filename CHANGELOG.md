@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.1.0] - 2026-12-23
+### Added
+- A feed can have its own ghost button position, look and labels (Settings → Appearance) and its own long-press tray (Settings → Actions), as well as its own veil. Without them it uses its site's.
+### Changed
+- In Settings → Appearance, the feed picker is next to the site picker and applies to every card, not only the veil.
+
 ## [9.0.0] - 2026-12-23
 ### Added
 - Three veils over Blurred posts: **Veil** (as before, the default), **Deep Veil** (blurs all of the post, text included, on every site) and **Media Veil** (blurs only pictures and videos), in Settings → Appearance → Veil.
@@ -501,7 +507,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.0...HEAD
+[9.1.0]: https://github.com/SweaDev/ghostify/compare/v9.0.0...v9.1.0
 [9.0.0]: https://github.com/SweaDev/ghostify/compare/v8.0.0...v9.0.0
 [8.0.0]: https://github.com/SweaDev/ghostify/compare/v7.4.1...v8.0.0
 [7.4.1]: https://github.com/SweaDev/ghostify/compare/v7.4.0...v7.4.1
