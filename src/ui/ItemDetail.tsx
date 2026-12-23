@@ -10,17 +10,17 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { type ComponentType, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ComponentType, type ReactNode, useRef, useState } from 'react';
 import type { GhostItem } from '../store/db';
 import { AskPanel } from './AskPanel';
 import { timeAgo } from './format';
 import { GhostIcon } from './GhostIcon';
 import { btnPrimary } from './kit';
+import { useDialog } from './layers';
 import { openUrl, type Target, viewerUrl } from './open';
 import { ReaderView } from './ReaderView';
 import { Tags } from './Tags';
 import { useContent } from './useContent';
-import { useDialogFocus } from './useDialogFocus';
 import { type Finder, InFeedContent, MediaView } from './viewers/MediaView';
 
 export type ViewerTab = 'overview' | 'reader' | 'ask';
@@ -128,13 +128,7 @@ export function ItemDetail(props: {
   const [wide, setWide] = useState(false);
   const grab = useContent(item);
   const dialog = useRef<HTMLElement>(null);
-  useDialogFocus(dialog, !page);
-  useEffect(() => {
-    if (page) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, page]);
+  useDialog(dialog, onClose, !page);
 
   const openViewer = (target: Target) => {
     openUrl(viewerUrl(item.key, tab), target);
