@@ -1,6 +1,5 @@
 import { RotateCcw } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import type { Site } from '../sites/model';
 import {
   type ButtonStyle,
   CLICK_MOTIONS,
@@ -11,14 +10,13 @@ import {
   LIMITS,
   type Shadow,
 } from '../store/button-style';
-import type { Settings } from '../store/settings';
 import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
 import { CLICK, clickMs, HOVER } from './button-motion';
 import { hasLook, PRESETS } from './button-presets';
 import { ColorField } from './ColorField';
 import { GlyphPicker } from './GlyphPicker';
 import { btnQuiet, card, field } from './kit';
-import { OwnSwitch } from './SiteScope';
+import { OwnSwitch, type Scope, type ScopedValue } from './SiteScope';
 import { Switch } from './Switch';
 
 /** The ghost button as it looks on a page (shares the page button's CSS). */
@@ -203,21 +201,13 @@ function ShadowFields(props: { label: string; value: Shadow; onChange(s: Shadow)
   );
 }
 
-/** Settings → Appearance: how the ghost button looks, for all sites or one site. */
+/** Settings → Appearance: how the ghost button looks, for all sites, a site or a feed. */
 export function ButtonStyleCard(props: {
-  ui: Settings['ui'];
-  setUi(ui: Partial<Settings['ui']>): void;
-  site?: Site;
+  /** The setting on the picked site or feed. */
+  own: ScopedValue<ButtonStyle>;
+  scope: Scope;
 }) {
-  const { ui, setUi, site } = props;
-  const override = site && ui.siteButtonStyles[site.id];
-  const value = override || ui.buttonStyle;
-  const setOverride = (s?: ButtonStyle) => {
-    if (!site) return;
-    const { [site.id]: _, ...rest } = ui.siteButtonStyles;
-    setUi({ siteButtonStyles: s ? { ...rest, [site.id]: s } : rest });
-  };
-  const onChange = (s: ButtonStyle) => (site ? setOverride(s) : setUi({ buttonStyle: s }));
+  const { value, editable, set: onChange } = props.own;
   const set = (p: Partial<ButtonStyle>) => onChange({ ...value, ...p });
   const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_BUTTON_STYLE);
   const char = value.glyph.kind === 'char';
@@ -232,24 +222,19 @@ export function ButtonStyleCard(props: {
             then fine-tune it. Hover a preview to see its glow, click it to see it ghostify.
           </p>
         </div>
-        {!isDefault && (!site || override) && (
+        {!isDefault && editable && (
           <button type="button" className={btnQuiet} onClick={() => onChange(DEFAULT_BUTTON_STYLE)}>
             <RotateCcw className="size-4" /> Reset
           </button>
         )}
       </div>
-      {site && (
+      {props.scope.site && (
         <div className="mt-3">
-          <OwnSwitch
-            site={site}
-            noun="look"
-            on={!!override}
-            onChange={(on) => setOverride(on ? ui.buttonStyle : undefined)}
-          />
+          <OwnSwitch scope={props.scope} noun="look" on={editable} onChange={props.own.setOwn} />
         </div>
       )}
       <fieldset
-        disabled={!!site && !override}
+        disabled={!editable}
         className="mt-4 flex min-w-0 flex-col gap-4 transition disabled:opacity-50"
       >
         <Preview style={value} />
@@ -286,7 +271,7 @@ export function ButtonStyleCard(props: {
                 label="Ghost button glyph"
                 value={value.glyph}
                 look={value}
-                disabled={!!site && !override}
+                disabled={!editable}
                 onChange={(glyph) => glyph.kind !== 'button' && set({ glyph })}
               />
             </div>
