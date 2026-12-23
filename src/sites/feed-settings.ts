@@ -1,5 +1,5 @@
 import { feedKey } from '../store/feed-key';
-import { getSettings, saveSettings } from '../store/settings';
+import { updateSettings } from '../store/settings';
 import { getSites } from './registry';
 
 /**
@@ -10,7 +10,7 @@ import { getSites } from './registry';
 export async function syncFeedSettings(
   renamed: { siteId: string; names: Record<string, string> } = { siteId: '', names: {} },
 ): Promise<void> {
-  const [sites, settings] = await Promise.all([getSites(), getSettings()]);
+  const sites = await getSites();
   const moved = new Map(
     Object.entries(renamed.names).map(([from, to]) => [
       feedKey(renamed.siteId, from),
@@ -28,17 +28,18 @@ export async function syncFeedSettings(
         .map(([key, v]) => [moved.get(key) ?? key, v] as const)
         .filter(([key]) => feeds.has(key)),
     );
-  const { ui, actions } = settings;
-  const next = {
-    ...settings,
-    ui: {
-      ...ui,
-      feedGhostButtons: sync(ui.feedGhostButtons),
-      feedButtonStyles: sync(ui.feedButtonStyles),
-      feedLabelStyles: sync(ui.feedLabelStyles),
-      feedVeilStyles: sync(ui.feedVeilStyles),
-    },
-    actions: { ...actions, feedTrays: sync(actions.feedTrays) },
-  };
-  if (JSON.stringify(next) !== JSON.stringify(settings)) await saveSettings(next);
+  await updateSettings((settings) => {
+    const { ui, actions } = settings;
+    return {
+      ...settings,
+      ui: {
+        ...ui,
+        feedGhostButtons: sync(ui.feedGhostButtons),
+        feedButtonStyles: sync(ui.feedButtonStyles),
+        feedLabelStyles: sync(ui.feedLabelStyles),
+        feedVeilStyles: sync(ui.feedVeilStyles),
+      },
+      actions: { ...actions, feedTrays: sync(actions.feedTrays) },
+    };
+  });
 }
