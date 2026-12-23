@@ -5,7 +5,8 @@ import { handlers } from '@/src/background/handlers';
 import { savePage } from '@/src/background/page';
 import { db, type GhostDraft } from '@/src/store/db';
 import { BUTTON } from '@/src/store/glyph';
-import { getItem, itemKey } from '@/src/store/items';
+import { getItem } from '@/src/store/items';
+import { itemKey } from '@/src/store/keys';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
 
 const NOW = 1_000_000;
