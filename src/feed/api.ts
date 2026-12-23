@@ -1,6 +1,7 @@
 import type { ActionResult } from '../actions/run';
 import { sendMessage } from '../messaging';
 import type { GhostDraft, GhostItem, ItemState } from '../store/db';
+import { errorText } from '../util';
 
 /** Of some feed items: the ids to hide, and the pinned action of the ones that stay. */
 export interface FeedState {
@@ -26,7 +27,7 @@ export interface RuntimeApi {
 
 /** True for the error Chrome throws once the extension reloads under a still-open page. */
 export function isContextInvalidated(e: unknown): boolean {
-  return /extension context invalidated/i.test(e instanceof Error ? e.message : String(e));
+  return /extension context invalidated/i.test(errorText(e));
 }
 
 export const messagingApi: RuntimeApi = {
