@@ -54,7 +54,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
 
 ## Phase 47: Audit fixes (v9.1.1)
 
-- [ ] T233: Only the topmost menu or dialog reacts
+- [x] T233: Only the topmost menu or dialog reacts
   Refs: specs/SPEC-v10.md L21; specs/PLAN-v10.md L35
   Files: src/ui/layers.ts, the dialogs and menus in src/ui, tests/layers.test.tsx
   Depends: none
