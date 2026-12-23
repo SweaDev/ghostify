@@ -65,7 +65,13 @@ describe('factoryReset', () => {
     await saveSettings({
       ...(await getSettings()),
       ai: { ...DEFAULT_SETTINGS.ai, enabled: true },
-      ui: { ...DEFAULT_SETTINGS.ui, theme: 'dark' },
+      ui: {
+        ...DEFAULT_SETTINGS.ui,
+        theme: 'dark',
+        feedVeilStyles: {
+          'devto|devto-stories': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' },
+        },
+      },
     });
     await storage.setItem('local:aiPaused', true);
     await factoryReset('preferences', 10);
