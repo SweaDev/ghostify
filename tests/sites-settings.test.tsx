@@ -5,7 +5,7 @@ import { mergeSites, parseSitesJson, serializeSites } from '@/src/sites/io';
 import { ensureDefaultSites, getSites, saveSite, sitesItem } from '@/src/sites/registry';
 import { getSamples, saveSample } from '@/src/store/samples';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
-import { SitesSettings } from '@/src/ui/SitesSettings';
+import { SitesSettings } from '@/src/ui/sites/SitesSettings';
 
 afterEach(cleanup);
 const click = (el: HTMLElement) => act(async () => void fireEvent.click(el));
