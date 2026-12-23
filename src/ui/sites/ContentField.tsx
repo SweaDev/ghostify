@@ -8,9 +8,9 @@ import {
 } from 'feedgrab';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
-import { typeLabel } from './grab/bits';
-import { KIND_INFO, KINDS } from './kinds';
-import { btnQuiet, field } from './kit';
+import { typeLabel } from '../grab/bits';
+import { KIND_INFO, KINDS } from '../kinds';
+import { btnQuiet, field } from '../kit';
 
 const LABEL: Record<FieldName, string> = {
   title: 'Title',
