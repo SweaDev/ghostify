@@ -5,7 +5,7 @@ import { db } from '@/src/store/db';
 import { ghostify } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { normalizeTabs } from '@/src/store/tabs';
-import { Dashboard } from '@/src/ui/Dashboard';
+import { Dashboard } from '@/src/ui/dashboard/Dashboard';
 import { OLLAMA_AI } from './ollama-ai';
 
 const draft = (id: string, extra = {}) => ({
