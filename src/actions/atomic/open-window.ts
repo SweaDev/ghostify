@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { safeUrl } from '../../background/guard';
+import { safeUrl } from '../../util';
 import { defineAtomic } from '../define';
 
 /** Opens the item's link in a new window. */
