@@ -1,10 +1,11 @@
 import { FILE_PROVIDER, providerLabel } from 'feedgrab';
 import { ExternalLink, FileText, Loader2, Play, Search, X } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import type { GhostItem } from '../../store/db';
 import { duration } from '../format';
 import { btn } from '../kit';
+import { useDialog } from '../layers';
 import { sanitizeHtml } from '../sanitize';
 
 /**
@@ -221,12 +222,9 @@ function PdfView({ item }: { item: GhostItem }) {
 function ImageView({ item }: { item: GhostItem }) {
   const images = item.images?.length ? item.images : item.image ? [{ src: item.image }] : [];
   const [open, setOpen] = useState<number | null>(null);
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  const viewer = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(null);
+  useDialog(viewer, close, open !== null);
   const first = images[0];
   if (!first) return null;
   const shown = open === null ? undefined : images[open];
@@ -261,10 +259,13 @@ function ImageView({ item }: { item: GhostItem }) {
       )}
       {shown && (
         <div
+          ref={viewer}
+          tabIndex={-1}
           role="dialog"
+          aria-modal="true"
           aria-label="Image"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-          onClick={() => setOpen(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 outline-none"
+          onClick={close}
           onKeyDown={() => {}}
         >
           <img
@@ -277,7 +278,7 @@ function ImageView({ item }: { item: GhostItem }) {
             type="button"
             aria-label="Close image"
             className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
-            onClick={() => setOpen(null)}
+            onClick={close}
           >
             <X className="size-5" />
           </button>
