@@ -4,7 +4,7 @@
  * the toolbar sizes in the build (see `wxt.config.ts`).
  */
 import sharp from 'sharp';
-import { MARK_SVG, smallMarkSvg } from '../src/ui/ghost-art';
+import { MARK_SVG, smallMarkSvg } from '../src/look/ghost-art';
 
 const at = (path: string) => new URL(`../${path}`, import.meta.url).pathname;
 await sharp(Buffer.from(MARK_SVG)).png({ compressionLevel: 9 }).toFile(at('assets/icon.png'));
