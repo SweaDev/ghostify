@@ -72,7 +72,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: a windows-1252 page reads right; a stored form isn't shown; tests pass.
 
-- [ ] T236: Damaged stored settings fall back
+- [x] T236: Damaged stored settings fall back
   Refs: specs/SPEC-v10.md L24; specs/PLAN-v10.md L37
   Files: src/store/settings.ts, src/store/button-style.ts, tests/settings.test.ts
   Depends: none
