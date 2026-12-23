@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { DEVTO_SITE } from '@/src/sites/defaults';
 import { sitesItem } from '@/src/sites/registry';
 import { BUILTIN_ACTIONS } from '@/src/store/actions';
 import { art, EMOJI_GHOST } from '@/src/store/glyph';
@@ -145,17 +146,7 @@ describe('Settings → Actions', () => {
   });
 
   it('orders and removes tray buttons, for all sites or one site', async () => {
-    await sitesItem.setValue([
-      {
-        id: 'devto',
-        hostname: 'dev.to',
-        label: 'DEV',
-        enabled: true,
-        builtin: false,
-        profiles: [],
-        rules: [],
-      },
-    ]);
+    await sitesItem.setValue([{ ...DEVTO_SITE, label: 'DEV' }]);
     render(<ActionsSettings />);
     await screen.findByText('Long-press tray');
     const tray = within(screen.getByRole('region', { name: 'Long-press tray' }));
@@ -182,6 +173,22 @@ describe('Settings → Actions', () => {
       expect(a.siteTrays.devto).toEqual(['queue', 'bookmark-hide', 'snooze']);
       expect(a.tray).toEqual(['queue', 'bookmark-hide', 'snooze', 'later']);
     });
+    // A feed's own tray starts from its site's.
+    fireEvent.change(tray.getByLabelText('Feed'), { target: { value: 'home-feed-1' } });
+    expect(tray.getByText('Uses the tray of DEV')).toBeTruthy();
+    await click(tray.getByRole('switch', { name: 'Own tray for home-feed-1' }));
+    await click(tray.getByLabelText('Remove Snooze from the tray'));
+    await vi.waitFor(async () => {
+      const a = await saved();
+      expect(a.feedTrays).toEqual({ 'devto|home-feed-1': ['queue', 'bookmark-hide'] });
+      expect(a.siteTrays.devto).toEqual(['queue', 'bookmark-hide', 'snooze']);
+    });
+    expect(tray.getByRole('option', { name: 'home-feed-1 · / (own tray)' })).toBeTruthy();
+    expect(tray.getByRole('option', { name: 'DEV (own tray and feed trays)' })).toBeTruthy();
+    await click(tray.getByRole('switch', { name: 'Own tray for home-feed-1' }));
+    await vi.waitFor(async () => expect((await saved()).feedTrays).toEqual({}));
+
+    fireEvent.change(tray.getByLabelText('Feed'), { target: { value: '' } });
     await click(tray.getByRole('switch', { name: 'Own tray on DEV' }));
     await vi.waitFor(async () => expect((await saved()).siteTrays).toEqual({}));
   });
