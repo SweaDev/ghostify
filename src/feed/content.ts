@@ -4,16 +4,7 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { sendMessage } from '../messaging';
 import { hostMatches, resolveProfile } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
-import { trayFor } from '../store/actions';
-import {
-  feedVeilsOf,
-  getSettings,
-  labelFor,
-  placementFor,
-  styleFor,
-  veilFor,
-  watchSettings,
-} from '../store/settings';
+import { feedLooksOf, getSettings, lookFor, watchSettings } from '../store/settings';
 import { getHiddenView, watchHiddenView } from '../store/show-hidden';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
@@ -45,23 +36,15 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       getHiddenView(),
     ]);
     const site = sites.find((s) => hostMatches(s.hostname, location.hostname));
-    const placement = placementFor(settings, site?.id);
-    const style = styleFor(settings, site?.id);
-    const tray = trayFor(settings.actions, site?.id);
-    const label = labelFor(settings, site?.id);
-    const veilStyle = veilFor(settings, site?.id);
-    const feedVeilStyles = site ? feedVeilsOf(settings, site.id) : {};
+    const look = lookFor(settings, site?.id);
+    const feedLooks = site ? feedLooksOf(settings, site.id) : {};
     const { list: actions, longPressMs } = settings.actions;
     const next = JSON.stringify([
       site,
       settings.ai.enabled,
-      placement,
-      style,
+      look,
+      feedLooks,
       actions,
-      tray.map((a) => a.id),
-      label,
-      veilStyle,
-      feedVeilStyles,
       settings.tabs,
       longPressMs,
     ]);
@@ -77,13 +60,9 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       onViewChange: () => void restart(),
       llm: settings.ai.enabled ? llm : undefined,
       alive: () => browser.runtime?.id != null,
-      placement,
-      style,
+      look,
+      feedLooks,
       actions,
-      tray,
-      label,
-      veilStyle,
-      feedVeilStyles,
       tabs: settings.tabs,
       longPressMs,
       hiddenView,
