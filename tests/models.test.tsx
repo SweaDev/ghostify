@@ -110,9 +110,12 @@ describe('AiSettings', () => {
       expect((await getSettings()).ai.decision.model).toBe('gemini-3-flash'),
     );
     fireEvent.change(select, { target: { value: '__custom__' } });
-    fireEvent.change(screen.getByLabelText('Decision model model id'), {
-      target: { value: 'my-model' },
-    });
+    const id = screen.getByLabelText('Decision model model id');
+    fireEvent.change(id, { target: { value: 'my-model' } });
+    // Not saved per keystroke: the background would act on half a name.
+    await new Promise((r) => setTimeout(r, 20));
+    expect((await getSettings()).ai.decision.model).toBe('gemini-3-flash');
+    fireEvent.blur(id);
     await vi.waitFor(async () => expect((await getSettings()).ai.decision.model).toBe('my-model'));
     vi.unstubAllGlobals();
     await saveKey('gemini', '');
