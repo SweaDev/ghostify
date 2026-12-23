@@ -21,14 +21,14 @@ import { type TabDef, targetTabs } from '../store/tabs';
 import { ActionIcon } from './ActionMenu';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { GlyphPicker } from './GlyphPicker';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 import { btn, btnQuiet, card, field } from './kit';
 import { type OrderEntry, OrderList, shift } from './OrderList';
 import { OwnSwitch, ownList, ScopePicker, scopedValue, useScope } from './SiteScope';
-import { useSites } from './SitesSettings';
 import { Switch } from './Switch';
 import { shortLabel } from './short-label';
 import { useSettings } from './useSettings';
+import { useSites } from './useSites';
 
 const ATOMS = [...ATOMIC_ACTIONS.values()];
 
