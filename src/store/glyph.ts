@@ -5,7 +5,7 @@
 
 import { isRecord } from '../util';
 
-/** Ghostify's own drawn glyphs (`src/ui/glyph-art.ts`). */
+/** Ghostify's own drawn glyphs (`src/look/glyph-art.ts`). */
 export const ART_IDS = [
   'ghost',
   'bookmark',
