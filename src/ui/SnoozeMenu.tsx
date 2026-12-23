@@ -1,6 +1,6 @@
 import { CalendarClock } from 'lucide-react';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 import { useDismiss } from './layers';
 import { snoozePresets, toLocalInput } from './snooze';
 
