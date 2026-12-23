@@ -3,6 +3,7 @@
 import { describePage } from 'feedgrab/page';
 import { db, type GhostItem } from '@/src/store/db';
 import {
+  decodePage,
   grabContent,
   MAX_PAGE_BYTES,
   pageFacts,
@@ -128,5 +129,40 @@ describe('reader', () => {
       page,
     );
     expect(own.media).toBeUndefined();
+  });
+});
+
+describe('page charsets', () => {
+  /** Text whose characters are single bytes in windows-1252 (’ is 0x92 there). */
+  const latin = (s: string) =>
+    new Uint8Array([...s].map((c) => (c === '’' ? 0x92 : c.charCodeAt(0))));
+
+  it('reads a page in the charset it states', () => {
+    const text = 'd’été';
+    const html = (meta: string) => latin(`<html><head>${meta}</head>${text}</html>`);
+    expect(decodePage(html(''), 'text/html; charset=windows-1252')).toContain(text);
+    expect(decodePage(html(''), 'text/html; Charset="ISO-8859-1"')).toContain(text);
+    expect(decodePage(html('<meta charset=windows-1252>'), 'text/html')).toContain(text);
+    const old = '<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">';
+    expect(decodePage(html(old), '')).toContain(text);
+    // The header wins over the page's own <meta>, and a byte order mark over both.
+    const utf8 = new TextEncoder().encode(`<meta charset=windows-1252>${text}`);
+    expect(decodePage(utf8, 'text/html; charset=utf-8')).toContain(text);
+    const marked = new Uint8Array([0xef, 0xbb, 0xbf, ...utf8]);
+    expect(decodePage(marked, 'text/html; charset=windows-1252')).toContain(text);
+    // Without a name, or with one nobody knows, it is UTF-8.
+    expect(decodePage(new TextEncoder().encode(text), 'text/html; charset=nope')).toBe(text);
+  });
+
+  it('grabs a windows-1252 page without garbling it', async () => {
+    const p = 'Une journée d’été à la plage, où l’on évoque la mer et les vacances. '.repeat(10);
+    const body = latin(
+      `<html><body><article><h1>Été</h1><p>${p}</p><p>${p}</p></article></body></html>`,
+    );
+    const res = new Response(body, {
+      headers: { 'content-type': 'text/html; charset=windows-1252' },
+    });
+    const row = await grabContent('x.test:cs', 'https://x.test/p', async () => res);
+    expect(row?.text).toContain('journée d’été');
   });
 });
