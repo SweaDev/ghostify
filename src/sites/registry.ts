@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { DEFAULT_SITES, LEGACY_DEVTO_INDICATOR } from './defaults';
+import { nameSite } from './feed-name';
 import { migrateLinks } from './links';
 import { pageKey, type Site } from './model';
 
@@ -56,14 +57,16 @@ function addShippedPages(site: Site): Site {
 }
 
 /**
- * Adds built-in sites that are missing from storage and refreshes built-in feed selectors.
- * Other user edits (enabled, rules, removed or picked pages) are kept.
+ * Adds built-in sites that are missing from storage, refreshes built-in feed selectors and names
+ * feeds that have no name. Other user edits (enabled, rules, names, removed or picked pages) are
+ * kept.
  */
 export async function ensureDefaultSites(): Promise<void> {
   const stored = await storage.getItem<Site[]>('local:sites');
   const sites = (stored ?? [])
     .map((s) => ({ ...s, profiles: s.profiles.map(migrateLinks) }))
-    .map(refreshBuiltin);
+    .map(refreshBuiltin)
+    .map(nameSite);
   const missing = DEFAULT_SITES.filter((d) => !sites.some((s) => s.id === d.id));
   const next = [...sites, ...missing];
   if (JSON.stringify(next) !== JSON.stringify(stored)) await sitesItem.setValue(next);
