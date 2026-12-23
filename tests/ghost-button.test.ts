@@ -8,11 +8,11 @@ import { glyphSvg } from '@/src/ui/button-look';
 function setup(placement?: ButtonPlacement, style?: ButtonStyle) {
   document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul><footer>x</footer>';
   const onGhost = vi.fn();
+  const look = { placement, style };
   const gb = mountGhostButton(document, {
     resolve: (el) => el.closest('.item') ?? undefined,
+    look: () => look,
     onGhost,
-    placement,
-    style,
   });
   const btn = gb.host.shadowRoot?.querySelector('button') as HTMLButtonElement;
   const aura = gb.host.shadowRoot?.querySelector('.aura') as HTMLElement;
@@ -52,6 +52,7 @@ describe('ghost button', () => {
 
   it('can show the emoji glyph', () => {
     const { gb, btn } = setup(undefined, { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST });
+    over(document.querySelector('.item') as Element);
     expect(btn.querySelector('text')?.textContent).toBe('👻');
     expect(btn.querySelector('.g-body')).toBeNull();
     gb.destroy();
@@ -157,6 +158,7 @@ describe('ghost button', () => {
       hover: 'pulse',
       click: 'squash',
     });
+    over(document.querySelector('.item') as Element);
     expect(btn.classList.contains('hv-pulse')).toBe(true);
     expect(btn.classList.contains('ck-squash')).toBe(true);
     const css = gb.host.shadowRoot?.querySelector('style')?.textContent ?? '';
@@ -238,13 +240,9 @@ describe('action tray', () => {
     document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul>';
     const onGhost = vi.fn();
     const onAction = vi.fn();
-    const gb = mountGhostButton(document, {
-      resolve: (el) => el.closest('.item') ?? undefined,
-      onGhost,
-      onAction,
+    const worn = {
       placement,
       tray: TRAY,
-      longPressMs: 20,
       label: {
         ...DEFAULT_LABEL_STYLE,
         show: true,
@@ -255,14 +253,21 @@ describe('action tray', () => {
         radius: 4,
         ...look,
       },
+    };
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      look: () => worn,
+      onGhost,
+      onAction,
+      longPressMs: 20,
     });
     const root = gb.host.shadowRoot as ShadowRoot;
     const btn = root.querySelector('.btn') as HTMLButtonElement;
     const tray = root.querySelector('.tray') as HTMLElement;
-    const items = [...root.querySelectorAll<HTMLButtonElement>('.tray .gb')];
     const item = document.querySelector('.item') as Element;
     item.getBoundingClientRect = () => new DOMRect(10, 20, 200, 100);
     over(item);
+    const items = [...root.querySelectorAll<HTMLButtonElement>('.tray .gb')];
     return { gb, btn, tray, items, item, onGhost, onAction };
   }
   const press = (el: Element) =>
@@ -286,10 +291,7 @@ describe('action tray', () => {
 
   it('draws each tray button with its action’s glyph, the look’s for the ghost button’s', () => {
     document.body.innerHTML = '<ul><li class="item"><p>hi</p></li></ul>';
-    const gb = mountGhostButton(document, {
-      resolve: (el) => el.closest('.item') ?? undefined,
-      onGhost: vi.fn(),
-      onAction: vi.fn(),
+    const look = {
       style: { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST },
       tray: [
         { id: 'view', label: 'View', hides: true, glyph: art('eye') },
@@ -297,7 +299,14 @@ describe('action tray', () => {
         { id: 'mine', label: 'Mine', hides: true },
         { id: 'star', label: 'Star', hides: false, glyph: { ...char('★'), color: '#ff0000' } },
       ],
+    };
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      look: () => look,
+      onGhost: vi.fn(),
+      onAction: vi.fn(),
     });
+    over(document.querySelector('.item') as Element);
     const root = gb.host.shadowRoot as ShadowRoot;
     const items = [...root.querySelectorAll<HTMLButtonElement>('.tray .gb')];
     // As the DOM serializes it.
@@ -519,6 +528,85 @@ describe('action tray', () => {
     expect(gb.trayOpen).toBe(true);
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     expect(gb.trayOpen).toBe(false);
+    gb.destroy();
+  });
+
+  it('wears the look of each item’s feed, and keeps its nodes between items of one look', async () => {
+    document.body.innerHTML =
+      '<p class="item" id="a"></p><p class="item" id="a2"></p><p class="item" id="b"></p>';
+    const [a, a2, b] = [...document.querySelectorAll('.item')] as [Element, Element, Element];
+    for (const el of [a, a2, b]) el.getBoundingClientRect = () => new DOMRect(10, 20, 400, 200);
+    const plain = { tray: TRAY };
+    const own = {
+      placement: { corner: 'bottom-left', vertical: 4, horizontal: 12 } as const,
+      style: { ...DEFAULT_BUTTON_STYLE, size: 48, hover: 'pulse', glyph: EMOJI_GHOST } as const,
+      label: { ...DEFAULT_LABEL_STYLE, show: false },
+      tray: [{ id: 'later', label: 'Later', hides: true }],
+    };
+    const onAction = vi.fn();
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      look: (el) => (el === b ? own : plain),
+      onGhost: vi.fn(),
+      onAction,
+    });
+    const root = gb.host.shadowRoot as ShadowRoot;
+    const btn = root.querySelector('.btn') as HTMLButtonElement;
+    const tray = root.querySelector('.tray') as HTMLElement;
+    const names = () =>
+      [...tray.querySelectorAll('.gb')].map((x) => x.getAttribute('aria-label') ?? '');
+    const state = () => ({
+      at: [btn.style.left, btn.style.top],
+      size: btn.style.getPropertyValue('--gb-size'),
+      pulse: btn.classList.contains('hv-pulse'),
+      labels: !tray.classList.contains('nolabels'),
+      tray: names(),
+      glyph: btn.innerHTML,
+    });
+    over(a);
+    const before = state();
+    expect(before).toMatchObject({ at: ['366px', '28px'], size: '36px', pulse: false });
+    expect(before).toMatchObject({ labels: true, tray: ['Bookmark', 'Bookmark only'] });
+    const first = tray.firstChild;
+    over(a2);
+    expect(tray.firstChild).toBe(first);
+    over(b);
+    expect(state()).toMatchObject({ at: ['22px', '168px'], size: '48px', pulse: true });
+    expect(state()).toMatchObject({ labels: false, tray: ['Later'] });
+    expect(btn.textContent).toBe('👻');
+    over(a);
+    expect(state()).toEqual(before);
+
+    // An open tray that follows the pointer to another feed's item offers that feed's actions.
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    over(b);
+    expect(gb.trayOpen).toBe(true);
+    expect(btn.classList.contains('close')).toBe(true);
+    expect(names()).toEqual(['Later']);
+    (tray.querySelector('.gb') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(onAction).toHaveBeenCalledWith(b, 'later'));
+    gb.destroy();
+  });
+
+  it('closes an open tray on an item whose feed has none', () => {
+    document.body.innerHTML = '<p class="item"></p><p class="item"></p>';
+    const [a, b] = [...document.querySelectorAll('.item')] as [Element, Element];
+    const looks = [{ tray: TRAY }, { tray: [] }] as const;
+    const gb = mountGhostButton(document, {
+      resolve: (el) => el.closest('.item') ?? undefined,
+      look: (el) => ({ tray: [...looks[el === a ? 0 : 1].tray] }),
+      onGhost: vi.fn(),
+    });
+    const btn = gb.host.shadowRoot?.querySelector('.btn') as HTMLButtonElement;
+    over(a);
+    btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(gb.trayOpen).toBe(true);
+    over(b);
+    expect(gb.trayOpen).toBe(false);
+    expect(btn.classList.contains('close')).toBe(false);
+    expect(btn.hasAttribute('aria-haspopup')).toBe(false);
+    expect(btn.title).toBe('Ghostify');
+    expect(gb.target).toBe(b);
     gb.destroy();
   });
 
