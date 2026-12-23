@@ -75,6 +75,7 @@ Atomic actions, the steps that actions are made of, are one file each in `src/ac
 | Permission | Why |
 |---|---|
 | `storage` | Settings and sites |
+| `unlimitedStorage` | Keeping your posts when the disk is nearly full (Chrome may otherwise clear them) |
 | `alarms` | Waking snoozed posts |
 | `scripting` | Running Ghostify on sites you add |
 | `activeTab` | Reading the current tab in the popup (its address, and the page you keep from the page card), and opening the site picker |
