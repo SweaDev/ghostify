@@ -44,12 +44,12 @@ For the new-tab flavor, load `.output/chrome-mv3-newtab` or `.output/firefox-mv3
 Releases come only from `main`. Each one is a signed, annotated tag whose name is the version in `package.json`:
 
 ```sh
-git tag -a v7.4.0 -m "What it adds"
+git tag -a v9.1.2 -m "What it adds"
 git push origin main
-git push origin v7.4.0
+git push origin v9.1.2
 ```
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`. It refuses a tag that is not on `main` or that doesn't match `package.json`, then checks the extension, builds the Chrome, Firefox and Firefox sources zips for both flavors, and attaches them to a GitHub Release. No workflow runs on ordinary pushes. Publishing to browser stores is out of scope.
+Pushing a `v*` tag runs `.github/workflows/release.yml`. It refuses a tag that is not on `main` or that doesn't match `package.json`, then checks the extension and builds the Chrome, Firefox and Firefox sources zips for both flavors. A last job, the only one that can write to the repository, attaches them to a GitHub Release. No workflow runs on ordinary pushes. Publishing to browser stores is out of scope.
 
 ## Project docs
 Each version of Ghostify is a spec, a plan and a task list in `specs/`. A finished set is frozen; [`CHANGELOG.md`](../CHANGELOG.md) lists every release.
@@ -66,6 +66,8 @@ Each version of Ghostify is a spec, a plan and a task list in `specs/`. A finish
 | v3 | [`SPEC-v3`](../specs/SPEC-v3.md), [`PLAN-v3`](../specs/PLAN-v3.md), [`TASKS-v3`](../specs/TASKS-v3.md) | T59–T68 | 11–13 | done |
 | v2 | [`SPEC-v2`](../specs/SPEC-v2.md), [`PLAN-v2`](../specs/PLAN-v2.md), [`TASKS-v2`](../specs/TASKS-v2.md) | T42–T58 | 7–10 | done |
 | v1 | [`SPEC-v1`](../specs/SPEC-v1.md), [`PLAN-v1`](../specs/PLAN-v1.md), [`TASKS-v1`](../specs/TASKS-v1.md) | T01–T41 | 1–6 | done |
+
+Where each part of the code lives, and what may import what, is in the source map in [`AGENTS.md`](../AGENTS.md).
 
 Atomic actions, the steps that actions are made of, are one file each in `src/actions/atomic/` (see its [`README.md`](../src/actions/atomic/README.md)).
 
