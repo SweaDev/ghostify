@@ -104,7 +104,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T239
   Done: no module over 400 lines; the popup's bundle has no Sites page; tests pass unchanged.
 
-- [ ] T241: Split the Ghostify page
+- [x] T241: Split the Ghostify page
   Refs: specs/SPEC-v10.md L30; specs/PLAN-v10.md L49
   Files: src/ui/dashboard/, src/ui/ItemList.tsx, src/ui/LaterList.tsx, src/ui/QueueList.tsx
   Depends: T239
