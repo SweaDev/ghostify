@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { ensureOffscreen } from '../../background/offscreen';
-import { sleep } from '../../util';
+import { abortable, sleep } from '../../util';
 import {
   FRAME_MESSAGE,
   type HostEnvelope,
@@ -81,7 +81,8 @@ export class BrowserHost {
 
   async call<T>(req: HostRequest, opts: CallOptions = {}): Promise<T> {
     opts.signal?.throwIfAborted();
-    const ch = await this.ensure();
+    // Starting the page can take a while; an abort doesn't wait for it.
+    const ch = await abortable(this.ensure(), opts.signal);
     const id = crypto.randomUUID();
     return new Promise<T>((resolve, reject) => {
       const onAbort = () => {
