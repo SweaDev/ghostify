@@ -8,7 +8,7 @@ import { db } from '@/src/store/db';
 import { ghostify } from '@/src/store/items';
 import { getSettings, saveSettings, withDefaults } from '@/src/store/settings';
 import { AiActivity } from '@/src/ui/AiActivity';
-import { Dashboard } from '@/src/ui/Dashboard';
+import { Dashboard } from '@/src/ui/dashboard/Dashboard';
 import { PromptSettings } from '@/src/ui/PromptSettings';
 import { streamModel } from './mock-model';
 import { OLLAMA_AI } from './ollama-ai';
