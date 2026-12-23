@@ -1,6 +1,6 @@
 import { FeedgrabError } from 'feedgrab';
 import { browser } from 'wxt/browser';
-import { runAction, undoAction, unghostItem } from '../actions/run';
+import { forgetUndos, runAction, undoAction, unghostItem } from '../actions/run';
 import { specFor } from '../ai/browser/catalog';
 import { isReady } from '../ai/browser/provider';
 import { checkPurpose } from '../ai/check';
@@ -12,13 +12,25 @@ import { hostMatches, type Site } from '../sites/model';
 import { getSites } from '../sites/registry';
 import { GHOSTIFY, offeredOn } from '../store/actions';
 import type { GhostDraft } from '../store/db';
-import { db } from '../store/db';
-import { feedState, getItem, itemKey, listItems, setState } from '../store/items';
+import { convertSeen, isKept, storedKey, withStoredId } from '../store/id-format';
+import { feedState, getItem, listItems, setState } from '../store/items';
+import { itemKey } from '../store/keys';
 import { samplesNeeded, saveSample } from '../store/samples';
 import { getSettings } from '../store/settings';
 import { makeThumb } from '../thumbs';
+import { runUpgrade } from '../upgrades';
+import { claimNotice } from '../upgrades/notice';
 import { errorText } from '../util';
-import { pauseAll, pauseJob, resumeAll, resumeJob, runJob, stopAll, stopJob } from './ai-queue';
+import {
+  pauseAll,
+  pauseJob,
+  resumeAll,
+  resumeJob,
+  runJob,
+  stopAll,
+  stopJob,
+  withoutJobs,
+} from './ai-queue';
 import { deleteModel, downloadModel } from './browser-models';
 import { guard } from './guard';
 import { backfill, reindex } from './indexer';
@@ -74,12 +86,16 @@ type Handlers = {
 };
 
 export const handlers: Handlers = {
-  isGhosted: ({ host, ids }) => feedState(host, ids),
+  isGhosted: async ({ host, ids }) => {
+    await convertSeen(host, ids);
+    return feedState(host, ids);
+  },
   ghostify: async (draft) => {
-    const r = await act({ draft, actionId: GHOSTIFY });
+    const r = await act({ draft: await withStoredId(draft), actionId: GHOSTIFY });
     return r.item ?? (await getItem(r.key)) ?? Promise.reject(new Error('Not stored'));
   },
-  act: async ({ draft, actionId, fromPage, tabId }) => {
+  act: async ({ draft: sent, actionId, fromPage, tabId }) => {
+    const draft = await withStoredId(sent);
     if (fromPage && actionId !== GHOSTIFY) {
       const s = await getSettings();
       const pinned = (await getItem(itemKey(draft.host, draft.id)))?.pin === actionId;
@@ -92,11 +108,15 @@ export const handlers: Handlers = {
     runAction({ key, actionId, tabId, settings: await getSettings(), services: actionServices }),
   undoAction: ({ key }) => undoAction(key),
   // From a page: undoable for a minute (its toast offers Undo).
-  unghost: ({ key }) => unghostItem(key),
-  autoGhostify: async (draft) => {
-    const key = itemKey(draft.host, draft.id);
-    if (await db.kept.get(key)) return null;
-    const known = await getItem(key);
+  unghost: async ({ key }) => {
+    const stored = await storedKey(key);
+    await unghostItem(stored);
+    return stored;
+  },
+  autoGhostify: async (sent) => {
+    if (await isKept(itemKey(sent.host, sent.id))) return null;
+    const draft = await withStoredId(sent);
+    const known = await getItem(itemKey(draft.host, draft.id));
     if (known) return known;
     return (await act({ draft, actionId: GHOSTIFY })).item;
   },
@@ -110,6 +130,16 @@ export const handlers: Handlers = {
   openDashboard: async () => {
     await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
   },
+  claimUpgradeNotice: () => claimNotice(),
+  openUpgrades: async () => {
+    await browser.tabs.create({ url: browser.runtime.getURL('/options.html#general/upgrades') });
+  },
+  runUpgrade: ({ version }) =>
+    withoutJobs(async () => {
+      const done = await runUpgrade(version);
+      forgetUndos();
+      return done;
+    }),
   checkAi: ({ purpose }) =>
     runJob(
       { kind: 'check', label: `Test ${purpose} model`, high: true, pausable: false },
