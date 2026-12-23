@@ -22,14 +22,7 @@ import { TabsSettings } from './TabsSettings';
 import { useActiveCount } from './useAi';
 
 type Section =
-  | 'sites'
-  | 'actions'
-  | 'tabs'
-  | 'ai'
-  | 'prompts'
-  | 'activity'
-  | 'appearance'
-  | 'general';
+  'sites' | 'actions' | 'tabs' | 'ai' | 'prompts' | 'activity' | 'appearance' | 'general';
 
 const SECTIONS: {
   key: Section;
