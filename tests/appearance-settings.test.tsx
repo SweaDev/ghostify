@@ -26,6 +26,7 @@ describe('appearance settings', () => {
       siteLabelStyles: {},
       veilStyle: DEFAULT_VEIL_STYLE,
       siteVeilStyles: {},
+      feedVeilStyles: {},
       sort: DEFAULT_SETTINGS.ui.sort,
       semantic: false,
     });
