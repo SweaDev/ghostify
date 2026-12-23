@@ -1,6 +1,6 @@
+import { glyphSvg } from '@/src/look/button-look';
+import { GHOST_GLYPH_SVG } from '@/src/look/ghost-art';
 import { art, char, EMOJI_GHOST, GHOST_GLYPH } from '@/src/store/glyph';
-import { glyphSvg } from '@/src/ui/button-look';
-import { GHOST_GLYPH_SVG } from '@/src/ui/ghost-art';
 
 const svg = (markup: string) => {
   const host = document.createElement('div');
