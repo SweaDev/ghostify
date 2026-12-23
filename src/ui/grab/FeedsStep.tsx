@@ -2,7 +2,7 @@ import { Eye, MousePointerClick, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { GrabCommand, GrabState } from '../../grab/protocol';
 import { btn, btnQuiet, field } from '../kit';
-import { Advanced, SelectorInput, TypeBadge } from './bits';
+import { Advanced, NameInput, SelectorInput, TypeBadge } from './bits';
 
 /** Step 1: the page's feeds, which to keep, and (advanced) their selectors and rules. */
 export function FeedsStep({ state, send }: { state: GrabState; send(c: GrabCommand): void }) {
@@ -20,43 +20,51 @@ export function FeedsStep({ state, send }: { state: GrabState; send(c: GrabComma
         </p>
       )}
       <ul className="flex flex-col gap-2">
-        {state.feeds.map((f, i) => (
+        {state.feeds.map((f) => (
           <li
             key={f.id}
-            className={`flex items-center gap-2 rounded-xl border p-2.5 transition ${
+            className={`flex flex-col gap-2 rounded-xl border p-2.5 transition ${
               f.id === state.selected
                 ? 'border-ghost-400 bg-ghost-50/60 dark:border-ghost-600 dark:bg-ghost-900/30'
                 : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
-            <input
-              type="checkbox"
-              checked={f.accepted}
-              aria-label={`Keep feed ${i + 1}`}
-              onChange={() => send({ type: 'toggle', id: f.id })}
-              className="size-4 accent-ghost-500"
-            />
-            <button
-              type="button"
-              className="min-w-0 flex-1 text-left"
-              onClick={() => send({ type: 'select', id: f.id })}
-            >
-              <span className="flex items-center gap-2 font-medium text-sm">
-                Feed {i + 1} <TypeBadge type={f.type} />
-              </span>
-              <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
-                {f.items} items · {f.source} · {Math.round(f.confidence * 100)}% sure
-              </span>
-            </button>
-            <button
-              type="button"
-              title="Scroll to it"
-              aria-label={`Show feed ${i + 1}`}
-              className={btnQuiet}
-              onClick={() => send({ type: 'show', id: f.id })}
-            >
-              <Eye className="size-4" />
-            </button>
+            <span className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={f.accepted}
+                aria-label={`Keep ${f.name}`}
+                onChange={() => send({ type: 'toggle', id: f.id })}
+                className="size-4 accent-ghost-500"
+              />
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left"
+                onClick={() => send({ type: 'select', id: f.id })}
+              >
+                <span className="flex items-center gap-2 font-medium text-sm">
+                  <span className="truncate">{f.name}</span> <TypeBadge type={f.type} />
+                </span>
+                <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                  {f.items} items · {f.source} · {Math.round(f.confidence * 100)}% sure
+                </span>
+              </button>
+              <button
+                type="button"
+                title="Scroll to it"
+                aria-label={`Show ${f.name}`}
+                className={btnQuiet}
+                onClick={() => send({ type: 'show', id: f.id })}
+              >
+                <Eye className="size-4" />
+              </button>
+            </span>
+            {f.id === state.selected && (
+              <NameInput
+                value={f.name}
+                onApply={(name) => send({ type: 'rename', id: f.id, name })}
+              />
+            )}
           </li>
         ))}
       </ul>
