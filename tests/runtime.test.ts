@@ -3,13 +3,13 @@ import type { RuntimeApi } from '@/src/feed/api';
 import { buttonInset, buttonSpot } from '@/src/feed/ghost-button';
 import { setPicking } from '@/src/feed/reveal';
 import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
+import { glyphSvg } from '@/src/look/button-look';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
 import type { GhostDraft, GhostItem, ItemState } from '@/src/store/db';
 import { art } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS } from '@/src/store/settings';
 import { normalizeTabs, type TabSettings } from '@/src/store/tabs';
-import { glyphSvg } from '@/src/ui/button-look';
 import { devtoDoc } from './devto-fixture';
 
 /** Actions that leave the item on the site with their button pinned (as Bookmark Only). */
