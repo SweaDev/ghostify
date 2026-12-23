@@ -118,22 +118,29 @@ export interface TrayAction {
   glyph?: Glyph;
 }
 
+/** How the ghost button is on an item: its feed's look (unset parts: the built-in ones). */
+export interface ButtonLook {
+  /** Corner and margins of the button on the item. */
+  placement?: ButtonPlacement;
+  style?: ButtonStyle;
+  /** Tray label look. */
+  label?: LabelStyle;
+  /** The long-press tray (none: a long press does nothing). */
+  tray?: TrayAction[];
+}
+
 export interface GhostButtonOptions {
   /** The feed item element for an element under the pointer, if any. */
   resolve(el: Element): Element | undefined;
+  /** The button's look on an item element; the same object for the same look. */
+  look?(target: Element): ButtonLook;
   onGhost(target: Element): void | Promise<void>;
-  /** The long-press tray (none: a long press does nothing). */
-  tray?: TrayAction[];
   onAction?(target: Element, actionId: string): void | Promise<void>;
-  /** Tray label look (default: the built-in one). */
-  label?: LabelStyle;
   /** How long a press opens the tray, in ms. */
   longPressMs?: number;
-  /** Corner and margins of the button on the item (default: top-right, 8px). */
-  placement?: ButtonPlacement;
-  /** How the button looks (default: the Classic style). */
-  style?: ButtonStyle;
 }
+
+const PLAIN_LOOK: ButtonLook = {};
 
 export interface GhostButton {
   host: HTMLElement;
@@ -147,7 +154,7 @@ export interface GhostButton {
 }
 
 /**
- * One floating ghost button over the hovered feed item, plus an aura overlay that haunts the
+ * One floating ghost button over the hovered feed item, in the look of its feed, plus an aura overlay that haunts the
  * item while the button is hovered and mists it away on click. Never touches feed nodes.
  */
 export function mountGhostButton(doc: Document, opts: GhostButtonOptions): GhostButton {
@@ -158,39 +165,49 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const style = doc.createElement('style');
   style.textContent = CSS;
   const btn = doc.createElement('button');
-  const look = opts.style ?? DEFAULT_BUTTON_STYLE;
-  const size = look.size;
-  btn.className = `btn gb ${motionClasses(look)}`;
+  btn.className = 'btn gb';
   btn.type = 'button';
-  btn.title = 'Ghostify';
   btn.setAttribute('aria-label', 'Ghostify this item');
-  /** The button's look as Ghostify, and while its tray is open (a click only closes it). */
-  const LOOK = {
-    title: 'Ghostify (long-press for more)',
-    label: 'Ghostify this item',
-    glyph: glyphSvg(look.glyph),
-  };
+  const aura = doc.createElement('div');
+  aura.className = 'aura';
+  const tray = doc.createElement('div');
+  tray.className = 'tray';
+  tray.setAttribute('role', 'menu');
+  tray.setAttribute('aria-label', 'Ghostify actions');
+  root.append(style, aura, btn, tray);
+  doc.documentElement.append(host);
+
+  /** The look the button wears now: that of the last item it was shown on. */
+  let worn: ButtonLook | undefined;
+  let look = DEFAULT_BUTTON_STYLE;
+  let label = DEFAULT_LABEL_STYLE;
+  let placement = DEFAULT_SETTINGS.ui.ghostButton;
+  let size = look.size;
+  let trayActions: TrayAction[] = [];
+  let items: HTMLButtonElement[] = [];
+  const reveal = labelReveal();
+
+  let target: Element | undefined;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let busy = false;
+  let trayOpen = false;
+  /** The ghost button is hovered or focused; the tray button hovered, focused or tapped. */
+  let overBtn = false;
+  let overTray: Element | undefined;
+  let pressTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The click that ends a long press only opens the tray. */
+  let swallowClick = false;
+  const reduced = () => !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduced() ? 0 : ms));
+
   /** Shows the button as the tray's muted × (on) or as Ghostify again (off). */
   const asClose = (on: boolean) => {
     btn.classList.toggle('close', on);
-    btn.innerHTML = on ? CLOSE_GLYPH_SVG : LOOK.glyph;
-    btn.title = on ? 'Hide actions' : LOOK.title;
-    btn.setAttribute('aria-label', on ? 'Hide actions' : LOOK.label);
+    btn.innerHTML = on ? CLOSE_GLYPH_SVG : glyphSvg(look.glyph);
+    btn.title = on ? 'Hide actions' : items.length ? 'Ghostify (long-press for more)' : 'Ghostify';
+    btn.setAttribute('aria-label', on ? 'Hide actions' : 'Ghostify this item');
   };
-  btn.innerHTML = glyphSvg(look.glyph);
-  for (const [k, v] of Object.entries(styleVars(look))) btn.style.setProperty(k, v);
-  const aura = doc.createElement('div');
-  aura.className = 'aura';
-  const trayActions = opts.tray ?? [];
-  const label = opts.label ?? DEFAULT_LABEL_STYLE;
-  const tray = doc.createElement('div');
-  tray.className = `tray${label.show ? '' : ' nolabels'}`;
-  tray.setAttribute('role', 'menu');
-  tray.setAttribute('aria-label', 'Ghostify actions');
-  const trayVars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
-  for (const [k, v] of Object.entries(trayVars)) tray.style.setProperty(k, v);
-  const reveal = labelReveal(label.show);
-  const items = trayActions.map((a) => {
+  const trayButton = (a: TrayAction) => {
     const slot = doc.createElement('div');
     slot.className = 'slot';
     const lbl = doc.createElement('span');
@@ -206,35 +223,48 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
     b.innerHTML = glyphSvg(resolveGlyph(a.glyph ?? BUTTON, look.glyph));
     slot.append(lbl, b);
     tray.append(slot);
-    reveal.add(slot, b);
+    if (label.show) reveal.add(slot, b);
+    for (const t of ['pointerenter', 'pointerdown'])
+      b.addEventListener(t, () => hauntTray(b, true));
+    // Only keyboard focus haunts: the tray focuses its first button when it opens.
+    b.addEventListener('focus', () => focusVisible(b) && hauntTray(b, true));
+    for (const t of ['pointerleave', 'blur']) b.addEventListener(t, () => hauntTray(b, false));
     return b;
-  });
-  if (items.length) {
-    btn.setAttribute('aria-haspopup', 'menu');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.title = LOOK.title;
-  }
-  root.append(style, aura, btn, tray);
-  doc.documentElement.append(host);
-
-  let target: Element | undefined;
-  let toastTimer: ReturnType<typeof setTimeout> | undefined;
-  let busy = false;
-  let trayOpen = false;
-  /** The ghost button is hovered or focused; the tray button hovered, focused or tapped. */
-  let overBtn = false;
-  let overTray: Element | undefined;
-  let pressTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The click that ends a long press only opens the tray. */
-  let swallowClick = false;
-  const reduced = () => !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduced() ? 0 : ms));
+  };
+  /** Dresses the button and its tray for the items of a feed; nothing to do in the same look. */
+  const wear = (next: ButtonLook) => {
+    if (next === worn) return;
+    worn = next;
+    btn.classList.remove(...motionClasses(look).split(' '));
+    look = next.style ?? DEFAULT_BUTTON_STYLE;
+    label = next.label ?? DEFAULT_LABEL_STYLE;
+    placement = next.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
+    trayActions = next.tray ?? [];
+    size = look.size;
+    btn.classList.add(...motionClasses(look).split(' '));
+    for (const [k, v] of Object.entries(styleVars(look))) btn.style.setProperty(k, v);
+    const vars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
+    for (const [k, v] of Object.entries(vars)) tray.style.setProperty(k, v);
+    tray.classList.toggle('nolabels', !label.show);
+    reveal.reset();
+    overTray = undefined;
+    tray.replaceChildren();
+    items = trayActions.map(trayButton);
+    if (items.length) {
+      btn.setAttribute('aria-haspopup', 'menu');
+      btn.setAttribute('aria-expanded', String(trayOpen));
+    } else {
+      closeTray();
+      btn.removeAttribute('aria-haspopup');
+      btn.removeAttribute('aria-expanded');
+    }
+    asClose(trayOpen);
+  };
 
   // Placed in document coordinates, so the page's own scrolling carries them along.
   const place = () => {
     if (!target?.isConnected) return hide();
     const r = target.getBoundingClientRect();
-    const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
     const { top, left } = buttonSpot(r, placement, size);
     const at = toHost(host, top, left);
     btn.style.top = `${at.top}px`;
@@ -290,6 +320,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   const show = (el: Element) => {
     if (el === target && btn.classList.contains('on')) return place();
     target = el;
+    wear(opts.look?.(el) ?? PLAIN_LOOK);
     aura.classList.remove('haunt');
     // Restart the rise-in animation for each newly hovered item.
     btn.classList.remove('on');
@@ -448,13 +479,7 @@ export function mountGhostButton(doc: Document, opts: GhostButtonOptions): Ghost
   btn.addEventListener('pointerleave', () => hauntBtn(false));
   btn.addEventListener('focus', () => hauntBtn(true));
   btn.addEventListener('blur', () => hauntBtn(false));
-  for (const b of items) {
-    for (const t of ['pointerenter', 'pointerdown'])
-      b.addEventListener(t, () => hauntTray(b, true));
-    // Only keyboard focus haunts: the tray focuses its first button when it opens.
-    b.addEventListener('focus', () => focusVisible(b) && hauntTray(b, true));
-    for (const t of ['pointerleave', 'blur']) b.addEventListener(t, () => hauntTray(b, false));
-  }
+  wear(PLAIN_LOOK);
 
   return {
     host,
