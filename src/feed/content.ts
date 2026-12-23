@@ -8,6 +8,7 @@ import { feedLooksOf, getSettings, lookFor, watchSettings } from '../store/setti
 import { getHiddenView, watchHiddenView } from '../store/show-hidden';
 import { isContextInvalidated, messagingApi } from './api';
 import { type FeedRuntime, startFeedRuntime } from './runtime';
+import { watchUpgradeNotice } from './upgrade-notice';
 
 /** feedgrab LLM calls go to the background, which holds the models and keys. */
 const llm = createLlmProxy(async (req) => {
@@ -75,4 +76,17 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
   ctx.onInvalidated(watchHiddenView((view) => runtime?.setHiddenView(view)));
   ctx.onInvalidated(() => runtime?.dispose());
   await restart();
+  const site = (await getSites()).find((s) => hostMatches(s.hostname, location.hostname));
+  if (!site?.enabled || ctx.isInvalid) return;
+  const stopNotice = watchUpgradeNotice(
+    document,
+    {
+      claim: () => sendMessage('claimUpgradeNotice', undefined),
+      open: () => sendMessage('openUpgrades', undefined),
+    },
+    (e) => {
+      if (!isContextInvalidated(e)) console.warn('[ghostify]', e);
+    },
+  );
+  ctx.onInvalidated(stopNotice);
 }
