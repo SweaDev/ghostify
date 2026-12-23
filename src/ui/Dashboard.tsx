@@ -17,6 +17,7 @@ import { GhostIcon, GhostMark } from './GhostIcon';
 import { ItemDetail, type ViewerTab } from './ItemDetail';
 import { ItemList } from './ItemList';
 import { LaterList } from './LaterList';
+import { useDialog } from './layers';
 import { viewerHash } from './open';
 import { QueueList } from './QueueList';
 import { RekeyBanner } from './RekeyBanner';
@@ -24,7 +25,6 @@ import { sortItems } from './sort';
 import { Tabs } from './Tabs';
 import { useToast } from './Toast';
 import { useActiveCount, useAiPaused } from './useAi';
-import { useDialogFocus } from './useDialogFocus';
 import { useItemActions } from './useItemActions';
 import { useCounts, useHosts, useItems } from './useItems';
 import { useSettings } from './useSettings';
@@ -71,12 +71,7 @@ function AiButton(props: { open: boolean; onClick(): void }) {
 
 function ActivityDrawer(props: { onClose(): void }) {
   const ref = useRef<HTMLElement>(null);
-  useDialogFocus(ref);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [props.onClose]);
+  useDialog(ref, props.onClose);
   return (
     <div className="fixed inset-0 z-30 flex justify-end">
       <button
