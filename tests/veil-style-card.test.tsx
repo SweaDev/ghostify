@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { veilVars } from '@/src/sites/highlight';
 import { sitesItem } from '@/src/sites/registry';
-import { getSettings } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { VEIL_PRESETS } from '@/src/ui/veil-presets';
@@ -31,7 +31,9 @@ describe('veil style card', () => {
 
     await click(screen.getByRole('button', { name: 'Frosted glass veil' }));
     const frosted = VEIL_PRESETS.find((p) => p.key === 'frosted')?.look;
-    await vi.waitFor(async () => expect((await getSettings()).ui.veilStyle).toEqual(frosted));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.veilStyle).toEqual({ mode: 'veil', ...frosted }),
+    );
     expect(veilOf('photo')?.style.getPropertyValue('--gv-border')).toBe('1px solid #ffffffb3');
 
     fireEvent.change(screen.getByLabelText('Tint colour'), { target: { value: '#ff0000' } });
@@ -46,6 +48,7 @@ describe('veil style card', () => {
     fireEvent.change(screen.getByLabelText('Shadow colour'), { target: { value: '#00ff00' } });
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.veilStyle).toEqual({
+        mode: 'veil',
         color: '#ff0000',
         opacity: 50,
         blur: 0,
@@ -66,6 +69,16 @@ describe('veil style card', () => {
     await click(screen.getByRole('button', { name: 'Reset veil' }));
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.veilStyle).toEqual(DEFAULT_VEIL_STYLE),
+    );
+  });
+
+  it('keeps the mode when a preset changes the look', async () => {
+    const veilStyle = { ...DEFAULT_VEIL_STYLE, mode: 'deep' as const };
+    await saveSettings({ ...DEFAULT_SETTINGS, ui: { ...DEFAULT_SETTINGS.ui, veilStyle } });
+    render(<AppearanceSettings />);
+    await click(await screen.findByRole('button', { name: 'Frosted glass veil' }));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.veilStyle).toMatchObject({ mode: 'deep', color: '#ffffff' }),
     );
   });
 
