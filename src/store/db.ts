@@ -162,6 +162,9 @@ export interface ContentRow {
   qa?: QaEntry[];
 }
 
+/** An article as it is read from a page, before it is stored for an item. */
+export type Readable = Pick<ContentRow, 'title' | 'byline' | 'siteName' | 'html' | 'text'>;
+
 /** A stripped-down copy of one feed (feedgrab `captureSample`), to check edited selectors. */
 export interface SampleRow {
   /** `siteId|feedId` */
