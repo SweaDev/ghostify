@@ -1,7 +1,8 @@
 import { ChevronDown, Ellipsis } from 'lucide-react';
-import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type ComponentType, type KeyboardEvent, useCallback, useRef, useState } from 'react';
 import type { Glyph as GlyphValue } from '../store/glyph';
 import { Glyph } from './Glyph';
+import { useDismiss } from './layers';
 import { shortLabel } from './short-label';
 
 export interface PopupTab<K extends string> {
@@ -28,14 +29,11 @@ export function PopupTabs<K extends string>(props: {
   const root = useRef<HTMLDivElement>(null);
   const picked = props.more.find((t) => t.key === props.active);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [open]);
+  useDismiss(
+    root,
+    open,
+    useCallback(() => setOpen(false), []),
+  );
 
   const choose = (key: K) => {
     setOpen(false);
@@ -43,12 +41,6 @@ export function PopupTabs<K extends string>(props: {
   };
   // Arrow keys move between the tabs (the More slot included); Home and End jump.
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape' && open) {
-      e.preventDefault();
-      setOpen(false);
-      root.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus();
-      return;
-    }
     const tabs = [...(root.current?.querySelectorAll<HTMLElement>('[data-slot]') ?? [])];
     const i = tabs.indexOf(document.activeElement as HTMLElement);
     if (i < 0) return;
