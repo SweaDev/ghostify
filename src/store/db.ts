@@ -110,14 +110,7 @@ export interface DecisionRow {
 }
 
 export type JobKind =
-  | 'enrich'
-  | 'embed'
-  | 'search'
-  | 'decision'
-  | 'detect'
-  | 'check'
-  | 'digest'
-  | 'ask';
+  'enrich' | 'embed' | 'search' | 'decision' | 'detect' | 'check' | 'digest' | 'ask';
 export type JobStatus = 'queued' | 'running' | 'paused' | 'done' | 'failed' | 'stopped';
 
 /** One AI call, as shown in the AI activity log (see `src/background/ai-queue.ts`). */
