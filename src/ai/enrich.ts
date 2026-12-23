@@ -43,7 +43,7 @@ export async function enrichItem(
     model,
     temperature: 0,
     output: Output.object({ schema: EnrichSchema }),
-    system: opts.system ?? DEFAULT_PROMPTS.enrich,
+    instructions: opts.system ?? DEFAULT_PROMPTS.enrich,
     prompt: itemText(item),
     abortSignal: opts.signal,
   });
