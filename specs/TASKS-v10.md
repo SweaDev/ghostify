@@ -66,7 +66,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: the thumbnail comes back; three settings changed at once are all kept; tests pass.
 
-- [ ] T235: Pages read in their charset and shown sanitized
+- [x] T235: Pages read in their charset and shown sanitized
   Refs: specs/SPEC-v10.md L23; specs/PLAN-v10.md L39
   Files: src/ui/reader.ts, src/ui/ReaderView.tsx, tests/reader.test.ts, tests/reader-view.test.tsx
   Depends: none
