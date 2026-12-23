@@ -19,13 +19,16 @@ import {
   takeSnapshot,
 } from '../store/snapshots';
 import { downloadJson } from './download';
+import { size } from './format';
 import { btn, btnDanger, btnQuiet, card } from './kit';
+import { Note, type NoteText } from './Note';
 
 const REASONS: Record<SnapshotMeta['reason'], string> = {
   manual: 'Taken by you',
   'before-restore': 'Before a restore',
   'before-rekey': 'Before updating item links',
   'before-reset': 'Before a factory reset',
+  'before-upgrade': 'Before an upgrade',
 };
 
 const stamp = (ts: number) => new Date(ts).toISOString().slice(0, 16).replace(':', '');
@@ -40,13 +43,6 @@ const FILE: Record<BackupKind, string> = {
 export function downloadBackup(b: Backup) {
   downloadJson(`ghostify-${FILE[b.kind]}-${stamp(b.createdAt)}.json`, JSON.stringify(b));
 }
-
-const size = (n: number) =>
-  n < 1024
-    ? `${n} B`
-    : n < 1048576
-      ? `${Math.round(n / 1024)} KB`
-      : `${(n / 1048576).toFixed(1)} MB`;
 
 const confirmText = (b: Backup) => {
   const when = new Date(b.createdAt).toLocaleString();
@@ -73,7 +69,7 @@ const DONE: Record<BackupKind, string> = {
 export function BackupSettings() {
   const snapshots = useLiveQuery(listSnapshots, [], []);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string }>();
+  const [note, setNote] = useState<NoteText>();
   const file = useRef<HTMLInputElement>(null);
 
   const run = async (task: () => Promise<string | undefined>) => {
@@ -104,8 +100,8 @@ export function BackupSettings() {
           see (looks, which buttons and tabs show and in what order, their names and glyphs); a
           settings backup holds those and your sites and other settings. A snapshot keeps items,
           settings and AI summaries and read pages too (never API keys), so you can go back to it in
-          one click. Ghostify takes one before every restore, factory reset and update of item
-          links. Restore from file takes any of them.
+          one click. Ghostify takes one before every restore, factory reset, upgrade and update of
+          item links. Restore from file takes any of them.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -162,14 +158,7 @@ export function BackupSettings() {
           }}
         />
       </div>
-      {note && (
-        <p
-          role="status"
-          className={`rounded-lg p-2 text-sm ${note.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'}`}
-        >
-          {note.text}
-        </p>
-      )}
+      <Note note={note} />
       {snapshots.length > 0 && (
         <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
           {snapshots.map((s) => (
