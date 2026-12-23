@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { glyphSvg } from '../look/button-look';
 import {
   type ButtonGlyph,
   GHOST_GLYPH,
@@ -6,7 +7,6 @@ import {
   resolveGlyph,
 } from '../store/glyph';
 import { getSettings, type Settings, watchSettings } from '../store/settings';
-import { glyphSvg } from './button-look';
 import { GhostIcon } from './GhostIcon';
 
 /** The ghost button's glyph, shared by every `Glyph` on a page (one settings watch for all). */
