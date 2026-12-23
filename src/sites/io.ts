@@ -1,4 +1,5 @@
 import { parseProfile, serializeProfile } from 'feedgrab';
+import { nameSite } from './feed-name';
 import { cleanParams, migrateLinks } from './links';
 import type { Site, View } from './model';
 
@@ -12,7 +13,10 @@ function fail(msg: string): never {
   throw new Error(`Invalid sites file: ${msg}`);
 }
 
-/** Validates one site; profiles go through feedgrab's own schema and migrations. */
+/**
+ * Validates one site; profiles go through feedgrab's own schema and migrations, and feeds without
+ * a name of their own get one.
+ */
 export function parseSite(raw: unknown): Site {
   if (!raw || typeof raw !== 'object') fail('site is not an object');
   const s = raw as Record<string, unknown>;
@@ -28,7 +32,7 @@ export function parseSite(raw: unknown): Site {
     (typeof ind.selector !== 'string' || !['loggedIn', 'loggedOut'].includes(ind.whenPresent))
   )
     fail('site.loginIndicator is malformed');
-  return {
+  return nameSite({
     id: s.id as string,
     hostname: s.hostname as string,
     label: s.label as string,
@@ -50,7 +54,7 @@ export function parseSite(raw: unknown): Site {
     }),
     rules: parseRules(s.rules),
     ...parseIgnore(s.ignoreParams),
-  };
+  });
 }
 
 function parseIgnore(raw: unknown): Pick<Site, 'ignoreParams'> {
