@@ -11,6 +11,7 @@ import {
   VEIL_LIMITS,
   VEIL_SHADOWS,
   type VeilBorder,
+  type VeilLook,
   type VeilShadow,
   type VeilStyle,
 } from '../store/veil-style';
@@ -30,7 +31,7 @@ const BORDER_NAMES: Record<VeilBorder, string> = {
 const SHADOW_NAMES: Record<VeilShadow, string> = { none: 'None', soft: 'Soft', strong: 'Strong' };
 
 /** A small square in a preset's tint, border and shadow. */
-function Swatch({ look }: { look: VeilStyle }) {
+function Swatch({ look }: { look: VeilLook }) {
   const v = veilVars(look);
   return (
     <span
@@ -169,7 +170,7 @@ export function VeilStyleCard(props: {
                 type="button"
                 aria-pressed={on}
                 aria-label={`${p.label} veil`}
-                onClick={() => onChange(p.look)}
+                onClick={() => set(p.look)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition ${
                   on
                     ? 'border-ghost-400 bg-ghost-50 text-ghost-700 dark:border-ghost-600 dark:bg-ghost-900/40 dark:text-ghost-200'
