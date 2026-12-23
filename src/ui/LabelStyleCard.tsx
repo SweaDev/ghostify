@@ -1,6 +1,5 @@
 import { RotateCcw } from 'lucide-react';
 import { type CSSProperties, useId } from 'react';
-import type { Site } from '../sites/model';
 import type { ButtonStyle } from '../store/button-style';
 import {
   DEFAULT_LABEL_STYLE,
@@ -11,13 +10,12 @@ import {
   type LabelShadow,
   type LabelStyle,
 } from '../store/label-style';
-import type { Settings } from '../store/settings';
 import { BACKDROPS, Group, Range } from './ButtonStyleCard';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { ColorField } from './ColorField';
 import { btnQuiet, card, field } from './kit';
 import { hasLabelLook, LABEL_PRESETS } from './label-presets';
-import { OwnSwitch } from './SiteScope';
+import { OwnSwitch, type Scope, type ScopedValue } from './SiteScope';
 import { Switch } from './Switch';
 
 const WEIGHTS: [number, string][] = [
@@ -83,24 +81,16 @@ function Preview(props: { label: LabelStyle; button: ButtonStyle }) {
   );
 }
 
-/** Settings → Appearance: how tray and pin labels look, for all sites or one site. */
+/** Settings → Appearance: how tray and pin labels look, for all sites, a site or a feed. */
 export function LabelStyleCard(props: {
-  ui: Settings['ui'];
-  setUi(ui: Partial<Settings['ui']>): void;
-  site?: Site;
+  /** The setting on the picked site or feed. */
+  own: ScopedValue<LabelStyle>;
+  scope: Scope;
   /** The ghost button's look on the same scope, for the previews. */
   button: ButtonStyle;
 }) {
-  const { ui, setUi, site } = props;
   const ids = { weight: useId(), shadow: useId(), position: useId() };
-  const override = site && ui.siteLabelStyles[site.id];
-  const value = override || ui.labelStyle;
-  const setOverride = (s?: LabelStyle) => {
-    if (!site) return;
-    const { [site.id]: _, ...rest } = ui.siteLabelStyles;
-    setUi({ siteLabelStyles: s ? { ...rest, [site.id]: s } : rest });
-  };
-  const onChange = (s: LabelStyle) => (site ? setOverride(s) : setUi({ labelStyle: s }));
+  const { value, editable, set: onChange } = props.own;
   const set = (p: Partial<LabelStyle>) => onChange({ ...value, ...p });
   const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_LABEL_STYLE);
   return (
@@ -114,7 +104,7 @@ export function LabelStyleCard(props: {
             tap). An outline, a shadow or a frosted backdrop keeps it readable on any page.
           </p>
         </div>
-        {!isDefault && (!site || override) && (
+        {!isDefault && editable && (
           <button
             type="button"
             className={btnQuiet}
@@ -125,18 +115,13 @@ export function LabelStyleCard(props: {
           </button>
         )}
       </div>
-      {site && (
+      {props.scope.site && (
         <div className="mt-3">
-          <OwnSwitch
-            site={site}
-            noun="labels"
-            on={!!override}
-            onChange={(on) => setOverride(on ? ui.labelStyle : undefined)}
-          />
+          <OwnSwitch scope={props.scope} noun="labels" on={editable} onChange={props.own.setOwn} />
         </div>
       )}
       <fieldset
-        disabled={!!site && !override}
+        disabled={!editable}
         className="mt-4 flex min-w-0 flex-col gap-4 transition disabled:opacity-50"
       >
         <Preview label={value} button={props.button} />
