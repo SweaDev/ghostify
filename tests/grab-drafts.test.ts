@@ -5,7 +5,10 @@ import { GrabSession } from '@/src/grab/session';
 const URL_ = 'https://news.test/';
 beforeEach(() => {
   document.body.innerHTML = `<main id="list">${[1, 2, 3, 4]
-    .map((n) => `<article><h2><a href="/p/${n}?s=${n}">Post number ${n}</a></h2></article>`)
+    .map(
+      (n) =>
+        `<article><h2><a href="/p/${n}?s=${n}">Post number ${n}</a></h2><p>What post ${n} is about, in a sentence that is long enough to read like one.</p><img src="/i/${n}.jpg"></article>`,
+    )
     .join('')}</main>`;
 });
 const feed = (name?: string) => ({
@@ -65,6 +68,7 @@ describe('grab drafts', () => {
       close: none,
     });
     await s.init();
+    expect(s.state.feeds.length).toBeGreaterThan(0);
     const container = s.state.feeds[0]?.container.value as string;
     const query = vi.spyOn(document, 'querySelectorAll');
     await s.run({ type: 'select', id: s.state.feeds[0]?.id as string });
