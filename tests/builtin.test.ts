@@ -10,7 +10,11 @@ const topEntry = shipped.profiles[top];
 if (!topEntry) throw new Error('fixture lacks /top/*');
 const own = {
   ...structuredClone(topEntry),
-  profile: { ...topEntry.profile, pathPattern: '/mine' },
+  profile: {
+    ...topEntry.profile,
+    pathPattern: '/mine',
+    feeds: topEntry.profile.feeds.map((f, i) => ({ ...f, name: `mine-feed-${i + 1}` })),
+  },
 };
 
 const edited = (): Site => {
@@ -37,6 +41,16 @@ describe('built-in restore', () => {
     expect(back.profiles.map(pageKey)).toEqual(keys);
     expect(back.profiles[top]?.profile.feeds).toEqual(topEntry.profile.feeds);
     expect(builtinStatus(back)?.customized).toBe(false);
+  });
+
+  it('restoring keeps the names the user gave feeds, which are not an edit', () => {
+    const named = structuredClone(shipped);
+    const feed = named.profiles[top]?.profile.feeds[0];
+    if (!feed) throw new Error('no feed');
+    feed.name = 'Best of';
+    expect(builtinStatus(named)?.customized).toBe(false);
+    expect(restorePage(named, top)).toEqual(named);
+    expect(restoreSite(named, false)).toEqual(named);
   });
 
   it('flags a page whose link selector was set, and restoring drops it', () => {
