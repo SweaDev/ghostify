@@ -35,10 +35,12 @@ describe('veil', () => {
   it('puts the undo button at the ghost button corner, inside the layer', () => {
     const { a } = setup();
     const onClick = vi.fn();
-    const v = veil(document, {
-      placement: { corner: 'bottom-left', vertical: 20, horizontal: 12 },
-    });
-    v.set([{ el: a, list: 'Snoozed', undo: { label: 'Snoozed', onClick } }], { labelled: false });
+    const v = veil(document);
+    const button = {
+      placement: { corner: 'bottom-left', vertical: 20, horizontal: 12 } as const,
+    };
+    const undo = { label: 'Snoozed', onClick };
+    v.set([{ el: a, list: 'Snoozed', button, undo }], { labelled: false });
     const slot = slotOf(a) as HTMLElement;
     expect(rootOf(a)?.querySelector('.hl-label')).toBeNull();
     expect(slot.style.getPropertyValue('bottom')).toBe('20px');
@@ -54,12 +56,13 @@ describe('veil', () => {
 
   it('draws the undo button with its list’s glyph, the look’s for the ghost button’s', () => {
     const { a, b } = setup();
-    const v = veil(document, { style: { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST } });
+    const v = veil(document);
+    const look = { style: { ...DEFAULT_BUTTON_STYLE, glyph: EMOJI_GHOST } };
     const onClick = () => {};
     v.set(
       [
-        { el: a, undo: { label: 'Later', glyph: art('later'), onClick } },
-        { el: b, undo: { label: 'Ghostified', glyph: BUTTON, onClick } },
+        { el: a, button: look, undo: { label: 'Later', glyph: art('later'), onClick } },
+        { el: b, button: look, undo: { label: 'Ghostified', glyph: BUTTON, onClick } },
       ],
       { labelled: false },
     );
@@ -108,27 +111,25 @@ describe('veil', () => {
     const { a, b } = setup();
     const label = { ...DEFAULT_LABEL_STYLE, position: 'above' as const };
     const undo = { label: 'Later', onClick: () => {} };
-    const tight = veil(document, {
-      label,
-      placement: { corner: 'top-right', vertical: 4, horizontal: 8 },
+    const at = (vertical: number, flip = true) => ({
+      label: { ...label, flip },
+      placement: { corner: 'top-right', vertical, horizontal: 8 } as const,
     });
-    tight.set([{ el: a, undo }], { labelled: false });
-    expect(slotOf(a)?.classList.contains('below')).toBe(true);
-    const roomy = veil(document, {
-      label,
-      placement: { corner: 'top-right', vertical: 60, horizontal: 8 },
-    });
-    roomy.set([{ el: b, undo }], { labelled: false });
-    expect(slotOf(b)?.classList.contains('below')).toBe(false);
-    tight.destroy();
-    roomy.destroy();
-    const fixed = veil(document, {
-      label: { ...label, flip: false },
-      placement: { corner: 'top-right', vertical: 4, horizontal: 8 },
-    });
-    fixed.set([{ el: a, undo }], { labelled: false });
-    expect(slotOf(a)?.classList.contains('below')).toBe(false);
-    fixed.destroy();
+    const below = (el: Element) => slotOf(el)?.classList.contains('below');
+    // Each item in its own feed's look.
+    const v = veil(document);
+    v.set(
+      [
+        { el: a, button: at(4), undo },
+        { el: b, button: at(60), undo },
+      ],
+      { labelled: false },
+    );
+    expect(below(a)).toBe(true);
+    expect(below(b)).toBe(false);
+    v.set([{ el: a, button: at(4, false), undo }], { labelled: false });
+    expect(below(a)).toBe(false);
+    v.destroy();
   });
 
   it('draws each box in its veil style', () => {
