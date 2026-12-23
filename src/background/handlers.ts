@@ -110,8 +110,9 @@ export const handlers: Handlers = {
     await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
   },
   checkAi: ({ purpose }) =>
-    runJob({ kind: 'check', label: `Test ${purpose} model`, high: true, pausable: false }, () =>
-      checkPurpose(purpose),
+    runJob(
+      { kind: 'check', label: `Test ${purpose} model`, high: true, pausable: false },
+      ({ signal }) => checkPurpose(purpose, signal),
     ).catch((e: Error) => ({ ok: false, message: e.message })),
   enrich: async ({ key }) => {
     // Asked for explicitly: the embedding still runs, then the caller hears why the summary failed.
