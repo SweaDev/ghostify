@@ -1,23 +1,28 @@
 import { RotateCcw } from 'lucide-react';
-import { useId, useState } from 'react';
-import type { Site } from '../sites/model';
+import { useId } from 'react';
 import type { ButtonStyle } from '../store/button-style';
+import { feedKey, ofFeeds, type Scoped } from '../store/feed-key';
 import {
   type ButtonPlacement,
   type Corner,
   DEFAULT_SETTINGS,
-  feedVeilsOf,
-  labelFor,
   MAX_BUTTON_MARGIN,
-  placementFor,
   type Settings,
-  styleFor,
+  uiScopes,
 } from '../store/settings';
 import { ButtonPreview, ButtonStyleCard } from './ButtonStyleCard';
 import { GhostIcon } from './GhostIcon';
 import { btnQuiet, card, field } from './kit';
 import { LabelStyleCard } from './LabelStyleCard';
-import { OwnSwitch, SiteScopePicker } from './SiteScope';
+import {
+  OwnSwitch,
+  ownList,
+  type Scope,
+  type ScopedValue,
+  ScopePicker,
+  scopedValue,
+  useScope,
+} from './SiteScope';
 import { useSites } from './SitesSettings';
 import { useSettings } from './useSettings';
 import { VeilStyleCard } from './VeilStyleCard';
@@ -38,11 +43,54 @@ const clampMargin = (n: number) =>
 export function AppearanceSettings() {
   const [settings, update] = useSettings();
   const sites = useSites();
-  const [scope, setScope] = useState('');
+  const { scope, pickSite, pickFeed } = useScope(sites);
   if (!settings) return null;
-  const site = sites?.find((s) => s.id === scope);
   const setUi = (ui: Partial<Settings['ui']>) =>
     update({ ...settings, ui: { ...settings.ui, ...ui } });
+  const { ui } = settings;
+  const scopes = uiScopes(ui);
+  const placement = scopedValue(scopes.placement, scope, ({ all, sites, feeds }) =>
+    setUi({
+      ghostButton: all ?? ui.ghostButton,
+      siteGhostButtons: sites ?? ui.siteGhostButtons,
+      feedGhostButtons: feeds ?? ui.feedGhostButtons,
+    }),
+  );
+  const style = scopedValue(scopes.style, scope, ({ all, sites, feeds }) =>
+    setUi({
+      buttonStyle: all ?? ui.buttonStyle,
+      siteButtonStyles: sites ?? ui.siteButtonStyles,
+      feedButtonStyles: feeds ?? ui.feedButtonStyles,
+    }),
+  );
+  const label = scopedValue(scopes.label, scope, ({ all, sites, feeds }) =>
+    setUi({
+      labelStyle: all ?? ui.labelStyle,
+      siteLabelStyles: sites ?? ui.siteLabelStyles,
+      feedLabelStyles: feeds ?? ui.feedLabelStyles,
+    }),
+  );
+  const veil = scopedValue(scopes.veil, scope, ({ all, sites, feeds }) =>
+    setUi({
+      veilStyle: all ?? ui.veilStyle,
+      siteVeilStyles: sites ?? ui.siteVeilStyles,
+      feedVeilStyles: feeds ?? ui.feedVeilStyles,
+    }),
+  );
+  /** What a site, or a feed of it, has of its own. */
+  const own = (siteId: string, feed?: string) => {
+    const has = (s: Scoped<unknown>) =>
+      feed ? feedKey(siteId, feed) in s.feeds : siteId in s.sites;
+    return ownList([
+      has(scopes.placement) && 'position',
+      has(scopes.style) && 'look',
+      has(scopes.label) && 'labels',
+      has(scopes.veil) && 'veil',
+      !feed &&
+        Object.values(scopes).some((s) => Object.keys(ofFeeds<unknown>(s.feeds, siteId)).length) &&
+        'feed settings',
+    ]);
+  };
   return (
     <section className="flex flex-col gap-4">
       <label className={`${card} flex items-center justify-between gap-4`}>
@@ -64,69 +112,39 @@ export function AppearanceSettings() {
         <div>
           <h2 className="font-semibold">Ghost button</h2>
           <p className="text-sm text-zinc-500">
-            Shown on a feed item you hover, with its tray's labels. Pick a site to give it its own
-            position, look, labels or veil.
+            Shown on a feed item you hover, with its tray's labels. Pick a site, or one of its
+            feeds, to give it its own position, look, labels or veil.
           </p>
         </div>
-        <SiteScopePicker
+        <ScopePicker
           sites={sites}
-          value={site ? scope : ''}
-          onChange={setScope}
-          own={(id) => {
-            const own = [
-              settings.ui.siteGhostButtons[id] && 'position',
-              settings.ui.siteButtonStyles[id] && 'look',
-              settings.ui.siteLabelStyles[id] && 'labels',
-              settings.ui.siteVeilStyles[id] && 'veil',
-              Object.keys(feedVeilsOf(settings, id)).length && 'feed veils',
-            ].filter(Boolean);
-            if (!own.length) return undefined;
-            const last = own.pop();
-            return `own ${own.length ? `${own.join(', ')} and ${last}` : last}`;
-          }}
+          scope={scope}
+          pickSite={pickSite}
+          pickFeed={pickFeed}
+          own={own}
         />
       </div>
-      <ButtonPlacementCard
-        ui={settings.ui}
-        setUi={setUi}
-        site={site}
-        style={styleFor(settings, site?.id)}
-      />
-      <ButtonStyleCard ui={settings.ui} setUi={setUi} site={site} />
-      <LabelStyleCard
-        ui={settings.ui}
-        setUi={setUi}
-        site={site}
-        button={styleFor(settings, site?.id)}
-      />
+      <ButtonPlacementCard own={placement} scope={scope} style={style.value} />
+      <ButtonStyleCard own={style} scope={scope} />
+      <LabelStyleCard own={label} scope={scope} button={style.value} />
       <VeilStyleCard
-        key={site?.id}
-        ui={settings.ui}
-        setUi={setUi}
-        site={site}
-        button={styleFor(settings, site?.id)}
-        label={labelFor(settings, site?.id)}
-        placement={placementFor(settings, site?.id)}
+        own={veil}
+        scope={scope}
+        button={style.value}
+        label={label.value}
+        placement={placement.value}
       />
     </section>
   );
 }
 
 function ButtonPlacementCard(props: {
-  ui: Settings['ui'];
-  setUi(ui: Partial<Settings['ui']>): void;
-  site?: Site;
+  /** The setting on the picked site or feed. */
+  own: ScopedValue<ButtonPlacement>;
+  scope: Scope;
   style: ButtonStyle;
 }) {
-  const { ui, setUi, site } = props;
-  const override = site && ui.siteGhostButtons[site.id];
-  const value = override || ui.ghostButton;
-  const setOverride = (p?: ButtonPlacement) => {
-    if (!site) return;
-    const { [site.id]: _, ...rest } = ui.siteGhostButtons;
-    setUi({ siteGhostButtons: p ? { ...rest, [site.id]: p } : rest });
-  };
-  const onChange = (p: ButtonPlacement) => (site ? setOverride(p) : setUi({ ghostButton: p }));
+  const { value, editable, set: onChange } = props.own;
   const set = (p: Partial<ButtonPlacement>) => onChange({ ...value, ...p });
   const fallback = DEFAULT_SETTINGS.ui.ghostButton;
   const isDefault = (Object.keys(fallback) as (keyof ButtonPlacement)[]).every(
@@ -144,24 +162,24 @@ function ButtonPlacementCard(props: {
             corner, then fine-tune its distance from the edges.
           </p>
         </div>
-        {!site && !isDefault && (
+        {!props.scope.site && !isDefault && (
           <button type="button" className={btnQuiet} onClick={() => onChange(fallback)}>
             <RotateCcw className="size-4" /> Reset
           </button>
         )}
       </div>
-      {site && (
+      {props.scope.site && (
         <div className="mt-3">
           <OwnSwitch
-            site={site}
+            scope={props.scope}
             noun="position"
-            on={!!override}
-            onChange={(on) => setOverride(on ? ui.ghostButton : undefined)}
+            on={editable}
+            onChange={props.own.setOwn}
           />
         </div>
       )}
       <fieldset
-        disabled={!!site && !override}
+        disabled={!editable}
         className="mt-4 flex min-w-0 flex-col gap-5 transition disabled:opacity-50 sm:flex-row sm:items-center"
       >
         <fieldset className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 sm:w-72 dark:border-zinc-800 dark:bg-zinc-950/60">
