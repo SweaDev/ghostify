@@ -25,6 +25,8 @@ export default defineConfig({
     // `offscreen` hosts the in-browser model worker on Chrome (Firefox uses an iframe instead).
     permissions: [
       'storage',
+      // Chrome clears an extension's data when the disk is nearly full unless it has this.
+      'unlimitedStorage',
       'alarms',
       'scripting',
       'activeTab',
