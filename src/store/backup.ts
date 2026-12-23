@@ -10,7 +10,7 @@ import {
   type Preferences,
   pickPreferences,
 } from './preferences';
-import { getSettings, saveSettings } from './settings';
+import { getSettings, updateSettings } from './settings';
 
 /**
  * `data`: Ghostified items only. `preferences`: the visible part of settings (`Preferences`).
@@ -140,7 +140,7 @@ function rowsOf(b: Backup, name: string): Record<string, unknown>[] {
  */
 export async function applyBackup(b: Backup): Promise<void> {
   if (b.kind === 'preferences') {
-    await saveSettings(applyPreferences(await getSettings(), b.preferences));
+    await updateSettings((s) => applyPreferences(s, b.preferences));
     await applyStorage(b, PREFERENCE_KEYS);
     return;
   }
