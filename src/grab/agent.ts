@@ -2,6 +2,7 @@ import { createHighlighter, type HighlightEntry, pickElement } from 'feedgrab/ov
 import { browser } from 'wxt/browser';
 import { setPicking } from '../feed/reveal';
 import { sendMessage } from '../messaging';
+import { syncFeedVeils } from '../sites/feed-veils';
 import { getSites, saveSite } from '../sites/registry';
 import { loadDock, mountDock, saveDockPrefs } from './dock';
 import { type AgentMessage, GRAB_PORT, type PanelMessage } from './protocol';
@@ -68,7 +69,10 @@ export async function runGrab(doc: Document = document): Promise<void> {
     doc,
     url: location.href,
     getSites,
-    saveSite,
+    saveSite: async (site, names) => {
+      await saveSite(site);
+      await syncFeedVeils({ siteId: site.id, names });
+    },
     saveSample: (s) => sendMessage('saveSample', s),
     pick: (filter) => {
       picking?.abort();
