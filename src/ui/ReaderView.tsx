@@ -1,13 +1,17 @@
 import { BookOpen, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
+import { useMemo } from 'react';
 import type { GhostItem } from '../store/db';
 import { timeAgo } from './format';
 import { btn, btnPrimary, btnQuiet } from './kit';
+import { sanitizeHtml } from './sanitize';
 import type { Grab } from './useContent';
 
 /** The item's full content, loaded into the viewer (reader view). */
 export function ReaderView(props: { item: GhostItem; grab: Grab }) {
   const { item, grab } = props;
   const c = grab.content;
+  // Sanitized when it was grabbed too, but a restored backup file can hold anything.
+  const html = useMemo(() => sanitizeHtml(c?.html ?? ''), [c?.html]);
   if (!grab.grabbed || !c) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
@@ -62,9 +66,8 @@ export function ReaderView(props: { item: GhostItem; grab: Grab }) {
         </div>
         {grab.error && <p className="mt-2 text-amber-600 text-xs">{grab.error}</p>}
       </header>
-      {/* Sanitized with DOMPurify when grabbed (src/ui/reader.ts). */}
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized article HTML */}
-      <div className="reader" dangerouslySetInnerHTML={{ __html: c.html }} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized with DOMPurify */}
+      <div className="reader" dangerouslySetInnerHTML={{ __html: html }} />
     </article>
   );
 }
