@@ -2,6 +2,7 @@ import type { EmbeddingModel, LanguageModel } from 'ai';
 import { createModel, DEFAULT_BASE_URLS } from 'feedgrab/llm';
 import { allProviders } from 'feedgrab/llm/providers';
 import type { Keys, ModelRef, Settings } from '../store/settings';
+import { withoutSlash } from '../util';
 import { browserModels } from './browser/catalog';
 import { browserEmbeddingModel, browserLanguageModel, browserSpec } from './browser/provider';
 
@@ -12,7 +13,7 @@ function missing(provider: string): never {
   throw new Error(`feedgrab has no default base URL for ${provider}`);
 }
 
-export const ollamaV1 = (s: Settings) => `${s.ai.ollamaBaseUrl.replace(/\/+$/, '')}/v1`;
+export const ollamaV1 = (s: Settings) => `${withoutSlash(s.ai.ollamaBaseUrl)}/v1`;
 
 export function key(ref: ModelRef, keys: Keys): string | undefined {
   if (ref.provider === 'ollama' || ref.provider === 'browser') return undefined;
@@ -108,7 +109,7 @@ export async function ollamaStatus(
   fetcher: typeof fetch = fetch,
 ): Promise<OllamaStatus> {
   try {
-    const res = await fetcher(`${baseUrl.replace(/\/+$/, '')}/api/tags`, {
+    const res = await fetcher(`${withoutSlash(baseUrl)}/api/tags`, {
       signal: AbortSignal.timeout(LIST_TIMEOUT),
     });
     if (res.status === 403)
