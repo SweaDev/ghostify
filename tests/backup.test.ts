@@ -195,15 +195,25 @@ describe('backups', () => {
     expect(await getHiddenView()).toBe('hidden');
   });
 
-  it("a feed's own veil is in settings and preferences backups; an older backup has none", async () => {
+  it("a feed's own settings are in settings and preferences backups; an older backup has none", async () => {
     const own = { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' as const };
-    const ui = { ...DEFAULT_SETTINGS.ui, feedVeilStyles: { 'devto|home-feed-1': own } };
-    await saveSettings({ ...DEFAULT_SETTINGS, ui });
+    const { ghostButton, buttonStyle, labelStyle } = DEFAULT_SETTINGS.ui;
+    const ui = {
+      ...DEFAULT_SETTINGS.ui,
+      feedGhostButtons: { 'devto|home-feed-1': { ...ghostButton, vertical: 30 } },
+      feedButtonStyles: { 'devto|home-feed-1': { ...buttonStyle, size: 44 } },
+      feedLabelStyles: { 'devto|home-feed-1': { ...labelStyle, size: 15 } },
+      feedVeilStyles: { 'devto|home-feed-1': own },
+    };
+    const feedTrays = { 'devto|home-feed-1': ['later'] };
+    const actions = { ...DEFAULT_SETTINGS.actions, feedTrays };
+    await saveSettings({ ...DEFAULT_SETTINGS, ui, actions });
     for (const kind of ['settings', 'preferences'] as const) {
       const b = parseBackup(JSON.stringify(await createBackup(kind, 5)));
       await saveSettings(DEFAULT_SETTINGS);
       await applyBackup(b);
-      expect((await getSettings()).ui.feedVeilStyles).toEqual(ui.feedVeilStyles);
+      expect((await getSettings()).ui).toEqual(ui);
+      expect((await getSettings()).actions.feedTrays).toEqual(feedTrays);
     }
     const old = await createBackup('settings', 5);
     const { mode: _, ...before } = DEFAULT_SETTINGS.ui.veilStyle;
@@ -212,6 +222,8 @@ describe('backups', () => {
       storage: { ...old.storage, 'local:settings': { ui: { veilStyle: { ...before, blur: 3 } } } },
     });
     const restored = (await getSettings()).ui;
+    expect((await getSettings()).actions.feedTrays).toEqual({});
+    expect(restored.feedButtonStyles).toEqual({});
     expect(restored.veilStyle).toEqual({ ...DEFAULT_SETTINGS.ui.veilStyle, blur: 3 });
     expect(restored.feedVeilStyles).toEqual({});
   });
