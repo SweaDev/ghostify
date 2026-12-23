@@ -1,7 +1,8 @@
 import type { Purpose } from '../../store/settings';
 
 /** Where in-browser models run: CPU (WebAssembly, works everywhere) or GPU (WebGPU). */
-export type Device = 'wasm' | 'webgpu';
+export const DEVICES = ['wasm', 'webgpu'] as const;
+export type Device = (typeof DEVICES)[number];
 export type Task = 'feature-extraction' | 'text-generation' | 'zero-shot-classification';
 
 export interface BrowserModel {
