@@ -1,4 +1,5 @@
-import { isPicking, onPicking, setPicking, veil } from '@/src/feed/reveal';
+import { isPicking, onPicking, setPicking } from '@/src/feed/picking';
+import { veil } from '@/src/feed/reveal';
 import { glyphSvg } from '@/src/look/button-look';
 import { HIGHLIGHT_CSS, veilFilter, veilVars } from '@/src/look/veil';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
