@@ -3,6 +3,7 @@ import { storage } from 'wxt/utils/storage';
 import { ensureDefaultSites } from '../sites/registry';
 import { isRecord } from '../util';
 import { db, type GhostItem, upgradeItem } from './db';
+import { idFormat, inFormat } from './id-format';
 import { rehomeOrphans } from './items';
 import {
   applyPreferences,
@@ -132,7 +133,8 @@ function rowsOf(b: Backup, name: string): Record<string, unknown>[] {
 
 /**
  * Applies a backup. Data backups merge by key (a row replaces an existing one only when its
- * `updatedAt` is newer); full backups replace every table but secrets and thumbs. Settings and
+ * `updatedAt` is newer), under the ids this library has; full backups replace every table but secrets and thumbs,
+ * the id format too. Settings and
  * full backups then replace the sites, settings and preferences they hold, and built-in sites get
  * this version's feeds and pages. Tables this version doesn't know are skipped. Items in a tab
  * that the settings don't have (any more) move to Ghostified. Preferences backups only apply
@@ -152,10 +154,24 @@ export async function applyBackup(b: Backup): Promise<void> {
   await rehomeOrphans((await getSettings()).tabs.list.map((t) => t.id));
 }
 
+/** The last changed row of each key: two posts of a long-id library can share a short one. */
+function onePerKey(rows: Record<string, unknown>[]): Record<string, unknown>[] {
+  const byKey = new Map<unknown, Record<string, unknown>>();
+  for (const r of rows) {
+    const other = byKey.get(r.key);
+    if (!other || Number(r.updatedAt ?? 0) >= Number(other.updatedAt ?? 0)) byKey.set(r.key, r);
+  }
+  return [...byKey.values()];
+}
+
 async function applyTables(b: Backup): Promise<void> {
   if (b.kind === 'data') {
-    const items = rowsOf(b, 'items');
-    const kept = keyed('kept', b.tables.kept ?? []);
+    // Under the ids this library has, whichever the backup was made with.
+    const format = await idFormat();
+    const here = (rows: Record<string, unknown>[]) =>
+      rows.map((r) => inFormat(r as { key: string }, format) as Record<string, unknown>);
+    const items = onePerKey(here(rowsOf(b, 'items')));
+    const kept = onePerKey(here(keyed('kept', b.tables.kept ?? [])));
     await db.transaction('rw', db.items, db.kept, async () => {
       const existing = await db.items.bulkGet(items.map((r) => r.key as string));
       const newer = items.filter(
