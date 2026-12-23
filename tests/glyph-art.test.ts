@@ -1,6 +1,6 @@
+import { GHOST_GLYPH_SVG } from '@/src/look/ghost-art';
+import { ART, artMarkup } from '@/src/look/glyph-art';
 import { ART_IDS } from '@/src/store/glyph';
-import { GHOST_GLYPH_SVG } from '@/src/ui/ghost-art';
-import { ART, artMarkup } from '@/src/ui/glyph-art';
 
 const parse = (inner: string) =>
   new DOMParser().parseFromString(
