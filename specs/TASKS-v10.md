@@ -184,7 +184,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: the box shows use and protection; both flavors ask for `unlimitedStorage`; tests pass.
 
-- [ ] T254: Major dependency updates
+- [x] T254: Major dependency updates
   Refs: specs/PLAN-v10.md L57-69
   Files: package.json, bun.lock
   Depends: T247
