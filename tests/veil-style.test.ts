@@ -1,4 +1,10 @@
-import { DEFAULT_SETTINGS, feedVeilKey, veilFor, withDefaults } from '@/src/store/settings';
+import {
+  DEFAULT_SETTINGS,
+  feedVeilKey,
+  feedVeilsOf,
+  veilFor,
+  withDefaults,
+} from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE, normalizeVeil } from '@/src/store/veil-style';
 
 describe('veil style', () => {
@@ -65,6 +71,8 @@ describe('veil style', () => {
     });
     expect(veilFor(s, 'devto', 'top-feed-1')).toEqual(site);
     expect(veilFor(s, 'other', 'home-feed-1')).toEqual(DEFAULT_VEIL_STYLE);
+    expect(Object.keys(feedVeilsOf(s, 'devto'))).toEqual(['home-feed-1']);
+    expect(feedVeilsOf(s, 'dev')).toEqual({});
   });
 
   it("a site's own veil wins on that site", () => {
