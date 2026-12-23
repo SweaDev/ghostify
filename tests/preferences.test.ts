@@ -22,6 +22,9 @@ function customised(): { s: Settings; tab: string } {
       ...DEFAULT_SETTINGS.ui,
       theme: 'dark',
       semantic: true,
+      feedGhostButtons: {
+        'devto|home-feed-1': { ...DEFAULT_SETTINGS.ui.ghostButton, vertical: 30 },
+      },
       feedVeilStyles: { 'devto|home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
     },
     page: { captureOffline: true },
@@ -29,6 +32,7 @@ function customised(): { s: Settings; tab: string } {
       ...DEFAULT_SETTINGS.actions,
       list: [...DEFAULT_SETTINGS.actions.list, custom].reverse(),
       tray: ['mine', 'later'],
+      feedTrays: { 'devto|home-feed-1': ['mine'] },
       longPressMs: 900,
     },
     tabs: {
