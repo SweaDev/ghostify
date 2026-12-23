@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { glyphSvg } from '@/src/look/button-look';
 import { db } from '@/src/store/db';
 import { art, BUTTON } from '@/src/store/glyph';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { MAX_TABS, newTab } from '@/src/store/tabs';
-import { glyphSvg } from '@/src/ui/button-look';
 import { TabsSettings } from '@/src/ui/TabsSettings';
 
 afterEach(cleanup);
