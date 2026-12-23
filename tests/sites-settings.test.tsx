@@ -66,6 +66,19 @@ describe('sites io', () => {
     expect(stored?.profile.feeds[0]?.permalink).toEqual(permalink);
   });
 
+  it('names the feeds of a file from before feeds had names, and keeps names', () => {
+    const site = structuredClone(custom);
+    const [home, latest] = site.profiles;
+    for (const f of home?.profile.feeds ?? []) delete f.name;
+    if (latest?.profile.feeds[0]) latest.profile.feeds[0].name = 'Newest';
+    const [parsed] = parseSitesJson(serializeSites([site]));
+    expect(parsed?.profiles.map((e) => e.profile.feeds.map((f) => f.name))).toEqual([
+      ['home-feed-1', 'home-feed-2'],
+      ['Newest', 'latest-feed-2'],
+      ['top-feed-1', 'top-feed-2'],
+    ]);
+  });
+
   it('merges by id, keeping built-in flags', () => {
     const merged = mergeSites(
       [DEVTO_SITE],
