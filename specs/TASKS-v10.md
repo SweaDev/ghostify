@@ -154,7 +154,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T247; feedgrab T96, T97
   Done: an old library gives short ids everywhere and works as before; a new or empty one long ids; tests pass.
 
-- [ ] T249: Convert a library to long ids
+- [x] T249: Convert a library to long ids
   Refs: specs/SPEC-v10.md L37; specs/PLAN-v10.md L62-63, L65
   Files: src/store/rekey.ts, src/upgrades/, src/background/handlers.ts, tests/upgrade-ids.test.ts
   Depends: T248
