@@ -1,8 +1,8 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { backfillThumbs, imageOrigins, makeThumb, type ThumbDeps } from '@/src/background/thumbs';
 import { createBackup } from '@/src/store/backup';
 import { db } from '@/src/store/db';
 import { ghostify, unghost } from '@/src/store/items';
+import { backfillThumbs, imageOrigins, makeThumb, type ThumbDeps } from '@/src/thumbs';
 
 const draft = (id: string, image?: string) => ({
   id,
