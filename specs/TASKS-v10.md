@@ -110,7 +110,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T239
   Done: tests pass unchanged.
 
-- [ ] T242: Clear layers
+- [x] T242: Clear layers
   Refs: specs/SPEC-v10.md L31; specs/PLAN-v10.md L50-51, L55
   Files: src/look/, src/thumbs.ts, src/offscreen.ts, tests/layers-of-code.test.ts
   Depends: T240, T241
