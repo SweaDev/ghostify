@@ -23,6 +23,7 @@ import {
 import type { HighlightEntry } from 'feedgrab/overlay';
 import { extractItem } from '../feed/extract';
 import { SAMPLE_OPTIONS } from '../feed/samples';
+import { nextFeedName } from '../sites/feed-name';
 import {
   linkOptions,
   linkParams,
@@ -36,7 +37,7 @@ import {
   withIgnore,
   withPostLink,
 } from '../sites/links';
-import { detectView, type Site, type View } from '../sites/model';
+import { detectView, pageKey, type Site, type View } from '../sites/model';
 import { existingEntry, findSite, mergePicked } from '../sites/picker';
 import { defaultReference, poolAround, startingParts, withStructure } from '../sites/structure';
 import type {
@@ -54,7 +55,8 @@ export interface SessionDeps {
   doc: Document;
   url: string;
   getSites(): Promise<Site[]>;
-  saveSite(site: Site): Promise<void>;
+  /** Saves the site; `names` maps the old names of its feeds that got a new one to it. */
+  saveSite(site: Site, names: Record<string, string>): Promise<void>;
   saveSample(sample: { siteId: string; feedId: string; url: string; html: string }): Promise<void>;
   /** Lets the user click an element on the page; rejects when they cancel. */
   pick(filter: (el: Element) => boolean): Promise<Element>;
@@ -73,6 +75,10 @@ interface Draft {
   descriptor: FeedDescriptor;
   accepted: boolean;
   reference: number;
+  /** The name the user or the saved site gave it; unset, it is named after the page. */
+  named?: string;
+  /** The name it has on the saved site. */
+  was?: string;
   /** Structure suggested once when the content step first shows the feed. */
   shaped?: boolean;
 }
@@ -157,6 +163,7 @@ export class GrabSession {
       descriptor: d,
       accepted,
       reference: defaultReference(items, d.structure),
+      ...(d.name && { named: d.name, was: d.name }),
     });
     this.order.push(d.id);
   }
@@ -171,12 +178,37 @@ export class GrabSession {
     return this.check(d).items.map((i) => i.element);
   }
 
+  /** Names of the site's feeds on the pages that saving this one leaves as they are. */
+  private otherNames(): Set<string> {
+    const { view, pathPattern } = this.state;
+    return new Set(
+      (this.site?.profiles ?? [])
+        .filter((e) => pageKey(e) !== `${view}:${pathPattern}`)
+        .flatMap((e) => e.profile.feeds.flatMap((f) => f.name ?? [])),
+    );
+  }
+
+  /** Names every feed: as given while no other feed of the site has it, else after the page. */
+  private nameDrafts(): void {
+    const others = this.otherNames();
+    const drafts = this.order.map((id) => this.drafts.get(id) as Draft);
+    const given = drafts.map((d) => (d.named && !others.has(d.named) ? d.named : undefined));
+    const taken = new Set([...others, ...given.filter((n) => n !== undefined)]);
+    drafts.forEach((d, i) => {
+      const name = given[i] ?? nextFeedName(this.state.pathPattern, taken);
+      taken.add(name);
+      if (d.descriptor.name !== name) d.descriptor = { ...d.descriptor, name };
+    });
+  }
+
   private feedRows(): GrabFeed[] {
+    this.nameDrafts();
     return this.order.map((id) => {
       const { descriptor: d, accepted } = this.drafts.get(id) as Draft;
       const check = this.check(d);
       return {
         id,
+        name: d.name as string,
         accepted,
         container: d.container,
         item: d.item,
@@ -318,8 +350,7 @@ export class GrabSession {
       if (!dr.accepted && id !== this.state.selected) continue;
       const items = this.elements(dr.descriptor);
       const first = items[0]?.parentElement;
-      if (first)
-        entries.push({ el: first, kind: 'feed', label: `Feed ${this.order.indexOf(id) + 1}` });
+      if (first) entries.push({ el: first, kind: 'feed', label: dr.descriptor.name as string });
       if (id !== this.state.selected) continue;
       items.forEach((el, i) => {
         entries.push({
@@ -393,6 +424,19 @@ export class GrabSession {
         const dr = this.drafts.get(d.id);
         if (dr) dr.accepted = true;
         this.state = { ...this.state, picking: undefined, selected: d.id };
+        return this.refresh();
+      }
+      case 'rename': {
+        const d = this.drafts.get(cmd.id);
+        if (!d) return;
+        const name = cmd.name.trim();
+        if (
+          name &&
+          (this.otherNames().has(name) ||
+            [...this.drafts.values()].some((o) => o !== d && o.named === name))
+        )
+          throw new Error(`This site already has a feed named ${name}.`);
+        d.named = name || undefined;
         return this.refresh();
       }
       case 'setSelectors': {
@@ -560,11 +604,11 @@ export class GrabSession {
         return this.refresh();
       }
       case 'setPath':
-        this.emit({ pathPattern: cmd.pattern.trim() || '/' });
-        return;
+        this.state = { ...this.state, pathPattern: cmd.pattern.trim() || '/' };
+        return this.refresh();
       case 'setView':
-        this.emit({ view: cmd.view });
-        return;
+        this.state = { ...this.state, view: cmd.view };
+        return this.refresh();
       case 'pickIndicator': {
         this.emit({ picking: 'indicator' });
         const el = await this.deps.pick(() => true);
@@ -607,6 +651,9 @@ export class GrabSession {
 
   /** Saves the accepted feeds as this page's profile, plus a sample of each. */
   private async save(): Promise<void> {
+    const sites = await this.deps.getSites();
+    this.site = findSite(sites, this.state.host);
+    this.nameDrafts();
     const feeds = this.order
       .map((id) => this.drafts.get(id) as Draft)
       .filter((d) => d.accepted)
@@ -624,13 +671,20 @@ export class GrabSession {
         .at(-1)
         ?.trim() ?? this.state.host;
     const indicator = this.state.view === 'any' ? undefined : this.state.indicator;
-    const site = mergePicked(await this.deps.getSites(), this.state.host, title, {
+    const site = mergePicked(sites, this.state.host, title, {
       profile,
       view: this.state.view,
       ...(indicator && { indicator }),
       ignoreParams: this.state.ignore,
     });
-    await this.deps.saveSite(site);
+    const others = this.otherNames();
+    const names = Object.fromEntries(
+      feeds.flatMap((f) => {
+        const was = this.drafts.get(f.id)?.was;
+        return was && was !== f.name && !others.has(was) ? [[was, f.name as string]] : [];
+      }),
+    );
+    await this.deps.saveSite(site, names);
     for (const f of feeds) {
       const draft = this.drafts.get(f.id) as Draft;
       const reference = this.elements(f)[draft.reference];
