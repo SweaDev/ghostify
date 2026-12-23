@@ -22,7 +22,7 @@ function customised(): { s: Settings; tab: string } {
       ...DEFAULT_SETTINGS.ui,
       theme: 'dark',
       semantic: true,
-      feedVeilStyles: { 'devto|devto-stories': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
+      feedVeilStyles: { 'devto|home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
     },
     page: { captureOffline: true },
     actions: {
