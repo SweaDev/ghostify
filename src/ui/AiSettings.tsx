@@ -6,8 +6,17 @@ import { modelTag } from '../ai/embed';
 import { hasModel, type OllamaStatus, ollamaStatus, SUGGESTED } from '../ai/models';
 import { sendMessage } from '../messaging';
 import { getKeys, saveKey } from '../store/secrets';
-import type { KeyProvider, Keys, ModelRef, Provider, Purpose, Settings } from '../store/settings';
+import {
+  DEFAULT_SETTINGS,
+  type KeyProvider,
+  type Keys,
+  type ModelRef,
+  type Provider,
+  type Purpose,
+  type Settings,
+} from '../store/settings';
 import { BrowserModelStatus, BrowserRuntime } from './BrowserModels';
+import { DraftInput } from './DraftInput';
 import { IndexProgress } from './IndexProgress';
 import { card, field } from './kit';
 import { ModelPicker } from './ModelPicker';
@@ -124,26 +133,6 @@ function OllamaSetup(props: { baseUrl: string }) {
         {setupSnippet(os, ollamaHost(props.baseUrl))}
       </pre>
     </div>
-  );
-}
-
-/** The Ollama URL, saved on blur or Enter (not per keystroke, which re-lists models each time). */
-function UrlField(props: { value: string; onSave(v: string): void }) {
-  const [draft, setDraft] = useState(props.value);
-  useEffect(() => setDraft(props.value), [props.value]);
-  const save = () => {
-    const v = draft.trim() || 'http://localhost:11434';
-    if (v !== props.value) props.onSave(v);
-  };
-  return (
-    <input
-      aria-label="Ollama URL"
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={save}
-      onKeyDown={(e) => e.key === 'Enter' && save()}
-      className={`${field} w-64 font-mono text-xs`}
-    />
   );
 }
 
@@ -301,9 +290,12 @@ export function AiSettings() {
       {usesOllama && (
         <div className={card}>
           <Row label="Ollama" hint="Runs models locally">
-            <UrlField
+            <DraftInput
+              label="Ollama URL"
               value={settings.ai.ollamaBaseUrl}
+              clean={(v) => v.trim() || DEFAULT_SETTINGS.ai.ollamaBaseUrl}
               onSave={(ollamaBaseUrl) => setAi({ ollamaBaseUrl })}
+              className={`${field} w-64 font-mono text-xs`}
             />
             <Status
               state={
