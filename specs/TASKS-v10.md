@@ -140,7 +140,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T240-T242
   Done: no copy of the listed helpers and no unused export; tests pass.
 
-- [ ] T247: Docs and version 9.1.2
+- [x] T247: Docs and version 9.1.2
   Refs: specs/PLAN-v10.md L71-76
   Files: AGENTS.md, docs/DEVELOPMENT.md, docs/GUIDE.md, CHANGELOG.md, README.md, package.json, scripts/release-tags.txt
   Depends: T240-T246
