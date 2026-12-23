@@ -1,4 +1,5 @@
 import type { GhostItem } from '../store/db';
+import { queuedTime } from '../store/items';
 
 /** One day of Queued: its local midnight, its heading and its items, the latest queued first. */
 export interface QueueDay {
@@ -8,8 +9,6 @@ export interface QueueDay {
 }
 
 const startOfDay = (ts: number) => new Date(ts).setHours(0, 0, 0, 0);
-/** When an item was queued; items without a time count from when they last changed. */
-const queuedTime = (i: GhostItem) => i.queuedAt ?? i.updatedAt;
 
 /** "Today", "Yesterday", else the weekday and date (with the year when it isn't this year's). */
 export function dayLabel(day: number, now = Date.now()): string {
