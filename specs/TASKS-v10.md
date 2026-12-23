@@ -84,7 +84,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T234
   Done: a stop is heard while starting, loading, streaming and testing; tests pass.
 
-- [ ] T238: Least rights and dependency updates
+- [x] T238: Least rights and dependency updates
   Refs: specs/SPEC-v10.md L26; specs/PLAN-v10.md L42
   Files: src/sender.ts, entrypoints/offscreen/main.ts, wxt.config.ts, package.json, bun.lock, biome.json, tests/sender.test.ts
   Depends: none
