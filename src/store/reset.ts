@@ -4,7 +4,7 @@ import { SETTINGS_KEYS } from './backup';
 import { db } from './db';
 import { rehomeOrphans } from './items';
 import { applyPreferences, defaultPreferences, PREFERENCE_KEYS } from './preferences';
-import { getSettings, saveSettings } from './settings';
+import { getSettings, updateSettings } from './settings';
 import { takeSnapshot } from './snapshots';
 
 /**
@@ -21,8 +21,7 @@ export type ResetScope = 'preferences' | 'settings' | 'all';
 export async function factoryReset(scope: ResetScope, now = Date.now()): Promise<void> {
   await takeSnapshot('before-reset', now);
   if (scope === 'preferences') {
-    const s = await getSettings();
-    await saveSettings(applyPreferences(s, defaultPreferences(s)));
+    await updateSettings((s) => applyPreferences(s, defaultPreferences(s)));
     await storage.removeItems([...PREFERENCE_KEYS]);
     return;
   }
