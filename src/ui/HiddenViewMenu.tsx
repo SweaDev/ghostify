@@ -14,7 +14,7 @@ import {
   setHiddenView,
   watchHiddenView,
 } from '../store/show-hidden';
-import { useDismiss } from './useDismiss';
+import { useDismiss } from './layers';
 
 /** Each view's name, icon and what it does. */
 export const HIDDEN_VIEW_INFO: Record<
@@ -65,14 +65,8 @@ export function HiddenViewMenu() {
     set(next);
     trigger()?.focus();
   };
-  // Arrow keys move between the views; Home and End jump; Escape goes back to the button.
+  // Arrow keys move between the views; Home and End jump.
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      setOpen(false);
-      trigger()?.focus();
-      return;
-    }
     const items = [
       ...(root.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
     ];
