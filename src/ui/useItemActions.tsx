@@ -5,7 +5,7 @@ import type { GhostItem } from '../store/db';
 import { rescue, restore, setState, snapshot, unghost } from '../store/items';
 import { ActionMenu } from './ActionMenu';
 import { timeAgo } from './format';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 import { openUrl } from './open';
 import { SnoozeMenu } from './SnoozeMenu';
 import type { useToast } from './Toast';
