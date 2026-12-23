@@ -10,8 +10,8 @@ export interface CheckResult {
   message: string;
 }
 
-/** Makes one tiny call with the model configured for a purpose. */
-export async function checkPurpose(purpose: Purpose): Promise<CheckResult> {
+/** Makes one tiny call with the model configured for a purpose. Rejects only when `signal` aborts. */
+export async function checkPurpose(purpose: Purpose, signal?: AbortSignal): Promise<CheckResult> {
   const [settings, keys] = await Promise.all([getSettings(), getKeys()]);
   const ref = settings.ai[purpose];
   try {
@@ -26,6 +26,7 @@ export async function checkPurpose(purpose: Purpose): Promise<CheckResult> {
             items: [{ id: 't', text: 'Hello there, nice to meet you!' }],
           },
           browserSpec(ref, purpose, settings),
+          { signal },
         );
         return { ok: true, message: `Rule check works (match: ${results[0]?.exclude})` };
       }
@@ -41,6 +42,8 @@ export async function checkPurpose(purpose: Purpose): Promise<CheckResult> {
       const { results } = await systemOneClassify(
         { task: 'classify', criteria: ['a greeting'], items: [{ id: 't', text: 'Hello there!' }] },
         target,
+        fetch,
+        { signal },
       );
       return { ok: true, message: `Decision model answered (match: ${results[0]?.exclude})` };
     }
@@ -48,6 +51,7 @@ export async function checkPurpose(purpose: Purpose): Promise<CheckResult> {
       const { embedding } = await embed({
         model: embeddingModel(ref, settings, keys),
         value: 'ghost',
+        abortSignal: signal,
       });
       return { ok: true, message: `Embeddings work (${embedding.length} dimensions)` };
     }
@@ -55,9 +59,11 @@ export async function checkPurpose(purpose: Purpose): Promise<CheckResult> {
       model: languageModel(ref, settings, keys),
       prompt: 'Reply with the single word OK.',
       maxOutputTokens: 16,
+      abortSignal: signal,
     });
     return { ok: true, message: `Model replied: ${text.trim().slice(0, 40) || '(empty)'}` };
   } catch (e) {
+    if (signal?.aborted) throw e;
     return { ok: false, message: (e as Error).message };
   }
 }
