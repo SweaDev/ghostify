@@ -29,6 +29,7 @@ import {
   shippedPages,
 } from '../sites/builtin';
 import { editPage, type PageDraft, pageDraft } from '../sites/edit';
+import { syncFeedVeils } from '../sites/feed-veils';
 import { mergeSites, parseSitesJson, serializeSites } from '../sites/io';
 import {
   cleanParams,
@@ -194,10 +195,10 @@ function IgnoreEditor({ site }: { site: Site }) {
     setDraft('');
   };
   const own = site.profiles.flatMap((e) =>
-    e.profile.feeds.flatMap((f, i) =>
+    e.profile.feeds.flatMap((f) =>
       f.permalinkParams
         ? [
-            `${e.profile.pathPattern}${e.profile.feeds.length > 1 ? ` (feed ${i + 1})` : ''} keeps ${
+            `${f.name} (${e.profile.pathPattern}) keeps ${
               f.permalinkParams.length ? f.permalinkParams.join(', ') : 'no query'
             }`,
           ]
@@ -513,6 +514,7 @@ function PageForm(props: { site: Site; index: number; entry: SiteProfileEntry; o
   type DraftFeed = PageDraft['feeds'][number];
   const updateFeed = (i: number, fn: (f: DraftFeed) => DraftFeed) =>
     setDraft((d) => ({ ...d, feeds: d.feeds.map((f, j) => (j === i ? fn(f) : f)) }));
+  const setName = (i: number, name: string) => updateFeed(i, (f) => ({ ...f, name }));
   // A new post link has its own query parameters, so changing it keeps all of them again.
   const setFeed = (i: number, part: 'container' | 'item' | 'link', sel: Selector) =>
     updateFeed(i, ({ params, ...f }) => ({
@@ -528,10 +530,11 @@ function PageForm(props: { site: Site; index: number; entry: SiteProfileEntry; o
     updateFeed(i, ({ content: _, ...f }) => ({ ...f, ...(next && { content: next }) }));
   const save = async () => {
     try {
-      const { site: edited, renamed } = editPage(site, index, draft);
+      const { site: edited, renamed, names } = editPage(site, index, draft);
       const { ignoreParams: _, ...next } = edited;
       await saveSite(ignore.length ? { ...next, ignoreParams: ignore } : next);
       await renameSamples(site.id, renamed);
+      await syncFeedVeils({ siteId: site.id, names });
       onDone();
     } catch (e) {
       setError((e as Error).message);
@@ -587,14 +590,24 @@ function PageForm(props: { site: Site; index: number; entry: SiteProfileEntry; o
         const { posts, options, found } = sampleLinks(sample, withIgnore(edited, ignore));
         const name = (part: string) =>
           many
-            ? `Feed ${i + 1} ${part} selector`
+            ? `${f.name} ${part} selector`
             : `${part[0]?.toUpperCase()}${part.slice(1)} selector`;
         return (
           <fieldset
             key={f.id}
             className="flex flex-col gap-1.5 rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800"
           >
-            {many && <legend className="px-1 font-medium text-xs">Feed {i + 1}</legend>}
+            <legend className="px-1 font-medium text-xs">{f.name}</legend>
+            <label className="flex flex-col gap-1 text-xs text-zinc-500">
+              Name (empty it to name the feed after its page)
+              <input
+                value={d.name}
+                maxLength={60}
+                spellCheck={false}
+                onChange={(e) => setName(i, e.target.value)}
+                className={`${field} text-sm text-zinc-900 dark:text-zinc-100`}
+              />
+            </label>
             <span className="text-xs text-zinc-500">Container (the feed's list element)</span>
             <SelectorField
               label={name('container')}
@@ -633,7 +646,7 @@ function PageForm(props: { site: Site; index: number; entry: SiteProfileEntry; o
               part, like ads and headings)
             </span>
             <StructureField
-              label={many ? `Feed ${i + 1} part` : 'Part'}
+              label={many ? `${f.name} part` : 'Part'}
               structure={d.structure}
               posts={posts}
               onChange={(st) => setStructure(i, st)}
@@ -724,7 +737,7 @@ function PageItem(props: {
                       `Restore ${path} to its built-in view, path and selectors? Your changes to this page are lost.`,
                     )
                   )
-                    void saveSite(restorePage(site, index));
+                    void saveSite(restorePage(site, index)).then(() => syncFeedVeils());
                 }}
               >
                 <RotateCcw className="size-3.5" />
@@ -739,12 +752,14 @@ function PageItem(props: {
                 void saveSite({
                   ...site,
                   profiles: site.profiles.filter((_, j) => j !== index),
-                }).then(() =>
-                  deleteSamples(
-                    site.id,
-                    e.profile.feeds.map((f) => f.id),
-                  ),
-                )
+                })
+                  .then(() =>
+                    deleteSamples(
+                      site.id,
+                      e.profile.feeds.map((f) => f.id),
+                    ),
+                  )
+                  .then(() => syncFeedVeils())
               }
             >
               <Trash2 className="size-3.5" />
@@ -753,6 +768,9 @@ function PageItem(props: {
           <ul className="mt-1.5 flex flex-col gap-0.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
             {e.profile.feeds.map((f) => (
               <li key={f.id}>
+                <span className="font-sans font-medium text-zinc-800 dark:text-zinc-200">
+                  {f.name}
+                </span>{' '}
                 {f.container.value} → {f.item.value}
                 {f.permalink?.value && ` → link: ${f.permalink.value}`}
                 {f.permalinkParams &&
@@ -829,7 +847,9 @@ function SiteDetailBody({ site }: { site: Site }) {
               className={btnDanger}
               onClick={() => {
                 if (!confirm(`Delete ${site.label}? Its selectors and rules are removed.`)) return;
-                void deleteSite(site.id).then(() => deleteSamples(site.id));
+                void deleteSite(site.id)
+                  .then(() => deleteSamples(site.id))
+                  .then(() => syncFeedVeils());
                 location.replace('#sites');
               }}
             >
@@ -882,7 +902,7 @@ function RestoreDialog(props: { site: Site; ownPages: SiteProfileEntry[]; onClos
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   const restore = (keep: boolean) => {
-    void saveSite(restoreSite(site, keep));
+    void saveSite(restoreSite(site, keep)).then(() => syncFeedVeils());
     onClose();
   };
   const n = ownPages.length;
@@ -907,7 +927,8 @@ function RestoreDialog(props: { site: Site; ownPages: SiteProfileEntry[]; onClos
         </h2>
         <p className="text-zinc-600 dark:text-zinc-300">
           {site.label}’s built-in pages, their selectors and the login indicator go back to how
-          Ghostify ships them. The on/off switch and auto-ghostify rules stay as they are.
+          Ghostify ships them. The on/off switch, auto-ghostify rules and feed names stay as they
+          are.
         </p>
         {n > 0 && (
           <div className="flex flex-col gap-1.5">
@@ -1011,6 +1032,7 @@ function SiteList({ sites }: { sites: Site[] }) {
     try {
       const incoming = parseSitesJson(await f.text());
       await sitesItem.setValue(mergeSites(await getSites(), incoming));
+      await syncFeedVeils();
       setError(undefined);
     } catch (e) {
       setError((e as Error).message);
