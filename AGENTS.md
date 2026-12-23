@@ -62,6 +62,7 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 ## Conventions
 - Content scripts never open IndexedDB or see API keys; they go through `src/messaging.ts` to the background.
 - Feed nodes change only via feedgrab `removeItem`; injected UI lives in its own shadow root.
+- Change stored settings with `updateSettings` and sites with `changeSites`, `saveSite` or `deleteSite`; other read-modify-write storage goes through a `serializer` (`src/util.ts`). Menus and dialogs use `src/ui/layers.ts` for Escape, focus and presses outside.
 - Shared UI in `src/ui/`, entrypoints stay thin.
 - Tests in `tests/`, named `<module>.test.ts(x)`.
 - Backups, restore and factory reset cover everything: any new or changed setting, preference, `local:` storage key or database table must work with them. A setting or preference key goes in `SETTINGS_KEYS` (`src/store/backup.ts`), so settings backups, snapshots and the settings resets cover it; a visible setting (a look, what shows where and in what order, a name or glyph) is also a preference: add it to `Preferences`, `pickPreferences` and `applyPreferences` (`src/store/preferences.ts`), and a preference storage key to `PREFERENCE_KEYS`, so preferences backups and Reset preferences cover it; a new table is in snapshots and cleared by Settings + data unless it holds secrets or re-fetchable binaries (`SKIPPED`); restoring an older backup migrates its rows and settings; `src/store/reset.ts` clears it in the right scope. Extend `tests/backup.test.ts`, `tests/reset.test.ts` and `tests/preferences.test.ts` for it.
@@ -94,7 +95,7 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - **Tags, not commits, must work.** A single commit doesn't have to build or pass tests. Every tag must: the full check passes at every tagged commit.
 - **Work in tag-sized slices.** A single bug fix is one tag. A large feature is several smaller tags, each a reviewable step. For each slice:
   1. make the changes;
-  2. get every check green: `bun run check`, all builds and zips, plus build rule 5 for a phase's last tag;
+  2. get every check green: `bun run check`, all builds and zips, plus build rule 5 for a phase's last tag; look at `bun audit` and take the fixes within the version ranges;
   3. commit the files in review order;
   4. update the docs and bump the version (next section);
   5. create a signed annotated tag: `git tag -a v<version> -m "<what it adds>"`;
@@ -116,7 +117,7 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
   of them by hand).
 - **Builds and releases come only from `main`.** The release workflow refuses a tag whose commit
   is not on `main`.
-- **CI runs per tag, not per commit.** `.github/workflows/release.yml` runs on pushed `v*` tags only: it checks, builds and publishes the zips. Don't add workflows that run on every push.
+- **CI runs per tag, not per commit.** `.github/workflows/release.yml` runs on pushed `v*` tags only: it checks, builds and publishes the zips. Workflows can only read by default; only its `publish` job can write, and it runs no code of the project or its dependencies. Keep it so, and pin third-party actions to a commit. Don't add workflows that run on every push.
 
 ## Versions and docs
 - Every tag is a release with its own version, and its name is `v` plus `package.json` `version` (`release.yml` refuses any other): a minor bump for a feature slice, a patch for a fix, and a major for a version that completes a new spec (for example v2). Phase tags follow the same rule; the README task of a phase explains loading the build unpacked in Chrome and Firefox, from a local build or a Release zip.
