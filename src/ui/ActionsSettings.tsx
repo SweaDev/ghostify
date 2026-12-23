@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Copy, Ellipsis, Plus, RotateCcw, Trash2 } from 'luc
 import { type CSSProperties, useId, useState } from 'react';
 import type { Params } from '../actions/define';
 import { ATOMIC_ACTIONS, paramsFor } from '../actions/registry';
+import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from '../look/button-look';
 import {
   ACTION_LIMITS,
   type ActionSettings,
@@ -19,7 +20,6 @@ import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
 import { type TabDef, targetTabs } from '../store/tabs';
 import { ActionIcon } from './ActionMenu';
-import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { GlyphPicker } from './GlyphPicker';
 import { IconButton } from './IconButton';
 import { btn, btnQuiet, card, field } from './kit';
