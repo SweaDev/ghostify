@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ModelGroup } from '../ai/catalog';
+import { DraftInput } from './DraftInput';
 
 const CUSTOM = '__custom__';
 
@@ -39,11 +40,11 @@ export function ModelPicker(props: {
         <option value={CUSTOM}>Other…</option>
       </select>
       {typing && (
-        <input
-          aria-label={`${props.label} model id`}
+        <DraftInput
+          label={`${props.label} model id`}
           placeholder="model id"
           value={props.value}
-          onChange={(e) => props.onChange(e.target.value)}
+          onSave={props.onChange}
           className={`${props.className} w-48 font-mono text-xs`}
         />
       )}
