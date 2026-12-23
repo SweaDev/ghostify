@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { ensureOffscreen } from '../../background/offscreen';
+import { ensureOffscreen } from '../../offscreen';
 import { abortable, sleep } from '../../util';
 import {
   FRAME_MESSAGE,
