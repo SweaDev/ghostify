@@ -1,29 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Download, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { Site } from '../sites/model';
-import { getSites, sitesItem } from '../sites/registry';
+import { useState } from 'react';
 import { createBackup } from '../store/backup';
 import { applyRekey, pendingRekeys } from '../store/rekey';
 import { bareHost } from '../util';
 import { downloadBackup } from './BackupSettings';
 import { btn, btnPrimary, btnQuiet } from './kit';
-
-function useSiteList(): Site[] | undefined {
-  const [sites, setSites] = useState<Site[]>();
-  useEffect(() => {
-    void getSites().then(setSites);
-    return sitesItem.watch((v) => setSites(v));
-  }, []);
-  return sites;
-}
+import { useSites } from './useSites';
 
 /**
  * Offers to move Ghostified items to the post links a site's current query-parameter rules give
  * them, so they stay hidden on the site. Never runs on its own.
  */
 export function RekeyBanner({ onDone }: { onDone(message: string): void }) {
-  const sites = useSiteList();
+  const sites = useSites();
   const pending = useLiveQuery(() => (sites ? pendingRekeys(sites) : undefined), [sites]);
   const [busy, setBusy] = useState(false);
   const [later, setLater] = useState(false);
