@@ -10,6 +10,7 @@ import {
   prompt,
   type Settings,
 } from '../store/settings';
+import { withoutSlash } from '../util';
 import {
   browserClassify,
   browserSpec,
@@ -64,7 +65,7 @@ export async function systemOneTarget(
   if (ref.provider === 'ollama') {
     const base = settings.ai.ollamaBaseUrl;
     if (!(await memoKinds(base, ref.model, fetcher)).includes('decision')) return undefined;
-    return { url: `${base.replace(/\/+$/, '')}/v1/systemone`, model: ref.model };
+    return { url: `${withoutSlash(base)}/v1/systemone`, model: ref.model };
   }
   if (ref.provider === 'openrouter' && (ref.systemOne ?? DECISION_NAME.test(ref.model)))
     return { url: `${OPENROUTER_URL}/systemone`, model: ref.model, apiKey: key(ref, keys) };
