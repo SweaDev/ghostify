@@ -18,7 +18,12 @@ function customised(): { s: Settings; tab: string } {
   const s = withDefaults({
     ...DEFAULT_SETTINGS,
     ai: { ...DEFAULT_SETTINGS.ai, enabled: true },
-    ui: { ...DEFAULT_SETTINGS.ui, theme: 'dark', semantic: true },
+    ui: {
+      ...DEFAULT_SETTINGS.ui,
+      theme: 'dark',
+      semantic: true,
+      feedVeilStyles: { 'devto|devto-stories': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' } },
+    },
     page: { captureOffline: true },
     actions: {
       ...DEFAULT_SETTINGS.actions,
