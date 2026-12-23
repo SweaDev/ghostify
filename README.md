@@ -151,5 +151,5 @@ attributes. Ghostify adds the product around it: sites, lists, actions, storage 
 
 ## License
 
-[MIT](LICENSE). The ghost icon is original to Ghostify (`src/ui/ghost-art.ts`, MIT); `bun run icon`
+[MIT](LICENSE). The ghost icon is original to Ghostify (`src/look/ghost-art.ts`, MIT); `bun run icon`
 renders `assets/icon.png` from it.
