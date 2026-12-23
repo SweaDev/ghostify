@@ -62,7 +62,7 @@ describe('runtime samples', () => {
         throw new Error('unused');
       },
       undoAction: async () => false,
-      unghost: async () => {},
+      unghost: async (key) => key,
       autoGhostify: async () => null,
       samplesNeeded: vi.fn(async (_s: string, ids: string[]) => ids),
       saveSample: vi.fn(async (_s: string, feedId: string, _u: string, html: string) => {
