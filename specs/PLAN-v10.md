@@ -79,3 +79,6 @@ Spec: `specs/SPEC-v10.md`. Tasks: `specs/TASKS-v10.md`. No feedgrab change and n
 - V7 (T234): writes to one stored value go through Web Locks, not only a promise chain: the popup, Settings and the Ghostify page can each change it at the same moment.
 - V8 (T238): no `base-uri` in the extension pages' policy, though planned: it also blocks the `<base>` of the document a fetched page is parsed into, and with it every relative link. DOMPurify removes `<base>` from what is shown.
 - V9 (T237): the Ollama URL and typed model ids share one field that saves when it is left. A stored URL that isn't http(s) reads as the default.
+- V10 (T241): a deleted file and the one that replaces it are one commit, so a move reads as a move.
+- V11 (T243): the selected feed is still read twice on the content step, because feedgrab's `describeFeed` reads it itself; every other use shares one check per command (it was three on the feeds step).
+- V12 (T246): exports that only their own file uses stay: none is dead code, and dropping the word `export` from 24 files would only be noise.
