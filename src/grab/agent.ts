@@ -1,6 +1,6 @@
 import { createHighlighter, type HighlightEntry, pickElement } from 'feedgrab/overlay';
 import { browser } from 'wxt/browser';
-import { setPicking } from '../feed/reveal';
+import { setPicking } from '../feed/picking';
 import { sendMessage } from '../messaging';
 import { syncFeedSettings } from '../sites/feed-settings';
 import { getSites, saveSite } from '../sites/registry';
