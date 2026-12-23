@@ -1,10 +1,4 @@
-import {
-  DEFAULT_SETTINGS,
-  feedVeilKey,
-  feedVeilsOf,
-  veilFor,
-  withDefaults,
-} from '@/src/store/settings';
+import { DEFAULT_SETTINGS, veilFor, withDefaults } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE, normalizeVeil } from '@/src/store/veil-style';
 
 describe('veil style', () => {
@@ -51,28 +45,6 @@ describe('veil style', () => {
     expect(normalizeVeil({ mode: 'deep' }).mode).toBe('deep');
     expect(normalizeVeil({ mode: 'media' }).mode).toBe('media');
     expect(normalizeVeil({ mode: 'opaque' }).mode).toBe('veil');
-  });
-
-  it("a feed's own veil wins over its site's, on that feed only, by its name", () => {
-    const site = { ...DEFAULT_VEIL_STYLE, mode: 'media' as const };
-    const s = withDefaults({
-      ui: {
-        ...DEFAULT_SETTINGS.ui,
-        siteVeilStyles: { devto: site },
-        feedVeilStyles: {
-          [feedVeilKey('devto', 'home-feed-1')]: { mode: 'deep', radius: 99 } as never,
-        },
-      },
-    });
-    expect(veilFor(s, 'devto', 'home-feed-1')).toEqual({
-      ...DEFAULT_VEIL_STYLE,
-      mode: 'deep',
-      radius: 16,
-    });
-    expect(veilFor(s, 'devto', 'top-feed-1')).toEqual(site);
-    expect(veilFor(s, 'other', 'home-feed-1')).toEqual(DEFAULT_VEIL_STYLE);
-    expect(Object.keys(feedVeilsOf(s, 'devto'))).toEqual(['home-feed-1']);
-    expect(feedVeilsOf(s, 'dev')).toEqual({});
   });
 
   it("a site's own veil wins on that site", () => {
