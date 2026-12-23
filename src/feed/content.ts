@@ -6,6 +6,7 @@ import { hostMatches, resolveProfile } from '../sites/model';
 import { getSites, sitesItem } from '../sites/registry';
 import { trayFor } from '../store/actions';
 import {
+  feedVeilsOf,
   getSettings,
   labelFor,
   placementFor,
@@ -49,6 +50,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
     const tray = trayFor(settings.actions, site?.id);
     const label = labelFor(settings, site?.id);
     const veilStyle = veilFor(settings, site?.id);
+    const feedVeilStyles = site ? feedVeilsOf(settings, site.id) : {};
     const { list: actions, longPressMs } = settings.actions;
     const next = JSON.stringify([
       site,
@@ -59,6 +61,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       tray.map((a) => a.id),
       label,
       veilStyle,
+      feedVeilStyles,
       settings.tabs,
       longPressMs,
     ]);
@@ -80,6 +83,7 @@ export async function runFeedContent(ctx: ContentScriptContext): Promise<void> {
       tray,
       label,
       veilStyle,
+      feedVeilStyles,
       tabs: settings.tabs,
       longPressMs,
       hiddenView,
