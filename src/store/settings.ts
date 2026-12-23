@@ -183,12 +183,15 @@ export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
 export const labelFor = (s: Settings, siteId?: string): LabelStyle =>
   (siteId && s.ui.siteLabelStyles[siteId]) || s.ui.labelStyle;
 
-/** A feed's key in `feedVeilStyles`: feed ids are unique only on their site. */
-export const feedVeilKey = (siteId: string, feedId: string) => `${siteId}|${feedId}`;
+/**
+ * A feed's key in `feedVeilStyles`. It is by name, which is unique on the site: feeds of several
+ * pages with the same selectors share an id.
+ */
+export const feedVeilKey = (siteId: string, feedName: string) => `${siteId}|${feedName}`;
 
 /** The veil on a feed: its own, else its site's, else the one for all sites. */
-export const veilFor = (s: Settings, siteId?: string, feedId?: string): VeilStyle =>
-  (siteId && feedId && s.ui.feedVeilStyles[feedVeilKey(siteId, feedId)]) ||
+export const veilFor = (s: Settings, siteId?: string, feedName?: string): VeilStyle =>
+  (siteId && feedName && s.ui.feedVeilStyles[feedVeilKey(siteId, feedName)]) ||
   (siteId && s.ui.siteVeilStyles[siteId]) ||
   s.ui.veilStyle;
 
