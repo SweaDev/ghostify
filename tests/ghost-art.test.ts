@@ -6,7 +6,7 @@ import {
   STICKER_SVG,
   smallMarkSvg,
   svgUrl,
-} from '@/src/ui/ghost-art';
+} from '@/src/look/ghost-art';
 
 const parse = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+xml');
 
