@@ -28,7 +28,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: moving between items of two looks changes position, look, labels and tray, and back; tests pass.
 
-- [ ] T229: Pages show each feed's look
+- [x] T229: Pages show each feed's look
   Refs: specs/SPEC-v10.md L11-12; specs/PLAN-v10.md L15
   Files: src/feed/runtime.ts, src/feed/content.ts, tests/runtime.test.ts
   Depends: T225, T228
