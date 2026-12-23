@@ -85,6 +85,25 @@ describe('ai queue', () => {
     expect(await status('b')).toBe('stopped');
   });
 
+  it('resuming a job at once after pausing it runs it again', async () => {
+    let end!: () => void;
+    let runs = 0;
+    // A job that takes a moment to end after it is aborted.
+    const p = runJob({ id: 'r', kind: 'enrich', label: 'R' }, ({ signal }) => {
+      runs++;
+      if (runs > 1) return Promise.resolve('done');
+      return new Promise<string>((_, rej) => {
+        end = () => rej(signal.reason);
+      });
+    });
+    await tick();
+    await pauseJob('r');
+    await resumeJob('r');
+    end();
+    expect(await p).toBe('done');
+    expect(runs).toBe(2);
+  });
+
   it('pausing all requeues the running job and stops jobs a caller waits on', async () => {
     const a = gate();
     const pa = runJob({ id: 'a', kind: 'enrich', label: 'A' }, a.task);
