@@ -1,6 +1,6 @@
 import { type ButtonGlyph, EMOJI_GHOST, GHOST_GLYPH, isHex, normalizeGlyph } from './glyph';
 
-/** Hover animations (played while the button is shown); see `src/ui/button-motion.ts`. */
+/** Hover animations (played while the button is shown); see `src/look/button-motion.ts`. */
 export const HOVER_MOTIONS = ['none', 'pulse', 'spin'] as const;
 /** Click animations (played when an item is ghostified). */
 export const CLICK_MOTIONS = ['none', 'poof', 'squash'] as const;
