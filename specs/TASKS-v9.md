@@ -42,7 +42,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T218
   Done: each feed has a Name field and shows its name; a blank name gets the next automatic one; a selector edit keeps the name; tests pass.
 
-- [ ] T220: Name feeds in the Grab panel
+- [x] T220: Name feeds in the Grab panel
   Refs: specs/SPEC-v9.md L18-20; specs/PLAN-v9.md L23
   Files: src/grab/protocol.ts, src/grab/session.ts, src/ui/grab/FeedsStep.tsx, src/ui/grab/ContentStep.tsx, tests/grab-session.test.ts, tests/grab-view.test.tsx
   Depends: T218
