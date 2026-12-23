@@ -11,7 +11,7 @@ Small open models run inside the browser with [Transformers.js](https://huggingf
 | Purpose | Default model | Download (CPU) | Alternatives |
 |---|---|---|---|
 | Embeddings (semantic search) | [MiniLM L6](https://huggingface.co/Xenova/all-MiniLM-L6-v2) | ~23 MB | BGE small (~34 MB), multilingual MiniLM L12 (~118 MB) |
-| General (summaries, tags, Ask) | [SmolLM2 360M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) | ~350 MB | SmolLM2 135M (~135 MB, for low-memory computers), Gemma 3 270M (~315 MB), Qwen2.5 0.5B (~495 MB) |
+| General (summaries, tags, Ask) | [SmolLM2 360M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) | ~350 MB | SmolLM2 135M (~135 MB, for low-memory computers), Gemma 3 270M (GPU only, ~265 MB), Qwen2.5 0.5B (~495 MB) |
 | Decision (auto-ghostify rules) | [DeBERTa v3 xsmall NLI](https://huggingface.co/Xenova/nli-deberta-v3-xsmall) | ~85 MB | MobileBERT MNLI (~26 MB) |
 
 1. Open **Settings → AI** and turn on **Use AI**.
