@@ -1,8 +1,8 @@
 import { CalendarClock } from 'lucide-react';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { IconButton } from './ItemCard';
+import { useDismiss } from './layers';
 import { snoozePresets, toLocalInput } from './snooze';
-import { useDismiss } from './useDismiss';
 
 /** How a snooze time reads: "Tue 9:00 AM". */
 export const snoozeTime = new Intl.DateTimeFormat(undefined, {
