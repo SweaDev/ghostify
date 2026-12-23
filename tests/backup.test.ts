@@ -197,7 +197,7 @@ describe('backups', () => {
 
   it("a feed's own veil is in settings and preferences backups; an older backup has none", async () => {
     const own = { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' as const };
-    const ui = { ...DEFAULT_SETTINGS.ui, feedVeilStyles: { 'devto|devto-stories': own } };
+    const ui = { ...DEFAULT_SETTINGS.ui, feedVeilStyles: { 'devto|home-feed-1': own } };
     await saveSettings({ ...DEFAULT_SETTINGS, ui });
     for (const kind of ['settings', 'preferences'] as const) {
       const b = parseBackup(JSON.stringify(await createBackup(kind, 5)));
