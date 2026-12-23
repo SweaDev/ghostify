@@ -114,6 +114,29 @@ describe('built-in selector refresh', () => {
     expect(site?.profiles).toEqual(DEVTO_SITE.profiles.slice(1));
   });
 
+  it('names feeds saved before they had names, and keeps names the user gave', async () => {
+    const old = structuredClone(DEVTO_SITE);
+    for (const e of old.profiles) for (const f of e.profile.feeds) delete f.name;
+    const mine = old.profiles[1]?.profile.feeds[0];
+    if (!mine) throw new Error('no feed');
+    mine.name = 'Newest';
+    await saveSite(old);
+    await saveSite({ ...old, id: 'ex', hostname: 'example.com', builtin: false });
+    await ensureDefaultSites();
+    const sites = await getSites();
+    for (const site of sites) {
+      const names = site.profiles.map((e) => e.profile.feeds.map((f) => f.name));
+      expect(names.slice(0, 3)).toEqual([
+        ['home-feed-1', 'home-feed-2'],
+        ['Newest', 'latest-feed-1'],
+        ['top-feed-1', 'top-feed-2'],
+      ]);
+      expect(names[3]).toEqual(['home-feed-3']);
+    }
+    await ensureDefaultSites();
+    expect(await getSites()).toEqual(sites);
+  });
+
   it('adds the logged-in view once to installs with the legacy indicator', async () => {
     const legacy = structuredClone(DEVTO_SITE);
     legacy.loginIndicator = { selector: LEGACY_DEVTO_INDICATOR, whenPresent: 'loggedIn' };
