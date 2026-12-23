@@ -1,7 +1,13 @@
 import { DEVTO_SITE, LEGACY_DEVTO_INDICATOR } from '@/src/sites/defaults';
 import { detectView, pageKey, resolveProfile } from '@/src/sites/model';
 import { ensureDefaultSites, getSites, saveSite } from '@/src/sites/registry';
-import { DEFAULT_SETTINGS, getSettings, mergeSettings } from '@/src/store/settings';
+import {
+  DEFAULT_SETTINGS,
+  getSettings,
+  mergeSettings,
+  saveSettings,
+  updateSettings,
+} from '@/src/store/settings';
 
 function doc(status: 'logged-in' | 'logged-out'): Document {
   const d = document.implementation.createHTMLDocument('t');
@@ -90,6 +96,24 @@ describe('concurrent writes', () => {
       ),
     );
     expect((await getSites()).map((s) => s.id)).toEqual(['devto', 'x', 'y', 'z']);
+  });
+
+  it('keeps every setting changed at the same time', async () => {
+    await saveSettings(DEFAULT_SETTINGS);
+    await Promise.all([
+      updateSettings((s) => ({ ...s, page: { captureOffline: true } })),
+      updateSettings((s) => ({ ...s, ui: { ...s.ui, semantic: true } })),
+      updateSettings((s) => ({ ...s, ai: { ...s.ai, enabled: true } })),
+    ]);
+    const s = await getSettings();
+    expect([s.page.captureOffline, s.ui.semantic, s.ai.enabled]).toEqual([true, true, true]);
+    // A change that fails is told, and doesn't stop the next one.
+    const bad = updateSettings(() => {
+      throw new Error('no');
+    });
+    await expect(bad).rejects.toThrow('no');
+    await updateSettings((x) => ({ ...x, page: { captureOffline: false } }));
+    expect((await getSettings()).page.captureOffline).toBe(false);
   });
 
   it('a settings page saves only what it changed over newer settings', () => {
