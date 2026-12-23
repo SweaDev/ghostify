@@ -6,6 +6,7 @@ import {
   type ButtonPlacement,
   type Corner,
   DEFAULT_SETTINGS,
+  feedVeilsOf,
   labelFor,
   MAX_BUTTON_MARGIN,
   placementFor,
@@ -64,7 +65,7 @@ export function AppearanceSettings() {
           <h2 className="font-semibold">Ghost button</h2>
           <p className="text-sm text-zinc-500">
             Shown on a feed item you hover, with its tray's labels. Pick a site to give it its own
-            position, look or labels.
+            position, look, labels or veil.
           </p>
         </div>
         <SiteScopePicker
@@ -77,6 +78,7 @@ export function AppearanceSettings() {
               settings.ui.siteButtonStyles[id] && 'look',
               settings.ui.siteLabelStyles[id] && 'labels',
               settings.ui.siteVeilStyles[id] && 'veil',
+              Object.keys(feedVeilsOf(settings, id)).length && 'feed veils',
             ].filter(Boolean);
             if (!own.length) return undefined;
             const last = own.pop();
@@ -98,6 +100,7 @@ export function AppearanceSettings() {
         button={styleFor(settings, site?.id)}
       />
       <VeilStyleCard
+        key={site?.id}
         ui={settings.ui}
         setUi={setUi}
         site={site}
