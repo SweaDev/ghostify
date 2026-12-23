@@ -50,3 +50,4 @@ v9.0.0 cc4793b72e591f9b153ba25bf1e730599b9e3112 v9.0.0: three veils (Veil, Deep 
 v9.1.0 3ce5dcdc7155f3827e84cf2b919911889a23d1df v9.1.0: a feed can have its own ghost button position, look, labels and tray, as well as its own veil
 v9.1.1 969b1892fb488cea49645a6ac3a2f6a8012b4ba8 v9.1.1: fixes from an audit: Escape and focus in dialogs, Undo keeps thumbnails, pages in any charset, AI that stops when told, sanitized articles, dependency updates
 v9.1.2 f2e66b25801dc11335611da54b73728e8b1bca1e v9.1.2: tidier code with no change in behaviour: split modules, clear layers with a test, one rule per message, and a lighter popup
+v10.0.0 8c913fd12b989e3445af97c3596516af38f5a69f v10.0.0: upgrades you run when you want to, the first with longer post ids that tell posts apart in any library, and storage the browser keeps
