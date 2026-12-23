@@ -1,8 +1,3 @@
-import { DEFAULT_ACTIONS } from '../store/actions';
-import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
-import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
-import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
-import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
   BUTTON_CSS,
   EDGE,
@@ -12,9 +7,14 @@ import {
   labelVars,
   motionClasses,
   styleVars,
-} from '../ui/button-look';
-import { clickMs } from '../ui/button-motion';
-import { CLOSE_GLYPH_SVG } from '../ui/ghost-art';
+} from '../look/button-look';
+import { clickMs } from '../look/button-motion';
+import { CLOSE_GLYPH_SVG } from '../look/ghost-art';
+import { DEFAULT_ACTIONS } from '../store/actions';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
+import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
+import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import { anchorHost, covered, toHost } from './anchor';
 import { focusVisible, labelReveal } from './label-reveal';
 
