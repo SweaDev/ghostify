@@ -12,7 +12,9 @@ import {
   moveState,
   patchItem,
   rehomeOrphans,
+  restore,
   setState,
+  snapshot,
   unghost,
 } from '@/src/store/items';
 
@@ -249,4 +251,26 @@ describe('rescue', () => {
     const [a, b, c] = await db.items.bulkGet(['dev.to:a', 'dev.to:b', 'dev.to:c']);
     expect([a?.state, b?.state, c?.state]).toEqual(['tab-kept', 'ghost', 'bookmark']);
   });
+});
+
+it('undoing an unghostify brings back everything it deleted, the thumbnail too', async () => {
+  const { key } = await ghostify(draft('undo'));
+  await db.embeddings.put({ key, model: 'm', dim: 1, vector: [1] });
+  await db.contents.put({ key, url: 'u', title: 't', html: '', text: 'x', fetchedAt: 1 });
+  await db.thumbs.put({
+    key,
+    data: new ArrayBuffer(1),
+    type: 'image/webp',
+    width: 1,
+    height: 1,
+    src: 's',
+    at: 1,
+  });
+  const before = await snapshot(key);
+  await unghost(key);
+  for (const t of [db.items, db.embeddings, db.contents, db.thumbs])
+    expect(await t.get(key)).toBeUndefined();
+  if (before) await restore(before);
+  for (const t of [db.items, db.embeddings, db.contents, db.thumbs])
+    expect(await t.get(key)).toMatchObject({ key });
 });
