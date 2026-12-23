@@ -48,7 +48,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T218
   Done: new feeds start with an automatic name that can be changed and is saved; tests pass.
 
-- [ ] T221: The page draws each feed's veil in its mode
+- [x] T221: The page draws each feed's veil in its mode
   Refs: specs/SPEC-v9.md L5-15; specs/PLAN-v9.md L28-30
   Files: src/sites/highlight.ts, src/feed/reveal.ts, src/feed/runtime.ts, src/feed/content.ts, tests/reveal.test.ts, tests/runtime.test.ts
   Depends: T215, T217
