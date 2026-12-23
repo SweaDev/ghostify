@@ -4,6 +4,7 @@ import { applyPageEdit, pageDraft } from '@/src/sites/edit';
 import { mergeSites, parseSitesJson, serializeSites } from '@/src/sites/io';
 import { ensureDefaultSites, getSites, saveSite, sitesItem } from '@/src/sites/registry';
 import { getSamples, saveSample } from '@/src/store/samples';
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { SitesSettings } from '@/src/ui/SitesSettings';
 
 afterEach(cleanup);
@@ -162,6 +163,29 @@ describe('SitesSettings', () => {
     expect(screen.queryByRole('form')).toBeNull();
   });
 
+  it('renames a feed, whose own veil follows, and removes the veil with the page', async () => {
+    await saveSite(custom);
+    const own = { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' as const };
+    const ui = { ...DEFAULT_SETTINGS.ui, feedVeilStyles: { 'ex|top-feed-1': own } };
+    await saveSettings({ ...DEFAULT_SETTINGS, ui });
+    render(<SitesSettings sub="ex" />);
+    expect(await screen.findByText('top-feed-1')).toBeTruthy();
+    await click(screen.getByLabelText('Edit /top/*'));
+    const form = screen.getByRole('form', { name: 'Edit /top/*' });
+    const [name] = within(form).getAllByLabelText(/^Name/);
+    if (!name) throw new Error('no name field');
+    fireEvent.change(name, { target: { value: 'home-feed-1' } });
+    await act(async () => void fireEvent.submit(form));
+    expect(within(form).getByRole('alert').textContent).toMatch(/already has a feed named/);
+    fireEvent.change(name, { target: { value: 'Best of' } });
+    await act(async () => void fireEvent.submit(form));
+    expect(await screen.findByText('Best of')).toBeTruthy();
+    const veils = async () => (await getSettings()).ui.feedVeilStyles;
+    await vi.waitFor(async () => expect(await veils()).toEqual({ 'ex|Best of': own }));
+    await click(screen.getByLabelText('Remove /top/*'));
+    await vi.waitFor(async () => expect(await veils()).toEqual({}));
+  });
+
   it('checks edits against the saved sample and suggests post links from it', async () => {
     const feed = {
       id: 'fd_x',
@@ -296,7 +320,9 @@ describe('SitesSettings', () => {
     );
     expect((await site())?.ignoreParams).toEqual(['pp']);
     expect(await screen.findByText(/Feeds with their own choice/)).toBeTruthy();
-    expect(screen.getByText(/Feeds with their own choice/).textContent).toContain('/ keeps v');
+    expect(screen.getByText(/Feeds with their own choice/).textContent).toContain(
+      'home-feed-1 (/) keeps v',
+    );
   });
 
   it('edits the post structure and checks it against the sample post', async () => {
@@ -388,7 +414,14 @@ describe('SitesSettings', () => {
 
     const d = pageDraft(topEntry);
     d.pathPattern = '/top/week';
-    const own = { ...topEntry, profile: { ...topEntry.profile, pathPattern: '/mine' } };
+    const own = {
+      ...topEntry,
+      profile: {
+        ...topEntry.profile,
+        pathPattern: '/mine',
+        feeds: topEntry.profile.feeds.map((f, i) => ({ ...f, name: `mine-feed-${i + 1}` })),
+      },
+    };
     const changed = applyPageEdit(site, top, d);
     await act(() => saveSite({ ...changed, profiles: [...changed.profiles, own] }));
     expect(await screen.findByText('edited')).toBeTruthy();
