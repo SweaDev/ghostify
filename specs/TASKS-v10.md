@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T225
   Done: a rename moves all of them; removing the feed, page or site drops them; tests pass.
 
-- [ ] T227: The background runs the actions of a feed's tray
+- [x] T227: The background runs the actions of a feed's tray
   Refs: specs/SPEC-v10.md L13; specs/PLAN-v10.md L12
   Files: src/background/handlers.ts, tests/handlers.test.ts
   Depends: T225
