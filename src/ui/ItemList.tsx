@@ -3,21 +3,31 @@ import type { GhostItem } from '../store/db';
 import { EmptyState } from './EmptyState';
 import { ItemCard, type ItemCardProps } from './ItemCard';
 
-export function ItemList(props: {
+/** What every list of items takes: the items (undefined while they load) and what their cards do. */
+export interface ListProps
+  extends Pick<
+    ItemCardProps,
+    'compact' | 'onUnghost' | 'onOpen' | 'onTag' | 'activeTag' | 'onSelect'
+  > {
   items: GhostItem[] | undefined;
-  empty: { title: string; hint?: ReactNode };
   actions?(item: GhostItem): ReactNode;
   note?(item: GhostItem): ReactNode;
-  onUnghost?: ItemCardProps['onUnghost'];
-  onOpen?: ItemCardProps['onOpen'];
-  onTag?: ItemCardProps['onTag'];
-  activeTag?: string;
-  /** Cards rendered at first and per "Show more". */
-  page?: number;
   selected?: Set<string>;
-  onSelect?: ItemCardProps['onSelect'];
-  compact?: boolean;
-}) {
+}
+
+/** What a list says when it has no items. */
+export interface EmptyText {
+  title: string;
+  hint?: ReactNode;
+}
+
+export function ItemList(
+  props: ListProps & {
+    empty: EmptyText;
+    /** Cards rendered at first and per "Show more". */
+    page?: number;
+  },
+) {
   const page = props.page ?? 50;
   const [limit, setLimit] = useState(page);
   if (!props.items) return null;
