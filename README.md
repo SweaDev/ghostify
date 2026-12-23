@@ -67,7 +67,7 @@ questions.
 <td valign="top">
 
 **Make it yours.** Actions are made of small steps you can edit. Restyle the ghost button, its
-labels and the veil over hidden posts, with presets, for all sites or one.
+labels and the veil over hidden posts, with presets, for all sites or one; the veil even per feed.
 
 <img src="docs/images/appearance.png" alt="Settings, Appearance: the theme, the ghost button's position and its look presets" width="420">
 
@@ -116,8 +116,9 @@ To build it yourself, see [Developing Ghostify](docs/DEVELOPMENT.md).
   rules such as "posts that are mostly self-promotion". Set it up with the [guide](docs/GUIDE.md).
 
 ## Updates
-Latest: [**v8.0.0**](https://github.com/SweaDev/ghostify/tree/v8.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v8.0.0))
+Latest: [**v9.0.0**](https://github.com/SweaDev/ghostify/tree/v9.0.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v9.0.0))
 
+- **Deep Veil** blurs all of a hidden post on every site, **Media Veil** only its pictures and videos; choose per site or per feed, and every feed has a name (v9.0).
 - Ghostify 8: built on feedgrab 0.14, and AI requests from pages are checked before they reach a model (v8.0).
 - **Queue** a post and find it in **Queued**, grouped by the day you queued it with Today on top (v7.3).
 - The popup's eye button shows hidden posts **Hidden**, **Blurred** under a veil, or in full (v7.2).
