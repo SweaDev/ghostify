@@ -1,7 +1,8 @@
 import { cosine, MIN_SCORE, modelTag, rank } from '@/src/ai/embed';
 import * as models from '@/src/ai/models';
+import { runJob } from '@/src/background/ai-queue';
 import { backfill, reindex } from '@/src/background/indexer';
-import { actionServices, runJob, searchSemantic } from '@/src/background/jobs';
+import { actionServices, searchSemantic } from '@/src/background/jobs';
 import { db } from '@/src/store/db';
 import { indexProgress, indexStatus } from '@/src/store/index-status';
 import { ghostify, patchItem, setState } from '@/src/store/items';
