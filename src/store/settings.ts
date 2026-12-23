@@ -1,7 +1,14 @@
 import { storage } from 'wxt/utils/storage';
 import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
-import { type ActionSettings, DEFAULT_ACTIONS, normalizeActions } from './actions';
+import {
+  type ActionSettings,
+  DEFAULT_ACTIONS,
+  normalizeActions,
+  type TopAction,
+  trayFor,
+} from './actions';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
+import { ofFeeds, resolveScoped } from './feed-key';
 import { DEFAULT_LABEL_STYLE, type LabelStyle, migrateLabel, normalizeLabel } from './label-style';
 import { DEFAULT_TABS, normalizeTabs, type TabSettings } from './tabs';
 import { DEFAULT_VEIL_STYLE, normalizeVeil, type VeilStyle } from './veil-style';
@@ -71,19 +78,25 @@ export interface Settings {
     ghostButton: ButtonPlacement;
     /** Per-site placements (by site id) that replace `ghostButton` on that site. */
     siteGhostButtons: Record<string, ButtonPlacement>;
+    /** Per-feed placements (by `feedKey`) that replace the site's on that feed. */
+    feedGhostButtons: Record<string, ButtonPlacement>;
     /** How the ghost button looks. */
     buttonStyle: ButtonStyle;
     /** Per-site styles (by site id) that replace `buttonStyle` on that site. */
     siteButtonStyles: Record<string, ButtonStyle>;
+    /** Per-feed styles (by `feedKey`) that replace the site's on that feed. */
+    feedButtonStyles: Record<string, ButtonStyle>;
     /** How tray and pin labels look. */
     labelStyle: LabelStyle;
     /** Per-site label styles (by site id) that replace `labelStyle` on that site. */
     siteLabelStyles: Record<string, LabelStyle>;
+    /** Per-feed label styles (by `feedKey`) that replace the site's on that feed. */
+    feedLabelStyles: Record<string, LabelStyle>;
     /** What the veil over Blurred posts hides, and how it looks. */
     veilStyle: VeilStyle;
     /** Per-site veil styles (by site id) that replace `veilStyle` on that site. */
     siteVeilStyles: Record<string, VeilStyle>;
-    /** Per-feed veil styles (by `feedVeilKey`) that replace the site's on that feed. */
+    /** Per-feed veil styles (by `feedKey`) that replace the site's on that feed. */
     feedVeilStyles: Record<string, VeilStyle>;
     sort: Sort;
     /** Ghostify page search uses semantic (AI) search. */
@@ -114,10 +127,13 @@ export const DEFAULT_SETTINGS: Settings = {
     theme: 'system',
     ghostButton: { corner: 'top-right', vertical: 8, horizontal: 8 },
     siteGhostButtons: {},
+    feedGhostButtons: {},
     buttonStyle: DEFAULT_BUTTON_STYLE,
     siteButtonStyles: {},
+    feedButtonStyles: {},
     labelStyle: DEFAULT_LABEL_STYLE,
     siteLabelStyles: {},
+    feedLabelStyles: {},
     veilStyle: DEFAULT_VEIL_STYLE,
     siteVeilStyles: {},
     feedVeilStyles: {},
@@ -130,6 +146,9 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 const settingsItem = storage.defineItem<Partial<Settings>>('local:settings', { fallback: {} });
+
+const mapValues = <T>(map: Record<string, T> | undefined, f: (v: unknown) => T) =>
+  Object.fromEntries(Object.entries(map ?? {}).map(([k, v]) => [k, f(v)]));
 
 /** Stored settings over the defaults (so new fields get their defaults). */
 export function withDefaults(s: Partial<Settings>): Settings {
@@ -144,25 +163,20 @@ export function withDefaults(s: Partial<Settings>): Settings {
       ...s.ui,
       ghostButton: { ...DEFAULT_SETTINGS.ui.ghostButton, ...s.ui?.ghostButton },
       siteGhostButtons: { ...s.ui?.siteGhostButtons },
+      feedGhostButtons: { ...s.ui?.feedGhostButtons },
       buttonStyle: normalizeStyle(s.ui?.buttonStyle),
-      siteButtonStyles: Object.fromEntries(
-        Object.entries(s.ui?.siteButtonStyles ?? {}).map(([id, v]) => [id, normalizeStyle(v)]),
-      ),
+      siteButtonStyles: mapValues(s.ui?.siteButtonStyles, normalizeStyle),
+      feedButtonStyles: mapValues(s.ui?.feedButtonStyles, normalizeStyle),
       // Before v4.2 the label was set in Settings → Actions (`actions.label`).
       labelStyle: migrateLabel(
         s.ui?.labelStyle,
         (s.actions as { label?: unknown } | undefined)?.label,
       ),
-      siteLabelStyles: Object.fromEntries(
-        Object.entries(s.ui?.siteLabelStyles ?? {}).map(([id, v]) => [id, normalizeLabel(v)]),
-      ),
+      siteLabelStyles: mapValues(s.ui?.siteLabelStyles, normalizeLabel),
+      feedLabelStyles: mapValues(s.ui?.feedLabelStyles, normalizeLabel),
       veilStyle: normalizeVeil(s.ui?.veilStyle),
-      siteVeilStyles: Object.fromEntries(
-        Object.entries(s.ui?.siteVeilStyles ?? {}).map(([id, v]) => [id, normalizeVeil(v)]),
-      ),
-      feedVeilStyles: Object.fromEntries(
-        Object.entries(s.ui?.feedVeilStyles ?? {}).map(([key, v]) => [key, normalizeVeil(v)]),
-      ),
+      siteVeilStyles: mapValues(s.ui?.siteVeilStyles, normalizeVeil),
+      feedVeilStyles: mapValues(s.ui?.feedVeilStyles, normalizeVeil),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
@@ -171,39 +185,54 @@ export function withDefaults(s: Partial<Settings>): Settings {
   };
 }
 
-/** The ghost button placement on a site: its override, else the global one. */
-export const placementFor = (s: Settings, siteId?: string): ButtonPlacement =>
-  (siteId && s.ui.siteGhostButtons[siteId]) || s.ui.ghostButton;
+/** The looks a site or feed can have of its own, each with its copies. */
+export const uiScopes = (ui: Settings['ui']) => ({
+  placement: { all: ui.ghostButton, sites: ui.siteGhostButtons, feeds: ui.feedGhostButtons },
+  style: { all: ui.buttonStyle, sites: ui.siteButtonStyles, feeds: ui.feedButtonStyles },
+  label: { all: ui.labelStyle, sites: ui.siteLabelStyles, feeds: ui.feedLabelStyles },
+  veil: { all: ui.veilStyle, sites: ui.siteVeilStyles, feeds: ui.feedVeilStyles },
+});
 
-/** The ghost button style on a site: its override, else the global one. */
-export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
-  (siteId && s.ui.siteButtonStyles[siteId]) || s.ui.buttonStyle;
+/** Where the ghost button sits on a feed (or a site, or everywhere). */
+export const placementFor = (s: Settings, siteId?: string, feedName?: string): ButtonPlacement =>
+  resolveScoped(uiScopes(s.ui).placement, siteId, feedName);
 
-/** The tray and pin label style on a site: its override, else the global one. */
-export const labelFor = (s: Settings, siteId?: string): LabelStyle =>
-  (siteId && s.ui.siteLabelStyles[siteId]) || s.ui.labelStyle;
+/** How the ghost button looks on a feed (or a site, or everywhere). */
+export const styleFor = (s: Settings, siteId?: string, feedName?: string): ButtonStyle =>
+  resolveScoped(uiScopes(s.ui).style, siteId, feedName);
 
-/**
- * A feed's key in `feedVeilStyles`. It is by name, which is unique on the site: feeds of several
- * pages with the same selectors share an id.
- */
-export const feedVeilKey = (siteId: string, feedName: string) => `${siteId}|${feedName}`;
+/** How tray and pin labels look on a feed (or a site, or everywhere). */
+export const labelFor = (s: Settings, siteId?: string, feedName?: string): LabelStyle =>
+  resolveScoped(uiScopes(s.ui).label, siteId, feedName);
 
-/** The veil on a feed: its own, else its site's, else the one for all sites. */
+/** The veil on a feed (or a site, or everywhere). */
 export const veilFor = (s: Settings, siteId?: string, feedName?: string): VeilStyle =>
-  (siteId && feedName && s.ui.feedVeilStyles[feedVeilKey(siteId, feedName)]) ||
-  (siteId && s.ui.siteVeilStyles[siteId]) ||
-  s.ui.veilStyle;
+  resolveScoped(uiScopes(s.ui).veil, siteId, feedName);
 
-/** The veils of a site's feeds that have their own, by feed name. */
-export const feedVeilsOf = (s: Settings, siteId: string): Record<string, VeilStyle> => {
-  const prefix = feedVeilKey(siteId, '');
-  return Object.fromEntries(
-    Object.entries(s.ui.feedVeilStyles)
-      .filter(([key]) => key.startsWith(prefix))
-      .map(([key, style]) => [key.slice(prefix.length), style]),
-  );
-};
+/** Everything a page shows on a feed's items. */
+export interface FeedLook {
+  placement: ButtonPlacement;
+  style: ButtonStyle;
+  label: LabelStyle;
+  veil: VeilStyle;
+  /** The long-press tray. */
+  tray: TopAction[];
+}
+
+export const lookFor = (s: Settings, siteId?: string, feedName?: string): FeedLook => ({
+  placement: placementFor(s, siteId, feedName),
+  style: styleFor(s, siteId, feedName),
+  label: labelFor(s, siteId, feedName),
+  veil: veilFor(s, siteId, feedName),
+  tray: trayFor(s.actions, siteId, feedName),
+});
+
+/** The looks of a site's feeds that have something of their own, by feed name. */
+export function feedLooksOf(s: Settings, siteId: string): Record<string, FeedLook> {
+  const maps = [...Object.values(uiScopes(s.ui)).map((x) => x.feeds), s.actions.feedTrays];
+  const names = maps.flatMap((map) => Object.keys(ofFeeds<unknown>(map, siteId)));
+  return Object.fromEntries([...new Set(names)].map((name) => [name, lookFor(s, siteId, name)]));
+}
 
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
