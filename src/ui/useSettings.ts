@@ -3,7 +3,7 @@ import {
   getSettings,
   mergeSettings,
   type Settings,
-  saveSettings,
+  updateSettings,
   watchSettings,
 } from '../store/settings';
 
@@ -17,7 +17,10 @@ export function useSettings(): [Settings | undefined, (s: Settings) => void] {
   const update = (s: Settings) => {
     const base = settings;
     setSettings(s);
-    void getSettings().then((latest) => saveSettings(base ? mergeSettings(base, s, latest) : s));
+    void updateSettings((latest) => (base ? mergeSettings(base, s, latest) : s)).catch((e) => {
+      console.warn('[ghostify] settings were not saved', e);
+      void getSettings().then(setSettings);
+    });
   };
   return [settings, update];
 }
