@@ -1,7 +1,7 @@
 import type { TopAction } from '../store/actions';
 import type { BuiltinState, GhostItem } from '../store/db';
 import { Glyph } from './Glyph';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 
 /** The built-in action an item's tab stands for, so its button isn't offered again. */
 const CURRENT: Record<BuiltinState, string> = {
