@@ -9,6 +9,7 @@ import {
   type GhostItem,
   ITEM_STATES,
   type ItemState,
+  type ThumbRow,
 } from './db';
 
 export interface ListQuery {
@@ -49,22 +50,25 @@ export interface Snapshot {
   item: GhostItem;
   embedding?: Embedding;
   content?: ContentRow;
+  thumb?: ThumbRow;
 }
 
 export async function snapshot(key: string): Promise<Snapshot | undefined> {
-  const [item, embedding, content] = await Promise.all([
+  const [item, embedding, content, thumb] = await Promise.all([
     db.items.get(key),
     db.embeddings.get(key),
     db.contents.get(key),
+    db.thumbs.get(key),
   ]);
-  return item && { item, embedding, content };
+  return item && { item, embedding, content, thumb };
 }
 
 export async function restore(s: Snapshot): Promise<void> {
-  await db.transaction('rw', db.items, db.embeddings, db.contents, async () => {
+  await db.transaction('rw', [db.items, db.embeddings, db.contents, db.thumbs], async () => {
     await db.items.put(s.item);
     if (s.embedding) await db.embeddings.put(s.embedding);
     if (s.content) await db.contents.put(s.content);
+    if (s.thumb) await db.thumbs.put(s.thumb);
   });
 }
 
