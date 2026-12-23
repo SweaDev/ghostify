@@ -1,6 +1,4 @@
-import { getSettings, watchSettings } from '../store/settings';
-
-type Theme = 'system' | 'light' | 'dark';
+import { getSettings, type Theme, watchSettings } from '../store/settings';
 
 function apply(theme: Theme) {
   const dark =
