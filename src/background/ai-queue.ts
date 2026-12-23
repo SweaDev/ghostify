@@ -1,5 +1,6 @@
 import { aiPaused } from '../store/ai-log';
 import { type AiJob, db, type JobKind } from '../store/db';
+import { sleep } from '../util';
 
 export interface JobMeta {
   /** Set by callers that link to the log entry before the job runs. */
@@ -245,6 +246,21 @@ export async function pauseAll(): Promise<void> {
 export async function resumeAll(): Promise<void> {
   applyResume();
   await aiPaused.setValue(false);
+}
+
+/**
+ * Runs `f` while no AI job runs (it changes what jobs read and write): the running job goes back to
+ * the queue and starts again after.
+ */
+export async function withoutJobs<T>(f: () => Promise<T>): Promise<T> {
+  const was = paused;
+  if (!was) applyPause();
+  while (active) await sleep(20);
+  try {
+    return await f();
+  } finally {
+    if (!was) applyResume();
+  }
 }
 
 /** Stops every queued, paused and running job (the pause setting is unchanged). */
