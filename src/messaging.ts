@@ -1,14 +1,33 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
 import type { ActionResult } from './actions/run';
 import type { CheckResult } from './ai/check';
-import type { SearchResult } from './background/jobs';
-import type { SavePageRequest } from './background/page';
-import type { GhostDraft, GhostItem, ItemState } from './store/db';
+import type { GhostDraft, GhostItem, ItemState, Readable } from './store/db';
 import type { ListQuery } from './store/items';
 import type { Purpose } from './store/settings';
 
 export type LlmReply =
   { ok: true; res: unknown } | { ok: false; error: { code: string; message: string } };
+
+/** What a semantic search found. */
+export interface SearchResult {
+  items: GhostItem[];
+  /** True when semantic search was not possible and keyword search was used. */
+  fallback: boolean;
+}
+
+/** What the popup sends to run an action on the open page. */
+export interface SavePageRequest {
+  /** The page as an item (`extractItem` of feedgrab's description). */
+  draft: GhostDraft;
+  /** Keys a stored item of this page may have (feedgrab ids); the first stored one is used. */
+  keys: string[];
+  /** The top-level action to run on the page. */
+  actionId: string;
+  /** A snooze end picked in the popup; it replaces the action's snooze days. */
+  snoozeUntil?: number;
+  /** The page's readable article, read from the open tab ("Offline copy"). */
+  article?: Readable;
+}
 
 export interface ProtocolMap {
   /** Of `ids` on `host`: the ones to hide (with their list), and the pinned action of the rest. */
