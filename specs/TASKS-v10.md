@@ -172,7 +172,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T249
   Done: the latest is open, older ones collapsed; available, done and not needed show; tests pass.
 
-- [ ] T252: One notice about an upgrade
+- [x] T252: One notice about an upgrade
   Refs: specs/SPEC-v10.md L42; specs/PLAN-v10.md L68
   Files: src/feed/upgrade-notice.ts, src/background/handlers.ts, src/messaging.ts, tests/upgrade-notice.test.ts
   Depends: T251
