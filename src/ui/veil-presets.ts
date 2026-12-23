@@ -1,8 +1,10 @@
-import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
+import { DEFAULT_VEIL_STYLE, type VeilLook, type VeilStyle } from '../store/veil-style';
 
-/** Ready-made veil looks; a preset sets every field. */
-export const VEIL_PRESETS: { key: string; label: string; look: VeilStyle }[] = [
-  { key: 'mist', label: 'Violet mist', look: DEFAULT_VEIL_STYLE },
+const { mode: _, ...MIST } = DEFAULT_VEIL_STYLE;
+
+/** Ready-made veil looks; a preset sets every field but the mode. */
+export const VEIL_PRESETS: { key: string; label: string; look: VeilLook }[] = [
+  { key: 'mist', label: 'Violet mist', look: MIST },
   {
     key: 'frosted',
     label: 'Frosted glass',
@@ -53,5 +55,5 @@ export const VEIL_PRESETS: { key: string; label: string; look: VeilStyle }[] = [
   },
 ];
 
-export const hasVeilLook = (s: VeilStyle, l: VeilStyle) =>
-  (Object.keys(l) as (keyof VeilStyle)[]).every((k) => s[k] === l[k]);
+export const hasVeilLook = (s: VeilStyle, l: VeilLook) =>
+  (Object.keys(l) as (keyof VeilLook)[]).every((k) => s[k] === l[k]);
