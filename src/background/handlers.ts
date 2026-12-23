@@ -17,6 +17,7 @@ import { feedState, getItem, itemKey, listItems, setState } from '../store/items
 import { samplesNeeded, saveSample } from '../store/samples';
 import { getSettings } from '../store/settings';
 import { makeThumb } from '../thumbs';
+import { errorText } from '../util';
 import { pauseAll, pauseJob, resumeAll, resumeJob, runJob, stopAll, stopJob } from './ai-queue';
 import { deleteModel, downloadModel } from './browser-models';
 import { guard } from './guard';
@@ -25,6 +26,7 @@ import { actionServices, ask, digest, embedKey, enrich, forget, searchSemantic }
 import { savePage } from './page';
 
 const JOB = { pause: pauseJob, resume: resumeJob, stop: stopJob };
+const ALL = { pause: pauseAll, resume: resumeAll, stop: stopAll };
 
 /** Runs an action on a feed item; a newly stored item gets its thumbnail. */
 async function act({
@@ -46,7 +48,6 @@ async function act({
   if (r.created) void makeThumb(r.key);
   return r;
 }
-const ALL = { pause: pauseAll, resume: resumeAll, stop: stopAll };
 
 function describe(req: unknown): { kind: 'decision' | 'detect'; label: string; input: string } {
   const r = req as { task?: string; criteria?: string[]; items?: { text: string }[] };
@@ -170,7 +171,7 @@ export const handlers: Handlers = {
         ok: false,
         error: {
           code: e instanceof FeedgrabError ? e.code : 'LLM_UNAVAILABLE',
-          message: e instanceof Error ? e.message : String(e),
+          message: errorText(e),
         },
       };
     }
