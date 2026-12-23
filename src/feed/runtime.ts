@@ -10,13 +10,10 @@ import { withSiteParams } from '../sites/links';
 import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
 import { hasRequired, offStructure } from '../sites/structure';
 import { GHOSTIFY, hidesItem, type TopAction } from '../store/actions';
-import type { ButtonStyle } from '../store/button-style';
 import type { ItemState } from '../store/db';
-import type { LabelStyle } from '../store/label-style';
-import type { ButtonPlacement } from '../store/settings';
+import type { FeedLook } from '../store/settings';
 import type { HiddenView } from '../store/show-hidden';
 import { DEFAULT_TABS, type TabSettings, tabGlyph, tabLabel } from '../store/tabs';
-import type { VeilStyle } from '../store/veil-style';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
@@ -51,20 +48,12 @@ export interface RuntimeOptions {
   llm?: LlmBackend;
   /** False once the extension reloaded or updated under this page (orphaned content script). */
   alive?(): boolean;
-  /** Where the ghost button sits on a hovered item. */
-  placement?: ButtonPlacement;
-  /** How the ghost button looks. */
-  style?: ButtonStyle;
+  /** The ghost button, tray, labels and veil on the site's items. */
+  look?: Partial<FeedLook>;
+  /** The looks of feeds that have something of their own, by feed name. */
+  feedLooks?: Record<string, Partial<FeedLook>>;
   /** Every top-level action (names pinned buttons). */
   actions?: TopAction[];
-  /** The site's long-press tray. */
-  tray?: TopAction[];
-  /** Tray and pin label look. */
-  label?: LabelStyle;
-  /** How the veil over hidden items looks and what it hides. */
-  veilStyle?: VeilStyle;
-  /** Veils of feeds that have their own, by feed name. */
-  feedVeilStyles?: Record<string, VeilStyle>;
   /** The lists' names, for the veil's labels. */
   tabs?: TabSettings;
   longPressMs?: number;
@@ -131,6 +120,15 @@ export function startFeedRuntime(opts: RuntimeOptions): FeedRuntime {
   };
 }
 
+/** A feed's look as the button, pins and veil take it. */
+const pageLook = ({ veil, tray = [], ...button }: Partial<FeedLook>) => ({
+  veil,
+  button: {
+    ...button,
+    tray: tray.map((a) => ({ id: a.id, label: a.label, hides: hidesItem(a), glyph: a.glyph })),
+  },
+});
+
 function startFeed({
   doc,
   url,
@@ -138,13 +136,9 @@ function startFeed({
   api,
   llm,
   alive,
-  placement,
-  style,
+  look = {},
+  feedLooks = {},
   actions = [],
-  tray = [],
-  label,
-  veilStyle,
-  feedVeilStyles = {},
   longPressMs,
   tabs = DEFAULT_TABS,
   hiddenView = 'hidden',
@@ -158,6 +152,15 @@ function startFeed({
   const profile = llm ? withRules(params, resolved.site.rules) : params;
   const feed = openFeed(doc, profile, { builtinExclusions: false, llm });
   const byElement = new WeakMap<Element, FeedItem>();
+  // Each feed's look, by feed id; one object per look, so the button redraws only when it changes.
+  const siteLook = pageLook(look);
+  const looks = new Map(
+    profile.feeds.flatMap((f) => {
+      const own = f.name && feedLooks[f.name];
+      return own ? [[f.id, pageLook(own)] as const] : [];
+    }),
+  );
+  const lookOf = (item: FeedItem) => looks.get(item.feedId) ?? siteLook;
   const hidden = new Map<string, { item: FeedItem; handle: RemovalHandle }>();
   let queue: FeedItem[] = [];
   let disposed = false;
@@ -172,7 +175,6 @@ function startFeed({
   // Blurred or shown, each veiled item gets an undo button in its veil, at the ghost button's
   // spot, that names its list; only the picker's veil labels the item itself. Shown, the veil is
   // bare: no box, just that button's glyph.
-  const feedNames = new Map(profile.feeds.map((f) => [f.id, f.name ?? '']));
   const drawVeil = () => {
     const undo = view !== 'hidden' && !picking;
     veiled?.set(
@@ -182,7 +184,8 @@ function startFeed({
         return {
           el: i.element,
           list,
-          look: feedVeilStyles[feedNames.get(i.feedId) ?? ''] ?? veilStyle,
+          look: lookOf(i).veil,
+          button: lookOf(i).button,
           undo: undo
             ? { label: list, glyph: tabGlyph(tabs, state), onClick: () => void unhide(i) }
             : undefined,
@@ -206,9 +209,6 @@ function startFeed({
 
   const pinned = new Map<string, string>();
   const pins = mountPins(doc, {
-    placement,
-    style,
-    label,
     onClick(id) {
       const item = feed.items().find((i) => i.id === id && i.connected);
       const pin = pinned.get(id);
@@ -218,7 +218,12 @@ function startFeed({
   const pinOn = (item: FeedItem, actionId: string) => {
     pinned.set(item.id, actionId);
     const a = actions.find((x) => x.id === actionId);
-    pins.set(item.id, item.element, { id: actionId, label: a?.label ?? 'Saved', glyph: a?.glyph });
+    pins.set(
+      item.id,
+      item.element,
+      { id: actionId, label: a?.label ?? 'Saved', glyph: a?.glyph },
+      lookOf(item).button,
+    );
   };
   const pinOff = (id: string) => {
     pinned.delete(id);
@@ -406,8 +411,10 @@ function startFeed({
   });
 
   const button = mountGhostButton(doc, {
-    placement,
-    style,
+    look(el) {
+      const item = byElement.get(el);
+      return (item ? lookOf(item) : siteLook).button;
+    },
     resolve(el) {
       if (orphaned || picking) return undefined;
       if (alive?.() === false) {
@@ -432,12 +439,10 @@ function startFeed({
       const item = byElement.get(el);
       if (item) await perform(item, GHOSTIFY);
     },
-    tray: tray.map((a) => ({ id: a.id, label: a.label, hides: hidesItem(a), glyph: a.glyph })),
     async onAction(el, actionId) {
       const item = byElement.get(el);
       if (item) await perform(item, actionId);
     },
-    label,
     longPressMs,
   });
 
@@ -445,7 +450,7 @@ function startFeed({
   const setVeil = (on: boolean) => {
     if (on === !!veiled) return;
     if (on) {
-      veiled = veil(doc, { placement, style, label });
+      veiled = veil(doc);
       for (const [id, { item, handle }] of hidden) {
         handle.restore();
         shown.set(id, item);
