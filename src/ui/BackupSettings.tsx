@@ -18,6 +18,7 @@ import {
   type SnapshotMeta,
   takeSnapshot,
 } from '../store/snapshots';
+import { downloadJson } from './download';
 import { btn, btnDanger, btnQuiet, card } from './kit';
 
 const REASONS: Record<SnapshotMeta['reason'], string> = {
@@ -37,12 +38,7 @@ const FILE: Record<BackupKind, string> = {
 };
 
 export function downloadBackup(b: Backup) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
-  Object.assign(document.createElement('a'), {
-    href: url,
-    download: `ghostify-${FILE[b.kind]}-${stamp(b.createdAt)}.json`,
-  }).click();
-  URL.revokeObjectURL(url);
+  downloadJson(`ghostify-${FILE[b.kind]}-${stamp(b.createdAt)}.json`, JSON.stringify(b));
 }
 
 const size = (n: number) =>
