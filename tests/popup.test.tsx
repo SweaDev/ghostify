@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { MARK_SVG, svgUrl } from '@/src/look/ghost-art';
 import { db } from '@/src/store/db';
 import { ghostify, setState } from '@/src/store/items';
 import { DEFAULT_SETTINGS, saveSettings } from '@/src/store/settings';
 import { getHiddenView } from '@/src/store/show-hidden';
 import { normalizeTabs } from '@/src/store/tabs';
-import { MARK_SVG, svgUrl } from '@/src/ui/ghost-art';
 import { PopupApp as App } from '@/src/ui/PopupApp';
 
 const draft = (id: string) => ({
