@@ -2,6 +2,7 @@ import { Palette, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { factoryReset, type ResetScope } from '../store/reset';
 import { btnDanger, card } from './kit';
+import { Note, type NoteText } from './Note';
 
 const danger = `${btnDanger} border border-rose-200 dark:border-rose-900`;
 
@@ -32,7 +33,7 @@ const OPTIONS: { scope: ResetScope; label: string; icon: typeof Trash2; confirm:
 /** Settings → General → Factory reset: preferences, settings, or settings and data. */
 export function ResetSettings() {
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string }>();
+  const [note, setNote] = useState<NoteText>();
 
   const reset = async (scope: ResetScope, text: string) => {
     if (!confirm(text)) return;
@@ -70,14 +71,7 @@ export function ResetSettings() {
           </button>
         ))}
       </div>
-      {note && (
-        <p
-          role="status"
-          className={`rounded-lg p-2 text-sm ${note.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'}`}
-        >
-          {note.text}
-        </p>
-      )}
+      <Note note={note} />
     </section>
   );
 }
