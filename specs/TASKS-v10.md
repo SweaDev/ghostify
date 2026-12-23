@@ -122,7 +122,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T239
   Done: one descriptor check per feed and refresh; tests pass unchanged.
 
-- [ ] T244: Split the page runtime
+- [x] T244: Split the page runtime
   Refs: specs/SPEC-v10.md L30; specs/PLAN-v10.md L53
   Files: src/feed/
   Depends: T242
