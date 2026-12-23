@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 44: Groundwork
 
-- [ ] T214: A veil style has a mode
+- [x] T214: A veil style has a mode
   Refs: specs/SPEC-v9.md L5-11; specs/PLAN-v9.md L11-12
   Files: src/store/veil-style.ts, src/sites/highlight.ts, src/ui/veil-presets.ts, src/ui/VeilStyleCard.tsx, tests/veil-style.test.ts, tests/veil-style-card.test.tsx
   Depends: none
