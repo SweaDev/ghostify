@@ -23,8 +23,8 @@ import {
   scopedValue,
   useScope,
 } from './SiteScope';
-import { useSites } from './SitesSettings';
 import { useSettings } from './useSettings';
+import { useSites } from './useSites';
 import { VeilStyleCard } from './VeilStyleCard';
 
 const CORNERS: { key: Corner; label: string }[] = [
