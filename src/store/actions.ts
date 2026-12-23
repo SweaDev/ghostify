@@ -1,6 +1,7 @@
 import type { Params } from '../actions/define';
 import { isRecord } from '../util';
 import { num } from './button-style';
+import { ofFeeds, resolveScoped } from './feed-key';
 import { art, BUTTON, type Glyph, normalizeGlyph } from './glyph';
 
 /** One atomic action in a top-level action; `wait: false` starts it without waiting for it. */
@@ -30,6 +31,8 @@ export interface ActionSettings {
   tray: string[];
   /** Per-site trays (by site id) that replace `tray` on that site. */
   siteTrays: Record<string, string[]>;
+  /** Per-feed trays (by `feedKey`) that replace the site's on that feed. */
+  feedTrays: Record<string, string[]>;
   /** How long a press opens the tray, in ms. */
   longPressMs: number;
 }
@@ -125,6 +128,7 @@ export const DEFAULT_ACTIONS: ActionSettings = {
   page: DEFAULT_ORDER,
   tray: DEFAULT_ORDER,
   siteTrays: {},
+  feedTrays: {},
   longPressMs: 500,
 };
 
@@ -190,6 +194,12 @@ export function normalizeActions(v: unknown): ActionSettings {
   for (const b of BUILTIN_ACTIONS) if (!seen.has(b.id)) list.push(b);
   const ids = new Set(list.map((a) => a.id));
   const L = ACTION_LIMITS;
+  const trays = (v: unknown) =>
+    Object.fromEntries(
+      Object.entries(isRecord(v) ? v : {})
+        .filter(([, t]) => Array.isArray(t))
+        .map(([key, t]) => [key, normalizeIds(t, ids)]),
+    );
   return {
     list,
     page: Array.isArray(s.page) && !oldOrder(s.page) ? normalizeIds(s.page, ids) : d.page,
@@ -197,11 +207,8 @@ export function normalizeActions(v: unknown): ActionSettings {
       Array.isArray(s.tray) && !(!('page' in s) && sameIds(s.tray, OLD_TRAY)) && !oldOrder(s.tray)
         ? normalizeIds(s.tray, ids)
         : d.tray,
-    siteTrays: Object.fromEntries(
-      Object.entries(isRecord(s.siteTrays) ? s.siteTrays : {})
-        .filter(([, t]) => Array.isArray(t))
-        .map(([site, t]) => [site, normalizeIds(t, ids)]),
-    ),
+    siteTrays: trays(s.siteTrays),
+    feedTrays: trays(s.feedTrays),
     longPressMs: Math.round(num(s.longPressMs, L.longPressMs, d.longPressMs)),
   };
 }
@@ -211,9 +218,18 @@ export const actionById = (a: ActionSettings, id: string) => a.list.find((x) => 
 const enabled = (a: ActionSettings, ids: string[]) =>
   ids.map((id) => actionById(a, id)).filter((x): x is TopAction => !!x?.enabled);
 
-/** The tray on a site: its own, else the global one; enabled actions only. */
-export const trayFor = (a: ActionSettings, siteId?: string): TopAction[] =>
-  enabled(a, (siteId && a.siteTrays[siteId]) || a.tray);
+/** The tray on a feed (or a site, or everywhere); enabled actions only. */
+export const trayFor = (a: ActionSettings, siteId?: string, feedName?: string): TopAction[] =>
+  enabled(
+    a,
+    resolveScoped({ all: a.tray, sites: a.siteTrays, feeds: a.feedTrays }, siteId, feedName),
+  );
+
+/** Whether a tray of the site or of one of its feeds has the action, turned on. */
+export const offeredOn = (a: ActionSettings, siteId: string, actionId: string) =>
+  [undefined, ...Object.keys(ofFeeds(a.feedTrays, siteId))].some((feed) =>
+    trayFor(a, siteId, feed).some((x) => x.id === actionId),
+  );
 
 /** The popup page card's actions, in order; enabled actions only. */
 export const pageFor = (a: ActionSettings): TopAction[] => enabled(a, a.page);
