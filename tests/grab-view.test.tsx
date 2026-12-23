@@ -12,6 +12,7 @@ const state = (over: Partial<GrabState> = {}): GrabState => ({
   feeds: [
     {
       id: 'f1',
+      name: 'home-feed-1',
       accepted: true,
       container: css('.grid'),
       item: css(':scope > .card'),
@@ -25,6 +26,7 @@ const state = (over: Partial<GrabState> = {}): GrabState => ({
     },
     {
       id: 'f2',
+      name: 'home-feed-2',
       accepted: false,
       container: css('nav'),
       item: css(':scope > a'),
@@ -84,8 +86,8 @@ describe('grab panel', () => {
     const sent = setup(state());
     expect(screen.getByText('Videos')).toBeTruthy();
     expect(screen.getByText(/8 items · heuristic · 92% sure/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('Keep feed 2'));
-    fireEvent.click(screen.getByLabelText('Show feed 1'));
+    fireEvent.click(screen.getByLabelText('Keep home-feed-2'));
+    fireEvent.click(screen.getByLabelText('Show home-feed-1'));
     fireEvent.click(screen.getByText('Pick on the page'));
     fireEvent.click(screen.getByText('Next'));
     expect(sent).toEqual([
@@ -93,6 +95,29 @@ describe('grab panel', () => {
       { type: 'show', id: 'f1' },
       { type: 'inspect' },
       { type: 'step', step: 'content' },
+    ]);
+  });
+
+  it('names the selected feed on Enter or blur, and names the content tabs', () => {
+    const sent = setup(state());
+    const name = screen.getByLabelText('Name') as HTMLInputElement;
+    expect(name.value).toBe('home-feed-1');
+    fireEvent.blur(name);
+    fireEvent.change(name, { target: { value: 'Videos' } });
+    fireEvent.keyDown(name, { key: 'Enter' });
+    fireEvent.change(name, { target: { value: '' } });
+    fireEvent.blur(name);
+    expect(name.value).toBe('home-feed-1');
+    expect(sent).toEqual([
+      { type: 'rename', id: 'f1', name: 'Videos' },
+      { type: 'rename', id: 'f1', name: '' },
+    ]);
+    cleanup();
+    const feeds = state().feeds.map((f) => ({ ...f, accepted: true }));
+    setup(state({ step: 'content', feeds, content }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'home-feed-1',
+      'home-feed-2',
     ]);
   });
 
