@@ -54,13 +54,13 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T215, T217
   Done: Deep hides all of a post and Media only its media in a real browser, on pages with and without a backdrop root; one veil per post; unveiling leaves no trace; tests pass.
 
-- [ ] T222: Choose the veil per site and per feed
+- [x] T222: Choose the veil per site and per feed
   Refs: specs/SPEC-v9.md L5-14; specs/PLAN-v9.md L31
   Files: src/ui/VeilStyleCard.tsx, src/ui/AppearanceSettings.tsx, tests/veil-style-card.test.tsx, tests/appearance-settings.test.tsx
   Depends: T218, T221
   Done: a mode picker, a preview that shows each mode as on a page, and a feed picker by name; tests pass.
 
-- [ ] T223: A feed's veil stays with its feed
+- [x] T223: A feed's veil stays with its feed
   Refs: specs/SPEC-v9.md L15; specs/PLAN-v9.md L32
   Files: src/store/settings.ts, src/ui/SitesSettings.tsx, tests/veil-style.test.ts, tests/sites-settings.test.tsx
   Depends: T215, T219
