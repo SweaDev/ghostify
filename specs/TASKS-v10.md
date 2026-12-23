@@ -46,7 +46,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T230
   Done: a feed gets its own tray from its site's; deleting an action takes it out of feed trays; tests pass.
 
-- [ ] T232: Docs and version 9.1.0
+- [x] T232: Docs and version 9.1.0
   Refs: specs/PLAN-v10.md L19-22
   Files: CHANGELOG.md, README.md, docs/FEATURES.md, docs/DEVELOPMENT.md, docs/images/appearance.png, AGENTS.md, package.json, scripts/release-tags.txt
   Depends: T225-T231
