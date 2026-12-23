@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { db } from '../store/db';
+import { db } from './store/db';
 
 /** Thumbnails fit in this box (CSS px × 2 for sharp cards). */
 export const THUMB_BOX = 320;
