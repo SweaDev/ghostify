@@ -59,6 +59,24 @@ Bun (commit `bun.lock`), TypeScript strict, WXT (Chrome MV3 + Firefox), React 19
 - `bun run gen:glyphs` — regenerates `src/ui/glyph-names.json` for the glyph picker
 - `bun run screenshots` — builds Chrome and retakes the README pictures (`docs/images/`) from a demo feed (`--no-build`, `CHROMIUM_PATH`)
 
+## Source map
+Imports go down the table; only the store looks back up, at the built-in actions, sites and models its defaults and backups need. `tests/layers-of-code.test.ts` checks the rules in **bold**. Entrypoints (`entrypoints/`) only wire things together.
+
+| Folder | What it holds | Imports |
+|---|---|---|
+| `src/ui/` | Everything Ghostify's own pages show: the popup, the Ghostify page (`dashboard/`), Settings (`sites/` for Sites), the Grab panel (`grab/`), players (`viewers/`) | **only entrypoints import it** |
+| `src/background/` | The service worker: message handlers, the guard (one rule per message in `guard.ts`), AI jobs, indexing, snoozes | **only entrypoints import it** |
+| `src/grab/` | The Grab session on a page: its feeds (`drafts.ts`), the content step, the dock | `feed`, `sites` |
+| `src/feed/` | What runs on a site's page: the runtime, the ghost button, pins, hidden posts and their veil | `sites`, `store`, `look` |
+| `src/actions/` | Atomic actions and running a top-level action | `store` |
+| `src/ai/` | Providers, prompts, rule checks, the in-browser models (`browser/`) | `store` |
+| `src/sites/` | Sites, their pages and feeds: models, built-in sites, links, names, content script registration | `store` |
+| `src/look/` | How the button, labels, veil and glyphs are drawn, on pages and in Settings | **`store` only** |
+| `src/store/` | The database, settings, preferences, backups, resets | defaults from `actions`, `sites`, `ai` |
+| `src/*.ts` | Messages (`messaging.ts`), shared helpers (`util.ts`), thumbnails, the offscreen page | |
+
+**Content scripts (`feed`, `grab` and what they import) never reach `src/store/db.ts` or `secrets.ts` at runtime**; `import type` is fine.
+
 ## Conventions
 - Content scripts never open IndexedDB or see API keys; they go through `src/messaging.ts` to the background.
 - Feed nodes change only via feedgrab `removeItem`; injected UI lives in its own shadow root.
