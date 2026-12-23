@@ -117,7 +117,7 @@ To build it yourself, see [Developing Ghostify](docs/DEVELOPMENT.md).
   rules such as "posts that are mostly self-promotion". Set it up with the [guide](docs/GUIDE.md).
 
 ## Updates
-Latest: [**v9.1.0**](https://github.com/SweaDev/ghostify/tree/v9.1.0) ([release](https://github.com/SweaDev/ghostify/releases/tag/v9.1.0))
+Latest: [**v9.1.1**](https://github.com/SweaDev/ghostify/tree/v9.1.1) ([release](https://github.com/SweaDev/ghostify/releases/tag/v9.1.1))
 
 - Give a feed its own ghost button position, look, labels and tray, apart from the rest of its site (v9.1).
 - **Deep Veil** blurs all of a hidden post on every site, **Media Veil** only its pictures and videos; choose per site or per feed, and every feed has a name (v9.0).
