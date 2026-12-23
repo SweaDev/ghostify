@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { glyphSvg } from '@/src/look/button-look';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { sitesItem } from '@/src/sites/registry';
 import { BUILTIN_ACTIONS } from '@/src/store/actions';
@@ -6,7 +7,6 @@ import { art, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { newTab } from '@/src/store/tabs';
 import { ActionsSettings } from '@/src/ui/ActionsSettings';
-import { glyphSvg } from '@/src/ui/button-look';
 
 afterEach(cleanup);
 
