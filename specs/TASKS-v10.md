@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: feed, then site, then all, for each setting; 9.0 feed veils are kept; backups, preferences and resets cover it; tests pass.
 
-- [ ] T226: A feed's own settings stay with it
+- [x] T226: A feed's own settings stay with it
   Refs: specs/SPEC-v10.md L14; specs/PLAN-v10.md L11
   Files: src/sites/feed-settings.ts, src/ui/SitesSettings.tsx, src/grab/agent.ts, tests/feed-settings.test.ts
   Depends: T225
