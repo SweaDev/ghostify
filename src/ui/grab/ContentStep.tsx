@@ -200,7 +200,7 @@ export function ContentStep({ state, send }: { state: GrabState; send(c: GrabCom
   return (
     <div className="flex flex-col gap-3">
       {accepted.length > 1 && (
-        <div role="tablist" className="flex gap-1">
+        <div role="tablist" className="flex flex-wrap gap-1">
           {accepted.map((f) => (
             <button
               key={f.id}
@@ -210,7 +210,7 @@ export function ContentStep({ state, send }: { state: GrabState; send(c: GrabCom
               onClick={() => send({ type: 'select', id: f.id })}
               className={`rounded-lg px-2.5 py-1 text-xs ${f.id === c.feedId ? 'bg-ghost-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800'}`}
             >
-              Feed {state.feeds.indexOf(f) + 1}
+              {f.name}
             </button>
           ))}
         </div>
