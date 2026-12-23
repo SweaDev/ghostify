@@ -1,4 +1,5 @@
-import { cleanDraft, guard, isContentScript, safeUrl } from '@/src/background/guard';
+import { cleanDraft, safeUrl } from '@/src/background/clean';
+import { guard, isContentScript } from '@/src/background/guard';
 import { parseSitesJson } from '@/src/sites/io';
 
 const EXT = 'chrome-extension://abc/';
@@ -33,6 +34,26 @@ describe('sender guard', () => {
     const ids = Array.from({ length: 900 }, (_, i) => `${i}`);
     expect(guard('isGhosted', { host: 'dev.to', ids }, page, EXT).ids).toHaveLength(500);
     expect(guard('ghostify', draft, page, EXT).title).toBe('A');
+  });
+
+  it('refuses a message without a rule, from anyone', () => {
+    for (const type of ['nope', 'toString', '__proto__'])
+      for (const from of [page, { url: `${EXT}dashboard.html` }])
+        expect(() => guard(type as never, {} as never, from, EXT)).toThrow(/unknown message/);
+  });
+
+  it('keeps messages of Ghostify pages away from web pages', () => {
+    const key = 'dev.to:a';
+    const denied = /not allowed from web pages/;
+    expect(() => guard('runAction', { key, actionId: 'later' }, page, EXT)).toThrow(denied);
+    expect(() => guard('setState', { key, state: 'later' }, page, EXT)).toThrow(denied);
+    expect(() => guard('ask', { key, question: 'x' }, page, EXT)).toThrow(denied);
+    expect(() => guard('aiAll', { action: 'stop' }, page, EXT)).toThrow(denied);
+    expect(() => guard('openGrabWindow', { token: 7 as never }, page, EXT)).toThrow(/bad grab/);
+    expect(guard('openGrabWindow', { token: 't', tabId: 99 }, page, EXT)).toEqual({
+      token: 't',
+      tabId: 1,
+    });
   });
 
   it('passes only well-formed AI requests to a model', () => {
