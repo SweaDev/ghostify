@@ -103,21 +103,19 @@ export async function patchItem(
   });
 }
 
+/** Later in its own order. */
+const later = () =>
+  db.items.where('[state+order]').between(['later', Dexie.minKey], ['later', Dexie.maxKey]);
+
 /** The `order` that puts an item at the end of Later. */
 export async function laterEnd(): Promise<number> {
-  const last = await db.items
-    .where('[state+order]')
-    .between(['later', Dexie.minKey], ['later', Dexie.maxKey])
-    .last();
+  const last = await later().last();
   return (last?.order ?? 0) + 1;
 }
 
 /** Later items in their order, at most `limit`. */
 export async function listLater(limit?: number): Promise<GhostItem[]> {
-  const q = db.items
-    .where('[state+order]')
-    .between(['later', Dexie.minKey], ['later', Dexie.maxKey]);
-  return (limit ? q.limit(limit) : q).toArray();
+  return (limit ? later().limit(limit) : later()).toArray();
 }
 
 /** Moves a Later item to position `to` (0 is the top) and renumbers Later 1..n. */
@@ -139,11 +137,13 @@ export async function moveLater(key: string, to: number, now = Date.now()): Prom
 /** When an item moved to `state` was queued: now for Queued, else none. */
 export const queuedAt = (state: ItemState, now: number) => (state === 'queued' ? now : undefined);
 
-/** Queued items, the most recently queued first (items without a time by when they changed). */
+/** When an item was queued; items without a time count from when they last changed. */
+export const queuedTime = (i: GhostItem) => i.queuedAt ?? i.updatedAt;
+
+/** Queued items, the most recently queued first. */
 export async function listQueued(limit?: number): Promise<GhostItem[]> {
   const items = await db.items.where('state').equals('queued').toArray();
-  const at = (i: GhostItem) => i.queuedAt ?? i.updatedAt;
-  items.sort((a, b) => at(b) - at(a));
+  items.sort((a, b) => queuedTime(b) - queuedTime(a));
   return limit ? items.slice(0, limit) : items;
 }
 
@@ -239,7 +239,7 @@ export async function listItems(q: ListQuery = {}): Promise<GhostItem[]> {
   // stops at `limit`.
   const all =
     q.state === 'later'
-      ? db.items.where('[state+order]').between(['later', Dexie.minKey], ['later', Dexie.maxKey])
+      ? later()
       : q.state
         ? db.items
             .where('[state+createdAt]')
