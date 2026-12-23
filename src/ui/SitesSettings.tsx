@@ -50,16 +50,16 @@ import {
   type SiteProfileEntry,
   type View,
 } from '../sites/model';
-import { deleteSite, getSites, saveSite, sitesItem } from '../sites/registry';
+import { changeSites, deleteSite, getSites, saveSite, sitesItem } from '../sites/registry';
 import { defaultReference, suggestParts, withStructure } from '../sites/structure';
 import { deleteSamples, renameSamples } from '../store/samples';
 import { ContentField } from './ContentField';
 import { IconButton } from './ItemCard';
 import { btn, btnDanger, btnPrimary, card, field } from './kit';
+import { useDialog } from './layers';
 import { type Sample, SampleStatus, useSamples } from './SampleCheck';
 import { Switch } from './Switch';
 import { ThumbsEditor } from './ThumbsEditor';
-import { useDialogFocus } from './useDialogFocus';
 import { useSettings } from './useSettings';
 
 const VIEW_LABEL: Record<View, string> = {
@@ -895,12 +895,7 @@ function SiteDetailBody({ site }: { site: Site }) {
 function RestoreDialog(props: { site: Site; ownPages: SiteProfileEntry[]; onClose(): void }) {
   const { site, ownPages, onClose } = props;
   const ref = useRef<HTMLDivElement>(null);
-  useDialogFocus(ref);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useDialog(ref, onClose);
   const restore = (keep: boolean) => {
     void saveSite(restoreSite(site, keep)).then(() => syncFeedSettings());
     onClose();
@@ -1031,7 +1026,7 @@ function SiteList({ sites }: { sites: Site[] }) {
   const importSites = async (f: File) => {
     try {
       const incoming = parseSitesJson(await f.text());
-      await sitesItem.setValue(mergeSites(await getSites(), incoming));
+      await changeSites((now) => mergeSites(now, incoming));
       await syncFeedSettings();
       setError(undefined);
     } catch (e) {
