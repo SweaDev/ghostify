@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { sendMessage } from '../../messaging';
 import type { GhostItem, ItemState } from '../../store/db';
 import type { Settings } from '../../store/settings';
+import { errorText } from '../../util';
 import type { Filters } from '../FilterBar';
 import { sortItems } from '../sort';
 import { useItems } from '../useItems';
@@ -45,7 +46,7 @@ export function useFeedItems(
         // No results rather than a search that never ends, and say why.
         if (!live) return;
         setSemantic({ items: [], fallback: false });
-        onError(`Semantic search failed: ${e instanceof Error ? e.message : String(e)}`);
+        onError(`Semantic search failed: ${errorText(e)}`);
       },
     );
     return () => {
