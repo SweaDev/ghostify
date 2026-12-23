@@ -4,7 +4,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
 
 ## Phase 46: A feed's own button and tray (v9.1.0)
 
-- [ ] T225: A feed can have its own position, look, labels and tray
+- [x] T225: A feed can have its own position, look, labels and tray
   Refs: specs/SPEC-v10.md L5-9; specs/PLAN-v10.md L8-10
   Files: src/store/feed-key.ts, src/store/settings.ts, src/store/actions.ts, src/store/preferences.ts, tests/feed-looks.test.ts, tests/veil-style.test.ts, tests/backup.test.ts, tests/preferences.test.ts, tests/reset.test.ts
   Depends: none
