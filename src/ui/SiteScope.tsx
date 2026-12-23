@@ -38,20 +38,26 @@ export function SiteScopePicker(props: {
   );
 }
 
-/** Switch that gives a site its own copy of a setting, or returns it to the all-sites one. */
+/**
+ * Switch that gives a site its own copy of a setting, or returns it to the all-sites one; with
+ * `feed`, that feed of the site its own, or the site's.
+ */
 export function OwnSwitch(props: {
   site: Site;
+  /** A feed's name. */
+  feed?: string;
   /** What is overridden, e.g. "position". */
   noun: string;
   on: boolean;
   onChange(on: boolean): void;
 }) {
-  const { site, noun, on } = props;
+  const { site, feed, noun, on } = props;
+  const own = feed ? `Own ${noun} for ${feed}` : `Own ${noun} on ${site.label}`;
   return (
     <span className="flex items-center gap-2 text-sm">
-      <Switch checked={on} label={`Own ${noun} on ${site.label}`} onChange={props.onChange} />
+      <Switch checked={on} label={own} onChange={props.onChange} />
       <span className="text-zinc-500">
-        {on ? `Own ${noun} on ${site.label}` : `Uses the all-sites ${noun}`}
+        {on ? own : feed ? `Uses the ${noun} of ${site.label}` : `Uses the all-sites ${noun}`}
       </span>
     </span>
   );
