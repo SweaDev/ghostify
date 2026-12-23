@@ -29,7 +29,7 @@ import {
   shippedPages,
 } from '../sites/builtin';
 import { editPage, type PageDraft, pageDraft } from '../sites/edit';
-import { syncFeedVeils } from '../sites/feed-veils';
+import { syncFeedSettings } from '../sites/feed-settings';
 import { mergeSites, parseSitesJson, serializeSites } from '../sites/io';
 import {
   cleanParams,
@@ -534,7 +534,7 @@ function PageForm(props: { site: Site; index: number; entry: SiteProfileEntry; o
       const { ignoreParams: _, ...next } = edited;
       await saveSite(ignore.length ? { ...next, ignoreParams: ignore } : next);
       await renameSamples(site.id, renamed);
-      await syncFeedVeils({ siteId: site.id, names });
+      await syncFeedSettings({ siteId: site.id, names });
       onDone();
     } catch (e) {
       setError((e as Error).message);
@@ -737,7 +737,7 @@ function PageItem(props: {
                       `Restore ${path} to its built-in view, path and selectors? Your changes to this page are lost.`,
                     )
                   )
-                    void saveSite(restorePage(site, index)).then(() => syncFeedVeils());
+                    void saveSite(restorePage(site, index)).then(() => syncFeedSettings());
                 }}
               >
                 <RotateCcw className="size-3.5" />
@@ -759,7 +759,7 @@ function PageItem(props: {
                       e.profile.feeds.map((f) => f.id),
                     ),
                   )
-                  .then(() => syncFeedVeils())
+                  .then(() => syncFeedSettings())
               }
             >
               <Trash2 className="size-3.5" />
@@ -849,7 +849,7 @@ function SiteDetailBody({ site }: { site: Site }) {
                 if (!confirm(`Delete ${site.label}? Its selectors and rules are removed.`)) return;
                 void deleteSite(site.id)
                   .then(() => deleteSamples(site.id))
-                  .then(() => syncFeedVeils());
+                  .then(() => syncFeedSettings());
                 location.replace('#sites');
               }}
             >
@@ -902,7 +902,7 @@ function RestoreDialog(props: { site: Site; ownPages: SiteProfileEntry[]; onClos
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   const restore = (keep: boolean) => {
-    void saveSite(restoreSite(site, keep)).then(() => syncFeedVeils());
+    void saveSite(restoreSite(site, keep)).then(() => syncFeedSettings());
     onClose();
   };
   const n = ownPages.length;
@@ -1032,7 +1032,7 @@ function SiteList({ sites }: { sites: Site[] }) {
     try {
       const incoming = parseSitesJson(await f.text());
       await sitesItem.setValue(mergeSites(await getSites(), incoming));
-      await syncFeedVeils();
+      await syncFeedSettings();
       setError(undefined);
     } catch (e) {
       setError((e as Error).message);
