@@ -110,6 +110,10 @@ const RULES: { [K in Message]: Rule<K> } = {
     return { token: text(d.token, MAX.id, 'grab window request'), tabId };
   },
 
+  // Both only show the user something, and give nothing about their library away.
+  claimUpgradeNotice: () => undefined,
+  openUpgrades: () => undefined,
+
   runAction: ownPages(({ tabId: _, ...d }, from) => ({ ...d, ...tabOf(from) })),
   savePage: ownPages((d, from) => {
     const actionId = text(d.actionId, MAX.short, 'action');
@@ -122,6 +126,7 @@ const RULES: { [K in Message]: Rule<K> } = {
   setState: ownPages(),
   listItems: ownPages(),
   openDashboard: ownPages(),
+  runUpgrade: ownPages(),
   addSite: ownPages(),
   checkAi: ownPages(),
   enrich: ownPages(),
