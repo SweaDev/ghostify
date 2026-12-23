@@ -72,6 +72,7 @@ Imports go down the table; only the store looks back up, at the built-in actions
 | `src/ai/` | Providers, prompts, rule checks, the in-browser models (`browser/`) | `store` |
 | `src/sites/` | Sites, their pages and feeds: models, built-in sites, links, names, content script registration | `store` |
 | `src/look/` | How the button, labels, veil and glyphs are drawn, on pages and in Settings | **`store` only** |
+| `src/upgrades/` | One file per version whose data upgrade the user may run | `store` |
 | `src/store/` | The database, settings, preferences, backups, resets | defaults from `actions`, `sites`, `ai` |
 | `src/*.ts` | Messages (`messaging.ts`), shared helpers (`util.ts`), thumbnails, the offscreen page | |
 
@@ -84,6 +85,9 @@ Imports go down the table; only the store looks back up, at the built-in actions
 - Shared UI in `src/ui/`, entrypoints stay thin.
 - Tests in `tests/`, named `<module>.test.ts(x)`.
 - Backups, restore and factory reset cover everything: any new or changed setting, preference, `local:` storage key or database table must work with them. A setting or preference key goes in `SETTINGS_KEYS` (`src/store/backup.ts`), so settings backups, snapshots and the settings resets cover it; a visible setting (a look, what shows where and in what order, a name or glyph) is also a preference: add it to `Preferences`, `pickPreferences` and `applyPreferences` (`src/store/preferences.ts`), and a preference storage key to `PREFERENCE_KEYS`, so preferences backups and Reset preferences cover it; a new table is in snapshots and cleared by Settings + data unless it holds secrets or re-fetchable binaries (`SKIPPED`); restoring an older backup migrates its rows and settings; `src/store/reset.ts` clears it in the right scope. Extend `tests/backup.test.ts`, `tests/reset.test.ts` and `tests/preferences.test.ts` for it.
+- **Upgrades:** a change to stored data that can go wrong, takes long or can't be undone never runs by itself. It is one file in `src/upgrades/` named after its version (see `define.ts`), listed first in `index.ts`: `needed` only reads, and `run` takes a `before-upgrade` snapshot, changes everything in one transaction and calls `markDone` in it. Ghostify must work with the data from before it for good. The Upgrades box and the page notice follow from the list. Adding a table or an index is still a plain Dexie version.
+- **Post ids:** pages always send feedgrab's long ids; `src/store/id-format.ts` finds a post under its long or its older short id. Look posts from a page up through it (`withStoredId`, `storedKey`, `findItem`), never with `itemKey` alone.
+- Facts about the library itself (its id format, which upgrades ran) are rows in the `meta` table, so snapshots bring theirs. `local:upgradesNoticed` is neither backed up nor reset: the notice shows once for good.
 - Atomic actions are one file each in `src/actions/atomic/` (file name = id), with a test in `tests/actions/<id>.test.ts`; see `src/actions/atomic/README.md`.
 
 ## Build rules (specx)
