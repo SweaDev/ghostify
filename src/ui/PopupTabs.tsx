@@ -3,6 +3,7 @@ import { type ComponentType, type KeyboardEvent, useCallback, useRef, useState }
 import type { Glyph as GlyphValue } from '../store/glyph';
 import { Glyph } from './Glyph';
 import { useDismiss } from './layers';
+import { moveFocus } from './roving';
 import { shortLabel } from './short-label';
 
 export interface PopupTab<K extends string> {
@@ -40,24 +41,12 @@ export function PopupTabs<K extends string>(props: {
     props.onChange(key);
   };
   // Arrow keys move between the tabs (the More slot included); Home and End jump.
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const tabs = [...(root.current?.querySelectorAll<HTMLElement>('[data-slot]') ?? [])];
-    const i = tabs.indexOf(document.activeElement as HTMLElement);
-    if (i < 0) return;
-    const to =
-      e.key === 'ArrowRight'
-        ? (i + 1) % tabs.length
-        : e.key === 'ArrowLeft'
-          ? (i - 1 + tabs.length) % tabs.length
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? tabs.length - 1
-              : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    tabs[to]?.focus();
-  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) =>
+    moveFocus(
+      e,
+      [...(root.current?.querySelectorAll<HTMLElement>('[data-slot]') ?? [])],
+      ['ArrowLeft', 'ArrowRight'],
+    );
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: forwards arrow keys to its tabs
