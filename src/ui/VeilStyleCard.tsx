@@ -1,10 +1,9 @@
 import { RotateCcw } from 'lucide-react';
-import { type CSSProperties, useId, useState } from 'react';
+import { type CSSProperties, useId } from 'react';
 import { HIGHLIGHT_CSS, undoSide, veilFilter, veilVars } from '../sites/highlight';
-import type { Site } from '../sites/model';
 import type { ButtonStyle } from '../store/button-style';
 import type { LabelStyle } from '../store/label-style';
-import { type ButtonPlacement, feedVeilKey, type Settings } from '../store/settings';
+import type { ButtonPlacement } from '../store/settings';
 import {
   DEFAULT_VEIL_STYLE,
   VEIL_BORDERS,
@@ -21,7 +20,7 @@ import { Group, Range } from './ButtonStyleCard';
 import { BUTTON_CSS, glyphSvg, LABEL_CSS, labelVars, styleVars } from './button-look';
 import { ColorField } from './ColorField';
 import { btnQuiet, card, field } from './kit';
-import { OwnSwitch } from './SiteScope';
+import { OwnSwitch, type Scope, type ScopedValue } from './SiteScope';
 import { hasVeilLook, VEIL_PRESETS } from './veil-presets';
 
 const BORDER_NAMES: Record<VeilBorder, string> = {
@@ -171,32 +170,16 @@ function ModePicker(props: { value: VeilMode; onChange(mode: VeilMode): void }) 
  * sites, one site or one of its feeds.
  */
 export function VeilStyleCard(props: {
-  ui: Settings['ui'];
-  setUi(ui: Partial<Settings['ui']>): void;
-  site?: Site;
+  /** The setting on the picked site or feed. */
+  own: ScopedValue<VeilStyle>;
+  scope: Scope;
   /** The ghost button's look, labels and spot on the same scope, for the preview. */
   button: ButtonStyle;
   label: LabelStyle;
   placement: ButtonPlacement;
 }) {
-  const { ui, setUi, site } = props;
-  const ids = { border: useId(), shadow: useId(), feed: useId() };
-  const [picked, setPicked] = useState('');
-  const feeds = site?.profiles.flatMap((e) =>
-    e.profile.feeds.flatMap((f) => (f.name ? [{ name: f.name, path: e.profile.pathPattern }] : [])),
-  );
-  const feed = feeds?.find((f) => f.name === picked)?.name;
-  const all = feed ? 'feedVeilStyles' : 'siteVeilStyles';
-  const key = site && (feed ? feedVeilKey(site.id, feed) : site.id);
-  const override = key && ui[all][key];
-  const inherited = (site && feed && ui.siteVeilStyles[site.id]) || ui.veilStyle;
-  const value = override || inherited;
-  const setOverride = (s?: VeilStyle) => {
-    if (!key) return;
-    const { [key]: _, ...rest } = ui[all];
-    setUi({ [all]: s ? { ...rest, [key]: s } : rest });
-  };
-  const onChange = (s: VeilStyle) => (site ? setOverride(s) : setUi({ veilStyle: s }));
+  const { value, editable, set: onChange } = props.own;
+  const ids = { border: useId(), shadow: useId() };
   const set = (p: Partial<VeilStyle>) => onChange({ ...value, ...p });
   const isDefault = hasVeilLook(value, DEFAULT_VEIL_STYLE);
   return (
@@ -210,7 +193,7 @@ export function VeilStyleCard(props: {
             feed), with its undo button.
           </p>
         </div>
-        {!isDefault && (!site || override) && (
+        {!isDefault && editable && (
           <button
             type="button"
             className={btnQuiet}
@@ -221,40 +204,13 @@ export function VeilStyleCard(props: {
           </button>
         )}
       </div>
-      {site && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-          {!!feeds?.length && (
-            <span className="flex min-w-0 items-center gap-3 text-sm">
-              <label htmlFor={ids.feed} className="text-zinc-600 dark:text-zinc-300">
-                Feed
-              </label>
-              <select
-                id={ids.feed}
-                value={feed ?? ''}
-                onChange={(e) => setPicked(e.target.value)}
-                className={`${field} min-w-0`}
-              >
-                <option value="">All feeds of {site.label}</option>
-                {feeds.map((f) => (
-                  <option key={f.name} value={f.name}>
-                    {`${f.name} · ${f.path}`}
-                    {ui.feedVeilStyles[feedVeilKey(site.id, f.name)] ? ' (own veil)' : ''}
-                  </option>
-                ))}
-              </select>
-            </span>
-          )}
-          <OwnSwitch
-            site={site}
-            {...(feed && { feed })}
-            noun="veil"
-            on={!!override}
-            onChange={(on) => setOverride(on ? inherited : undefined)}
-          />
+      {props.scope.site && (
+        <div className="mt-3">
+          <OwnSwitch scope={props.scope} noun="veil" on={editable} onChange={props.own.setOwn} />
         </div>
       )}
       <fieldset
-        disabled={!!site && !override}
+        disabled={!editable}
         className="mt-4 flex min-w-0 flex-col gap-4 transition disabled:opacity-50"
       >
         <ModePicker value={value.mode} onChange={(mode) => set({ mode })} />
