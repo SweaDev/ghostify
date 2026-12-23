@@ -24,8 +24,7 @@ import { EMOJI_FONT } from './ghost-art';
 import { ART } from './glyph-art';
 import { type GlyphHit, type GlyphRow, loadGlyphNames, searchGlyphs } from './glyph-search';
 import { btn, btnQuiet, field } from './kit';
-import { useDialogFocus } from './useDialogFocus';
-import { useDismiss } from './useDismiss';
+import { useDismiss, useFocusIn } from './layers';
 
 /** A glyph's name: a drawn glyph's label, a character itself, or the ghost button's. */
 export const glyphName = (g: Glyph) =>
@@ -220,7 +219,7 @@ export function GlyphPicker(props: {
   const panel = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
-  useDialogFocus(panel, open);
+  useFocusIn(panel, open);
   /** A new glyph keeps the colors it can take. */
   const pick = (g: Glyph) => {
     if (g.kind === 'button' || value.kind === 'button') return props.onChange(g);
