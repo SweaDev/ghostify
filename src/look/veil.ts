@@ -5,7 +5,7 @@ import {
   type VeilShadow,
   type VeilStyle,
 } from '../store/veil-style';
-import { coloredGlyphSvg, svgUrl } from '../ui/ghost-art';
+import { coloredGlyphSvg, svgUrl } from './ghost-art';
 
 /** The white ghost that leads every veil label, so it's clear Ghostify drew it. */
 const LABEL_GLYPH = svgUrl(coloredGlyphSvg('#fff', '#7c5cff'));
