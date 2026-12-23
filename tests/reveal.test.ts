@@ -1,10 +1,10 @@
 import { isPicking, onPicking, setPicking, veil } from '@/src/feed/reveal';
-import { HIGHLIGHT_CSS, veilFilter, veilVars } from '@/src/sites/highlight';
+import { glyphSvg } from '@/src/look/button-look';
+import { HIGHLIGHT_CSS, veilFilter, veilVars } from '@/src/look/veil';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { art, BUTTON, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
-import { glyphSvg } from '@/src/ui/button-look';
 
 function setup() {
   document.body.innerHTML = '<article id="a">A post</article><article id="b">B post</article>';
