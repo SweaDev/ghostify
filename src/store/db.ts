@@ -22,7 +22,7 @@ export const ITEM_STATES: readonly BuiltinState[] = [
 export interface GhostItem {
   /** `${host}:${id}` */
   key: string;
-  /** feedgrab FeedItem.id (hash of the canonical permalink or text). */
+  /** feedgrab FeedItem.id (hash of the canonical permalink or text); short or long, see `id-format.ts`. */
   id: string;
   host: string;
   siteId: string;
@@ -190,6 +190,12 @@ export interface ThumbRow {
   at: number;
 }
 
+/** A fact about the library itself: its id format, and when an upgrade ran. */
+export interface MetaRow {
+  key: string;
+  value: unknown;
+}
+
 export const db = new Dexie('ghostify') as Dexie & {
   items: EntityTable<GhostItem, 'key'>;
   embeddings: EntityTable<Embedding, 'key'>;
@@ -202,6 +208,7 @@ export const db = new Dexie('ghostify') as Dexie & {
   contents: EntityTable<ContentRow, 'key'>;
   samples: EntityTable<SampleRow, 'key'>;
   thumbs: EntityTable<ThumbRow, 'key'>;
+  meta: EntityTable<MetaRow, 'key'>;
 };
 
 db.version(1).stores({
@@ -234,6 +241,7 @@ db.version(11)
         upgradeItem(i);
       }),
   );
+db.version(12).stores({ meta: 'key' });
 
 /**
  * One pre-v4 item in v4 terms (in place): hand-ghostified items behaved like Bookmark + Hide, snoozes
