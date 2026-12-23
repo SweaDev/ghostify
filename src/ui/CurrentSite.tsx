@@ -6,7 +6,7 @@ import type { Site } from '../sites/model';
 import { findSite } from '../sites/picker';
 import { siteOrigins } from '../sites/registration';
 import { bareHost } from '../util';
-import { useSites } from './SitesSettings';
+import { useSites } from './useSites';
 
 interface ActiveTab {
   id: number;
