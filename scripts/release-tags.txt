@@ -49,3 +49,4 @@ v8.0.0 627b6d46f5e4684c44a444f6bd457371a789dfc1 v8.0.0: built on feedgrab 0.14.2
 v9.0.0 cc4793b72e591f9b153ba25bf1e730599b9e3112 v9.0.0: three veils (Veil, Deep Veil, Media Veil) for all sites, one site or one feed, and a name for every feed
 v9.1.0 3ce5dcdc7155f3827e84cf2b919911889a23d1df v9.1.0: a feed can have its own ghost button position, look, labels and tray, as well as its own veil
 v9.1.1 969b1892fb488cea49645a6ac3a2f6a8012b4ba8 v9.1.1: fixes from an audit: Escape and focus in dialogs, Undo keeps thumbnails, pages in any charset, AI that stops when told, sanitized articles, dependency updates
+v9.1.2 f2e66b25801dc11335611da54b73728e8b1bca1e v9.1.2: tidier code with no change in behaviour: split modules, clear layers with a test, one rule per message, and a lighter popup
