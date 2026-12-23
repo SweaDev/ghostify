@@ -5,7 +5,8 @@ import { DEVTO_SITE } from '@/src/sites/defaults';
 import type { Site } from '@/src/sites/model';
 import { saveSite } from '@/src/sites/registry';
 import { db, type GhostItem } from '@/src/store/db';
-import { applyRekey, mergeItems, planRekey } from '@/src/store/rekey';
+import { mergeItems } from '@/src/store/move';
+import { applyRekey, planRekey } from '@/src/store/rekey';
 import { deleteSnapshot, listSnapshots } from '@/src/store/snapshots';
 import { RekeyBanner } from '@/src/ui/RekeyBanner';
 
