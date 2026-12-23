@@ -24,7 +24,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
 
 ## Phase 45: Veil modes and named feeds (v9.0.0)
 
-- [ ] T217: feedgrab 0.15.0
+- [x] T217: feedgrab 0.15.0
   Refs: specs/PLAN-v9.md L19
   Files: package.json, bun.lock
   Depends: feedgrab T89, released
