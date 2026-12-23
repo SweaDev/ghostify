@@ -195,6 +195,16 @@ export const veilFor = (s: Settings, siteId?: string, feedName?: string): VeilSt
   (siteId && s.ui.siteVeilStyles[siteId]) ||
   s.ui.veilStyle;
 
+/** The veils of a site's feeds that have their own, by feed name. */
+export const feedVeilsOf = (s: Settings, siteId: string): Record<string, VeilStyle> => {
+  const prefix = feedVeilKey(siteId, '');
+  return Object.fromEntries(
+    Object.entries(s.ui.feedVeilStyles)
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, style]) => [key.slice(prefix.length), style]),
+  );
+};
+
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
 
