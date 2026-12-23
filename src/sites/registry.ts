@@ -1,4 +1,5 @@
 import { storage } from 'wxt/utils/storage';
+import { serializer } from '../util';
 import { DEFAULT_SITES, LEGACY_DEVTO_INDICATOR } from './defaults';
 import { nameSite } from './feed-name';
 import { migrateLinks } from './links';
@@ -7,6 +8,8 @@ import { pageKey, type Site } from './model';
 export const sitesItem = storage.defineItem<Site[]>('local:sites', { fallback: DEFAULT_SITES });
 
 export const getSites = () => sitesItem.getValue();
+
+const write = serializer('sites');
 
 const BUILTIN_FEEDS = new Map(
   DEFAULT_SITES.flatMap((s) => s.profiles.flatMap((e) => e.profile.feeds)).map((f) => [f.id, f]),
@@ -61,30 +64,27 @@ function addShippedPages(site: Site): Site {
  * feeds that have no name. Other user edits (enabled, rules, names, removed or picked pages) are
  * kept.
  */
-export async function ensureDefaultSites(): Promise<void> {
-  const stored = await storage.getItem<Site[]>('local:sites');
-  const sites = (stored ?? [])
-    .map((s) => ({ ...s, profiles: s.profiles.map(migrateLinks) }))
-    .map(refreshBuiltin)
-    .map(nameSite);
-  const missing = DEFAULT_SITES.filter((d) => !sites.some((s) => s.id === d.id));
-  const next = [...sites, ...missing];
-  if (JSON.stringify(next) !== JSON.stringify(stored)) await sitesItem.setValue(next);
-}
+export const ensureDefaultSites = (): Promise<void> =>
+  write(async () => {
+    const stored = await storage.getItem<Site[]>('local:sites');
+    const sites = (stored ?? [])
+      .map((s) => ({ ...s, profiles: s.profiles.map(migrateLinks) }))
+      .map(refreshBuiltin)
+      .map(nameSite);
+    const missing = DEFAULT_SITES.filter((d) => !sites.some((s) => s.id === d.id));
+    const next = [...sites, ...missing];
+    if (JSON.stringify(next) !== JSON.stringify(stored)) await sitesItem.setValue(next);
+  });
 
-let writes: Promise<unknown> = Promise.resolve();
-/** Runs site writes one after another, each on the sites as the previous one left them. */
-function serial(write: (sites: Site[]) => Site[]): Promise<void> {
-  const run = writes.then(async () => sitesItem.setValue(write(await getSites())));
-  writes = run.catch(() => {});
-  return run;
-}
+/** Changes the sites, on the sites as the change before left them. */
+export const changeSites = (change: (sites: Site[]) => Site[]): Promise<void> =>
+  write(async () => sitesItem.setValue(change(await getSites())));
 
 export const saveSite = (site: Site): Promise<void> =>
-  serial((sites) => {
+  changeSites((sites) => {
     const i = sites.findIndex((s) => s.id === site.id);
     return i === -1 ? [...sites, site] : sites.with(i, site);
   });
 
 export const deleteSite = (id: string): Promise<void> =>
-  serial((sites) => sites.filter((s) => s.id !== id || s.builtin));
+  changeSites((sites) => sites.filter((s) => s.id !== id || s.builtin));
