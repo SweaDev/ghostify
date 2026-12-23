@@ -1,24 +1,10 @@
 import type { ActionServices } from '../actions/define';
 import { type ActionResult, runAction } from '../actions/run';
+import type { SavePageRequest } from '../messaging';
 import { actionById } from '../store/actions';
-import { type ContentRow, db, type GhostDraft } from '../store/db';
+import { type ContentRow, db } from '../store/db';
 import { itemKey } from '../store/items';
 import type { Settings } from '../store/settings';
-import type { Readable } from '../ui/reader';
-
-/** What the popup sends to run an action on the open page. */
-export interface SavePageRequest {
-  /** The page as an item (`extractItem` of feedgrab's description). */
-  draft: GhostDraft;
-  /** Keys a stored item of this page may have (feedgrab ids); the first stored one is used. */
-  keys: string[];
-  /** The top-level action to run on the page. */
-  actionId: string;
-  /** A snooze end picked in the popup; it replaces the action's snooze days. */
-  snoozeUntil?: number;
-  /** The page's readable article, read from the open tab ("Offline copy"). */
-  article?: Readable;
-}
 
 /**
  * Runs an action on the open page: on the item already stored under one of its keys (from a feed,
