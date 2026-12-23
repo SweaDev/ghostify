@@ -9,13 +9,13 @@ import { DEFAULT_TABS, type TabSettings, tabLabel } from '../store/tabs';
 import { ActionIcon, currentAction } from './ActionMenu';
 import { GhostIcon } from './GhostIcon';
 import { KIND_INFO } from './kinds';
+import { useDismiss } from './layers';
 import type { OpenPage } from './page-draft';
 import { SnoozeMenu, SnoozePanel, snoozeTime } from './SnoozeMenu';
 import { shortLabel } from './short-label';
 import { shortWhen } from './snooze';
 import type { useToast } from './Toast';
 import { useCurrentPage } from './useCurrentPage';
-import { useDismiss } from './useDismiss';
 import { useSettings } from './useSettings';
 import { useThumb } from './useThumb';
 
