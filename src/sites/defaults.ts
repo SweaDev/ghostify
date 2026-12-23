@@ -1,4 +1,5 @@
 import { CURRENT_PROFILE_VERSION, type FeedDescriptor, type SiteProfile } from 'feedgrab';
+import { nameSite } from './feed-name';
 import { pageKey, type Site } from './model';
 
 /** dev.to posts: the author link has a site-specific class feedgrab's heuristics can't know. */
@@ -88,7 +89,7 @@ const DEVTO_PROFILES: Site['profiles'] = [
 export const LEGACY_DEVTO_INDICATOR = 'body[data-user-status="logged-in"]';
 
 /** dev.to home feeds (Relevant, Latest, Top, and the logged-in tabs) for both views. */
-export const DEVTO_SITE: Site = {
+export const DEVTO_SITE: Site = nameSite({
   id: 'devto',
   hostname: 'dev.to',
   label: 'DEV Community',
@@ -98,6 +99,6 @@ export const DEVTO_SITE: Site = {
   profiles: DEVTO_PROFILES,
   rules: [],
   shippedPages: DEVTO_PROFILES.map(pageKey),
-};
+});
 
 export const DEFAULT_SITES: Site[] = [DEVTO_SITE];
