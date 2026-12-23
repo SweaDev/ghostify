@@ -10,7 +10,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: none
   Done: older styles get `veil`; an unknown mode falls back; a preset keeps the mode; tests pass.
 
-- [ ] T215: A feed can have its own veil style
+- [x] T215: A feed can have its own veil style
   Refs: specs/SPEC-v9.md L14-15; specs/PLAN-v9.md L13
   Files: src/store/settings.ts, tests/veil-style.test.ts, tests/backup.test.ts, tests/preferences.test.ts, tests/reset.test.ts, tests/appearance-settings.test.tsx
   Depends: T214
