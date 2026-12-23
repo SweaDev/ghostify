@@ -118,6 +118,27 @@ describe('AI SDK adapters', () => {
   });
 });
 
+it('a cancelled stream stops the model and takes no more text', async () => {
+  const listeners: ((e: HostEvent) => void)[] = [];
+  const sent: HostEnvelope[] = [];
+  const host = new BrowserHost(async () => ({
+    post: (m) => sent.push(m),
+    onEvent: (cb) => listeners.push(cb),
+    onClose: () => {},
+  }));
+  const { stream } = await browserLanguageModel(gen, host).doStream({ prompt: [] });
+  const reader = stream.getReader();
+  await reader.read();
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  const id = sent[0]?.id as string;
+  await reader.cancel();
+  await vi.waitFor(() => expect(sent[1]?.req).toEqual({ op: 'abort', target: id }));
+  for (const l of listeners) {
+    expect(() => l({ id, type: 'delta', text: 'late' })).not.toThrow();
+    l({ id, type: 'done', result: { text: 'late', outputTokens: 1, finish: 'stop' } });
+  }
+});
+
 describe('zero-shot rule checks', () => {
   const nli = specFor('Xenova/nli-deberta-v3-xsmall', 'decision', 'wasm');
   const req = {
