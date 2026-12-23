@@ -1,7 +1,3 @@
-import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
-import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
-import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
-import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import {
   BUTTON_CSS,
   glyphSvg,
@@ -9,7 +5,11 @@ import {
   labelBelow,
   labelVars,
   styleVars,
-} from '../ui/button-look';
+} from '../look/button-look';
+import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
+import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
+import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
 import { anchorHost, covered, toHost } from './anchor';
 import { type ButtonLook, buttonSpot } from './ghost-button';
 import { labelReveal } from './label-reveal';
