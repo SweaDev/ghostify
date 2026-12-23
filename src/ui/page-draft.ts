@@ -3,7 +3,7 @@ import { describePageItem } from 'feedgrab/page';
 import { extractItem } from '../feed/extract';
 import { detectView, type Site } from '../sites/model';
 import type { GhostDraft, PageRole, Readable } from '../store/db';
-import { itemKey } from '../store/items';
+import { itemKey } from '../store/keys';
 import { parseDocument, readable } from './reader';
 
 /** The open tab as the popup's page card keeps it. */
