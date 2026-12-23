@@ -1,3 +1,5 @@
+import type { Site } from './model';
+
 /**
  * The page part of a feed's name: the path pattern in lowercase, with every run of other
  * characters as one `-`. The root page is `home`; a pattern of wildcards only is `all`.
@@ -21,21 +23,32 @@ export function nextFeedName(pathPattern: string, taken: ReadonlySet<string>): s
 }
 
 /**
- * Names the feeds of a site's pages that have no name, in page order; the same path's logged-out
- * and logged-in views share its numbers, so a name is unique on the site.
+ * Names the feeds of a site's pages that have no name or one an earlier feed has, in page order;
+ * the same path's logged-out and logged-in views share its numbers, so names are unique on a site.
  */
 export function nameFeeds<
   F extends { name?: string },
   P extends { pathPattern: string; feeds: F[] },
 >(pages: P[]): P[] {
-  const taken = new Set(pages.flatMap((p) => p.feeds.flatMap((f) => f.name ?? [])));
+  const taken = new Set(pages.flatMap((p) => p.feeds.flatMap((f) => f.name?.trim() || [])));
+  const used = new Set<string>();
   return pages.map((p) => ({
     ...p,
     feeds: p.feeds.map((f) => {
-      if (f.name) return f;
-      const name = nextFeedName(p.pathPattern, taken);
+      const own = f.name?.trim();
+      const name = own && !used.has(own) ? own : nextFeedName(p.pathPattern, taken);
       taken.add(name);
+      used.add(name);
       return { ...f, name };
     }),
   }));
+}
+
+/** The site with every feed named (see `nameFeeds`). */
+export function nameSite(site: Site): Site {
+  const pages = nameFeeds(site.profiles.map((e) => e.profile));
+  return {
+    ...site,
+    profiles: site.profiles.map((e, i) => ({ ...e, profile: pages[i] ?? e.profile })),
+  };
 }
