@@ -160,7 +160,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T248
   Done: posts with and without a link, marks, AI data, thumbnails and job links; a failure changes nothing; running it twice changes nothing more; open pages keep hiding; tests pass.
 
-- [ ] T250: Backups fit either id format
+- [x] T250: Backups fit either id format
   Refs: specs/SPEC-v10.md L38; specs/PLAN-v10.md L66
   Files: src/store/backup.ts, src/store/snapshots.ts, tests/backup.test.ts, tests/reset.test.ts
   Depends: T249
