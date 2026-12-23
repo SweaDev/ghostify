@@ -18,7 +18,8 @@ export interface RuntimeApi {
   act(draft: GhostDraft, actionId: string): Promise<ActionResult>;
   /** Undoes the last action on an item; false when it is too late. */
   undoAction(key: string): Promise<boolean>;
-  unghost(key: string): Promise<void>;
+  /** Returns the key to undo it with. */
+  unghost(key: string): Promise<string>;
   autoGhostify(draft: GhostDraft): Promise<GhostItem | null>;
   /** Feeds that need a fresh selector-check sample (optional: tests may omit it). */
   samplesNeeded?(siteId: string, feedIds: string[], url: string): Promise<string[]>;
