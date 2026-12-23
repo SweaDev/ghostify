@@ -6,7 +6,7 @@ import { findSite } from '../sites/picker';
 import { db, type GhostItem } from '../store/db';
 import { type OpenPage, readOpenPage, type TabInfo, tabPage } from './page-draft';
 import { MAX_PAGE_BYTES } from './reader';
-import { useSites } from './SitesSettings';
+import { useSites } from './useSites';
 
 /** Serializes the open tab's DOM (runs in the page), or null when it is too large. */
 function serialize(max: number): string | null {
