@@ -81,10 +81,36 @@ export function requestAccess(url: string): Promise<boolean> {
 export const MAX_PAGE_BYTES = 5 * 1024 * 1024;
 export const PAGE_TIMEOUT = 20_000;
 
-/** The body as text, failing once it passes `max` bytes (so a huge page never fills memory). */
-async function readCapped(res: Response, max: number): Promise<string> {
+const BOMS: [bytes: number[], charset: string][] = [
+  [[0xef, 0xbb, 0xbf], 'utf-8'],
+  [[0xfe, 0xff], 'utf-16be'],
+  [[0xff, 0xfe], 'utf-16le'],
+];
+const META_CHARSET = /<meta[^>]+?charset\s*=\s*["']?\s*([\w-]+)/i;
+
+/**
+ * A page's text in its own charset, as browsers find it: a byte order mark, the `Content-Type`
+ * header, then a `<meta>` in its first 1024 bytes; UTF-8 when none names one that is known.
+ */
+export function decodePage(bytes: Uint8Array, contentType: string): string {
+  const bom = BOMS.find(([mark]) => mark.every((b, i) => bytes[i] === b))?.[1];
+  const header = /charset\s*=\s*"?\s*([\w-]+)/i.exec(contentType)?.[1];
+  const start = () => new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+  for (const charset of [bom, header, META_CHARSET.exec(start())?.[1]]) {
+    if (!charset) continue;
+    try {
+      return new TextDecoder(charset).decode(bytes);
+    } catch {
+      // An unknown name: try the next one.
+    }
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/** The body, failing once it passes `max` bytes (so a huge page never fills memory). */
+async function readCapped(res: Response, max: number): Promise<Uint8Array> {
   if (Number(res.headers.get('content-length')) > max) throw new Error('The page is too large');
-  if (!res.body) return '';
+  if (!res.body) return new Uint8Array();
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -104,7 +130,7 @@ async function readCapped(res: Response, max: number): Promise<string> {
     all.set(c, at);
     at += c.byteLength;
   }
-  return new TextDecoder().decode(all);
+  return all;
 }
 
 /**
@@ -128,7 +154,8 @@ export async function grabContent(
   const type = res.headers.get('content-type') ?? '';
   if (type && !/^text\/|xhtml/i.test(type))
     throw new Error(`Not a web page (${type.split(';')[0]})`);
-  const { article, page } = parsePage(await readCapped(res, MAX_PAGE_BYTES), res.url || url);
+  const html = decodePage(await readCapped(res, MAX_PAGE_BYTES), type);
+  const { article, page } = parsePage(html, res.url || url);
   return db.transaction('rw', db.contents, db.items, async () => {
     const item = await db.items.get(key);
     const facts = item ? pageFacts(item, page) : {};
