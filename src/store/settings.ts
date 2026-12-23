@@ -79,10 +79,12 @@ export interface Settings {
     labelStyle: LabelStyle;
     /** Per-site label styles (by site id) that replace `labelStyle` on that site. */
     siteLabelStyles: Record<string, LabelStyle>;
-    /** How the Show hidden veil looks. */
+    /** What the veil over Blurred posts hides, and how it looks. */
     veilStyle: VeilStyle;
     /** Per-site veil styles (by site id) that replace `veilStyle` on that site. */
     siteVeilStyles: Record<string, VeilStyle>;
+    /** Per-feed veil styles (by `feedVeilKey`) that replace the site's on that feed. */
+    feedVeilStyles: Record<string, VeilStyle>;
     sort: Sort;
     /** Ghostify page search uses semantic (AI) search. */
     semantic: boolean;
@@ -118,6 +120,7 @@ export const DEFAULT_SETTINGS: Settings = {
     siteLabelStyles: {},
     veilStyle: DEFAULT_VEIL_STYLE,
     siteVeilStyles: {},
+    feedVeilStyles: {},
     sort: { by: 'date', order: 'desc', seed: 0 },
     semantic: false,
   },
@@ -157,6 +160,9 @@ export function withDefaults(s: Partial<Settings>): Settings {
       siteVeilStyles: Object.fromEntries(
         Object.entries(s.ui?.siteVeilStyles ?? {}).map(([id, v]) => [id, normalizeVeil(v)]),
       ),
+      feedVeilStyles: Object.fromEntries(
+        Object.entries(s.ui?.feedVeilStyles ?? {}).map(([key, v]) => [key, normalizeVeil(v)]),
+      ),
       sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
     },
     actions: normalizeActions(s.actions),
@@ -177,9 +183,14 @@ export const styleFor = (s: Settings, siteId?: string): ButtonStyle =>
 export const labelFor = (s: Settings, siteId?: string): LabelStyle =>
   (siteId && s.ui.siteLabelStyles[siteId]) || s.ui.labelStyle;
 
-/** The Show hidden veil style on a site: its override, else the global one. */
-export const veilFor = (s: Settings, siteId?: string): VeilStyle =>
-  (siteId && s.ui.siteVeilStyles[siteId]) || s.ui.veilStyle;
+/** A feed's key in `feedVeilStyles`: feed ids are unique only on their site. */
+export const feedVeilKey = (siteId: string, feedId: string) => `${siteId}|${feedId}`;
+
+/** The veil on a feed: its own, else its site's, else the one for all sites. */
+export const veilFor = (s: Settings, siteId?: string, feedId?: string): VeilStyle =>
+  (siteId && feedId && s.ui.feedVeilStyles[feedVeilKey(siteId, feedId)]) ||
+  (siteId && s.ui.siteVeilStyles[siteId]) ||
+  s.ui.veilStyle;
 
 /** A prompt, or its default when the stored one is blank. */
 export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || DEFAULT_PROMPTS[k];
