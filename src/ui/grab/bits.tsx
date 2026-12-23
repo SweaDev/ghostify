@@ -97,6 +97,33 @@ export function SelectorInput(props: {
   );
 }
 
+/** A feed's name, saved on Enter or blur; emptied, the feed is named after its page again. */
+export function NameInput(props: { value: string; onApply(name: string): void }) {
+  const [value, setValue] = useState(props.value);
+  useEffect(() => setValue(props.value), [props.value]);
+  const apply = () => {
+    if (value.trim() === props.value) return;
+    props.onApply(value);
+    // Emptying an automatic name changes nothing in the session, so it wouldn't come back.
+    if (!value.trim()) setValue(props.value);
+  };
+  return (
+    <label className="flex items-center gap-2 text-xs">
+      <span className="text-zinc-500 dark:text-zinc-400">Name</span>
+      <input
+        value={value}
+        maxLength={60}
+        spellCheck={false}
+        title="Empty it to name the feed after its page"
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={apply}
+        onKeyDown={(e) => e.key === 'Enter' && apply()}
+        className={`${field} min-w-0 flex-1 text-xs`}
+      />
+    </label>
+  );
+}
+
 /** "8 of 8" with a muted look when not all items have it. */
 export function Coverage({ share, total }: { share: number; total: number }) {
   const n = Math.round(share * total);
