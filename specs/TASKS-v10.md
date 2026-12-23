@@ -60,7 +60,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: Escape in an enlarged image leaves the viewer open; Tab stays in a dialog; tests pass.
 
-- [ ] T234: Undo and simultaneous changes lose nothing
+- [x] T234: Undo and simultaneous changes lose nothing
   Refs: specs/SPEC-v10.md L22; specs/PLAN-v10.md L36-38
   Files: src/util.ts, src/store/settings.ts, src/store/items.ts, src/sites/registry.ts, src/sites/feed-settings.ts, src/ui/useSettings.ts, tests/items.test.ts, tests/sites.test.ts
   Depends: none
