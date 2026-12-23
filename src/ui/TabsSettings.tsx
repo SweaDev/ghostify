@@ -20,7 +20,7 @@ import {
 } from '../store/tabs';
 import { Glyph } from './Glyph';
 import { GlyphPicker } from './GlyphPicker';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 import { btn, btnDanger, card, field } from './kit';
 import { OrderList } from './OrderList';
 import { shortLabel } from './short-label';
