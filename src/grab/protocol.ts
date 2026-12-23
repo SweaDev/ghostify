@@ -24,6 +24,8 @@ export interface DockPrefs {
 /** One proposed or accepted feed of the page. */
 export interface GrabFeed {
   id: string;
+  /** Automatic (after the page) unless the user gave it one. */
+  name: string;
   accepted: boolean;
   container: Selector;
   item: Selector;
@@ -133,6 +135,8 @@ export type GrabCommand =
   | { type: 'toggle'; id: string }
   | { type: 'show'; id: string }
   | { type: 'inspect' }
+  /** A blank name gives the feed its automatic one back. */
+  | { type: 'rename'; id: string; name: string }
   | { type: 'setSelectors'; id: string; container: Selector; item: Selector }
   | { type: 'addRule'; id: string; list: 'exclude' | 'include'; selector: Selector }
   | { type: 'addCriteria'; id: string; criteria: string }
