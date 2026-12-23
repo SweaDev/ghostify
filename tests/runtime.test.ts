@@ -1,8 +1,9 @@
 import { permalinkId } from 'feedgrab';
 import type { RuntimeApi } from '@/src/feed/api';
 import { buttonInset, buttonSpot } from '@/src/feed/ghost-button';
-import { setPicking } from '@/src/feed/reveal';
-import { STRUCTURE_CHECK_MS, startFeedRuntime } from '@/src/feed/runtime';
+import { setPicking } from '@/src/feed/picking';
+import { startFeedRuntime } from '@/src/feed/runtime';
+import { STRUCTURE_CHECK_MS } from '@/src/feed/structure-watch';
 import { glyphSvg } from '@/src/look/button-look';
 import { DEVTO_SITE } from '@/src/sites/defaults';
 import { DEFAULT_ACTIONS, trayFor } from '@/src/store/actions';
