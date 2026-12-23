@@ -178,7 +178,9 @@ describe('veil style card', () => {
       expect(ui.siteVeilStyles).toEqual({ devto: site });
     });
     expect(screen.getByRole('option', { name: 'home-feed-1 · / (own veil)' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: `${label} (own veil and feed veils)` })).toBeTruthy();
+    expect(
+      screen.getByRole('option', { name: `${label} (own veil and feed settings)` }),
+    ).toBeTruthy();
     fireEvent.change(feed, { target: { value: 'latest-feed-1' } });
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Veil' }).checked).toBe(true);
 
