@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { veilVars } from '@/src/look/veil';
 import { DEVTO_SITE } from '@/src/sites/defaults';
-import { veilVars } from '@/src/sites/highlight';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
