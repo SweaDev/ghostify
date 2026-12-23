@@ -160,24 +160,35 @@ export function browserLanguageModel(spec: Spec, host: BrowserHost = defaultHost
       };
     },
     async doStream(o) {
+      // A reader that cancels stops the model; nothing may be enqueued after that.
+      const cancelled = new AbortController();
+      const signal = o.abortSignal
+        ? AbortSignal.any([o.abortSignal, cancelled.signal])
+        : cancelled.signal;
       const stream = new ReadableStream<LanguageModelV4StreamPart>({
         start(c) {
-          c.enqueue({ type: 'stream-start', warnings: [] });
-          c.enqueue({ type: 'text-start', id: 't' });
+          const put = (part: LanguageModelV4StreamPart) => {
+            if (!cancelled.signal.aborted) c.enqueue(part);
+          };
+          put({ type: 'stream-start', warnings: [] });
+          put({ type: 'text-start', id: 't' });
           host
             .call<GenerateResult>(request(o), {
-              signal: o.abortSignal,
-              onDelta: (delta) => c.enqueue({ type: 'text-delta', id: 't', delta }),
+              signal,
+              onDelta: (delta) => put({ type: 'text-delta', id: 't', delta }),
             })
             .then(
               (r) => {
-                c.enqueue({ type: 'text-end', id: 't' });
-                c.enqueue({ type: 'finish', finishReason: finish(r), usage: usage(r) });
+                put({ type: 'text-end', id: 't' });
+                put({ type: 'finish', finishReason: finish(r), usage: usage(r) });
               },
-              (error) => c.enqueue({ type: 'error', error }),
+              (error) => put({ type: 'error', error }),
             )
-            .finally(() => c.close());
+            .finally(() => {
+              if (!cancelled.signal.aborted) c.close();
+            });
         },
+        cancel: () => cancelled.abort(),
       });
       return { stream };
     },
