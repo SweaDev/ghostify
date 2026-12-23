@@ -15,6 +15,7 @@ import {
   watchHiddenView,
 } from '../store/show-hidden';
 import { useDismiss } from './layers';
+import { moveFocus } from './roving';
 
 /** Each view's name, icon and what it does. */
 export const HIDDEN_VIEW_INFO: Record<
@@ -66,25 +67,13 @@ export function HiddenViewMenu() {
     trigger()?.focus();
   };
   // Arrow keys move between the views; Home and End jump.
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const items = [
-      ...(root.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
-    ];
-    const i = items.indexOf(document.activeElement as HTMLElement);
-    const to =
-      e.key === 'ArrowDown'
-        ? (i + 1) % items.length
-        : e.key === 'ArrowUp'
-          ? (i - 1 + items.length) % items.length
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? items.length - 1
-              : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    items[to]?.focus();
-  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) =>
+    moveFocus(
+      e,
+      [...(root.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])],
+      ['ArrowUp', 'ArrowDown'],
+      true,
+    );
 
   return (
     <div ref={root} className="relative">
