@@ -134,7 +134,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T239
   Done: a message without a rule is refused, and the types ask for one; tests pass.
 
-- [ ] T246: One helper per job
+- [x] T246: One helper per job
   Refs: specs/SPEC-v10.md L32; specs/PLAN-v10.md L45-55
   Files: src/ui, src/store/items.ts, src/ai, src/background/jobs.ts
   Depends: T240-T242
