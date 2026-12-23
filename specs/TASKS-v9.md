@@ -16,7 +16,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T214
   Done: feed, then site, then all; backups, preferences and resets cover it; an older backup restores without it; tests pass.
 
-- [ ] T216: Feed names from pages
+- [x] T216: Feed names from pages
   Refs: specs/SPEC-v9.md L19; specs/PLAN-v9.md L14
   Files: src/sites/feed-name.ts, tests/feed-name.test.ts
   Depends: none
