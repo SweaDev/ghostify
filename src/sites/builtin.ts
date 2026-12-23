@@ -1,5 +1,6 @@
 import type { Selector } from 'feedgrab';
 import { DEFAULT_SITES } from './defaults';
+import { nameSite } from './feed-name';
 import { samePostLink } from './links';
 import { pageKey, type Site, type SiteProfileEntry } from './model';
 import { sameStructure } from './structure';
@@ -49,19 +50,27 @@ export function isPageCustomized(e: SiteProfileEntry, shipped: SiteProfileEntry)
   );
 }
 
-const copy = (e: SiteProfileEntry): SiteProfileEntry => structuredClone(e);
+/** A copy of a shipped page whose feeds keep the names they have on the site's `page`. */
+function copy(shipped: SiteProfileEntry, page?: SiteProfileEntry): SiteProfileEntry {
+  const e = structuredClone(shipped);
+  const feeds = e.profile.feeds.map((f, i) => {
+    const name = page?.profile.feeds[i]?.name;
+    return name ? { ...f, name } : f;
+  });
+  return { ...e, profile: { ...e.profile, feeds } };
+}
 
-/** Restores page `index` to its shipped version; other pages with its key are dropped. */
+/** Restores page `index` to its shipped version, but for its feeds' names; other pages with its key are dropped. */
 export function restorePage(site: Site, index: number): Site {
   const shipped = shippedPages(site)[index];
   if (!shipped) return site;
   const key = pageKey(shipped);
-  return {
+  return nameSite({
     ...site,
     profiles: site.profiles.flatMap((e, i) =>
-      i === index ? [copy(shipped)] : pageKey(e) === key ? [] : [e],
+      i === index ? [copy(shipped, e)] : pageKey(e) === key ? [] : [e],
     ),
-  };
+  });
 }
 
 export interface BuiltinStatus {
@@ -94,21 +103,21 @@ export function builtinStatus(site: Site): BuiltinStatus | undefined {
 
 /**
  * Restores a built-in site's pages and login indicator to the shipped ones. The on/off switch
- * and rules are kept; pages the user added are kept (after the shipped ones) or removed.
+ * rules and feed names are kept; pages the user added are kept (after the shipped ones) or removed.
  */
 export function restoreSite(site: Site, keepOwnPages: boolean): Site {
   const d = shippedSite(site);
   if (!d) return site;
-  const shipped = d.profiles.map(copy);
-  const keys = new Set(shipped.map(pageKey));
   const links = shippedPages(site);
+  const shipped = d.profiles.map((p) => copy(p, site.profiles[links.indexOf(p)]));
+  const keys = new Set(shipped.map(pageKey));
   const own = keepOwnPages
     ? site.profiles.filter((e, i) => !links[i] && !keys.has(pageKey(e)))
     : [];
-  return {
+  return nameSite({
     ...site,
     loginIndicator: d.loginIndicator && { ...d.loginIndicator },
     profiles: [...shipped, ...own],
     shippedPages: [...keys],
-  };
+  });
 }
