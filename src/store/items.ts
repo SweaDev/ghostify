@@ -1,4 +1,5 @@
 import { Dexie } from 'dexie';
+
 import type { ContentKind } from 'feedgrab';
 import {
   type BuiltinState,
@@ -11,6 +12,8 @@ import {
   type ItemState,
   type ThumbRow,
 } from './db';
+import { itemsOf } from './id-format';
+import { itemKey } from './keys';
 
 export interface ListQuery {
   state?: ItemState;
@@ -21,8 +24,6 @@ export interface ListQuery {
   kind?: ContentKind;
   limit?: number;
 }
-
-export const itemKey = (host: string, id: string) => `${host}:${id}`;
 
 /** Stores a ghost item; ghostifying a known item returns it unchanged. */
 export async function ghostify(draft: GhostDraft, now = Date.now()): Promise<GhostItem> {
@@ -205,7 +206,7 @@ export async function feedState(
   pins: Record<string, string>;
   states: Record<string, ItemState>;
 }> {
-  const found = await db.items.bulkGet(ids.map((id) => itemKey(host, id)));
+  const found = await itemsOf(host, ids);
   const hidden: string[] = [];
   const pins: Record<string, string> = {};
   const states: Record<string, ItemState> = {};
