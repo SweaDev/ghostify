@@ -1,3 +1,4 @@
+import { DEFAULT_SITES } from '@/src/sites/defaults';
 import { nameFeeds, nextFeedName, pageSlug } from '@/src/sites/feed-name';
 
 describe('feed names', () => {
@@ -33,5 +34,27 @@ describe('feed names', () => {
       ['home-feed-3', 'home-feed-2', 'home-feed-4'],
     ]);
     expect(nameFeeds(named)).toEqual(named);
+  });
+
+  it('give a feed whose name is taken or blank the next automatic one', () => {
+    const named = nameFeeds([
+      { pathPattern: '/', feeds: [{ name: 'Main' }, { name: ' ' }] },
+      { pathPattern: '/top/*', feeds: [{ name: 'Main' }, { name: ' Side ' }] },
+    ]);
+    expect(named.map((p) => p.feeds.map((f) => f.name))).toEqual([
+      ['Main', 'home-feed-1'],
+      ['top-feed-1', 'Side'],
+    ]);
+  });
+
+  it('are shipped with the built-in sites, one per page and feed', () => {
+    const names = DEFAULT_SITES.flatMap((s) =>
+      s.profiles.map((e) => [e.view, e.profile.pathPattern, ...e.profile.feeds.map((f) => f.name)]),
+    );
+    expect(names).toContainEqual(['loggedOut', '/', 'home-feed-1', 'home-feed-2']);
+    expect(names).toContainEqual(['loggedIn', '/', 'home-feed-3']);
+    expect(names).toContainEqual(['loggedIn', '/following/latest', 'following-latest-feed-1']);
+    const all = names.flatMap((n) => n.slice(2));
+    expect(new Set(all).size).toBe(all.length);
   });
 });
