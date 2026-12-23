@@ -84,6 +84,24 @@ describe('systemOneTarget', () => {
     expect(await systemOneTarget(ollama('tev1'), on, {}, caps({}))).toBeDefined();
   });
 
+  it('asks an Ollama that was down again, instead of remembering a guess', async () => {
+    const ref = { provider: 'ollama' as const, model: 'd1-omni' };
+    const s = {
+      ...DEFAULT_SETTINGS,
+      ai: { ...DEFAULT_SETTINGS.ai, ollamaBaseUrl: 'http://o.test' },
+    };
+    const f = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('down'))
+      .mockImplementation(async () => Response.json({ capabilities: ['decision'] }));
+    expect(await systemOneTarget(ref, s, {})).toBeUndefined();
+    expect(await systemOneTarget(ref, s, {})).toMatchObject({ model: 'd1-omni' });
+    // An answer is remembered.
+    await systemOneTarget(ref, s, {});
+    expect(f).toHaveBeenCalledTimes(2);
+    f.mockRestore();
+  });
+
   it('sends OpenRouter decision models (Jev) to its System One API with the key', async () => {
     const jev = { provider: 'openrouter' as const, model: 'typesafe/jev-1.14' };
     expect(await systemOneTarget(jev, on, { openrouter: 'k' })).toEqual({
