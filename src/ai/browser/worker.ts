@@ -56,9 +56,24 @@ function load(spec: Spec, onProgress?: (loaded: number, total: number) => void):
 }
 
 async function generate(id: string, req: Extract<HostRequest, { op: 'generate' }>) {
-  const pipe = await load(req.spec);
+  // Set before the model loads, so a stop that comes meanwhile isn't lost.
   const stop = new InterruptableStoppingCriteria();
   stops.set(id, stop);
+  try {
+    const pipe = await load(req.spec);
+    if (stop.interrupted) return { text: '', outputTokens: 0, finish: 'interrupted' };
+    return await reply(id, req, pipe, stop);
+  } finally {
+    stops.delete(id);
+  }
+}
+
+async function reply(
+  id: string,
+  req: Extract<HostRequest, { op: 'generate' }>,
+  pipe: Pipe,
+  stop: InterruptableStoppingCriteria,
+) {
   let tokens = 0;
   const streamer = new TextStreamer(pipe.tokenizer, {
     skip_prompt: true,
@@ -74,31 +89,23 @@ async function generate(id: string, req: Extract<HostRequest, { op: 'generate' }
       ? (req.messages satisfies ChatMessage[])
       : `${pipe.tokenizer.apply_chat_template(req.messages, { tokenize: false, add_generation_prompt: true })}${req.prefix}`;
   if (req.prefix) post({ id, type: 'delta', text: req.prefix });
-  try {
-    const out = await pipe(input, {
-      max_new_tokens: req.maxNewTokens,
-      do_sample: (req.temperature ?? 0) > 0,
-      temperature: req.temperature || undefined,
-      // Tiny models loop without it.
-      repetition_penalty: 1.15,
-      add_special_tokens: false,
-      return_full_text: false,
-      streamer,
-      stopping_criteria: stop,
-    });
-    const msgs = out?.[0]?.generated_text;
-    const text = Array.isArray(msgs)
-      ? String(msgs.at(-1)?.content ?? '')
-      : `${req.prefix ?? ''}${msgs ?? ''}`;
-    const finish = stop.interrupted
-      ? 'interrupted'
-      : tokens >= req.maxNewTokens
-        ? 'length'
-        : 'stop';
-    return { text: text.trim(), outputTokens: tokens, finish };
-  } finally {
-    stops.delete(id);
-  }
+  const out = await pipe(input, {
+    max_new_tokens: req.maxNewTokens,
+    do_sample: (req.temperature ?? 0) > 0,
+    temperature: req.temperature || undefined,
+    // Tiny models loop without it.
+    repetition_penalty: 1.15,
+    add_special_tokens: false,
+    return_full_text: false,
+    streamer,
+    stopping_criteria: stop,
+  });
+  const msgs = out?.[0]?.generated_text;
+  const text = Array.isArray(msgs)
+    ? String(msgs.at(-1)?.content ?? '')
+    : `${req.prefix ?? ''}${msgs ?? ''}`;
+  const finish = stop.interrupted ? 'interrupted' : tokens >= req.maxNewTokens ? 'length' : 'stop';
+  return { text: text.trim(), outputTokens: tokens, finish };
 }
 
 async function handle(id: string, req: HostRequest): Promise<unknown> {
