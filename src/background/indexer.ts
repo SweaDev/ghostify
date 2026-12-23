@@ -4,8 +4,8 @@ import { modelTag } from '../ai/embed';
 import { db } from '../store/db';
 import { indexStatus, missingKeys } from '../store/index-status';
 import { getSettings, watchSettings } from '../store/settings';
-import { JobStopped } from './ai-queue';
-import { embedKey, whenIdle } from './jobs';
+import { JobStopped, whenIdle } from './ai-queue';
+import { embedKey } from './jobs';
 
 export const INDEX_ALARM = 'index-backfill';
 
