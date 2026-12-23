@@ -6,6 +6,7 @@ import { enrichItem, itemText } from '../ai/enrich';
 import { embeddingModel, languageModel } from '../ai/models';
 import type { SearchResult } from '../messaging';
 import { type ContentRow, db, type GhostItem, type QaEntry } from '../store/db';
+import { currentKey } from '../store/id-format';
 import { getItem, type ListQuery, listItems, updateItem } from '../store/items';
 import { getKeys } from '../store/secrets';
 import { getSettings, prompt, type Settings } from '../store/settings';
@@ -35,13 +36,13 @@ export async function enrich(key: string, force = false): Promise<void> {
     },
     async ({ signal, update }) => {
       const [s, keys] = await env();
-      const it = await getItem(key);
+      const it = await getItem(await currentKey(key));
       if (!s.ai.enabled || !it) return;
       const r = await enrichItem(it, languageModel(s.ai.general, s, keys), {
         system: prompt(s, 'enrich'),
         signal,
       });
-      await updateItem(key, r);
+      await updateItem(it.key, r);
       update({ output: `${r.summary}\n${r.tags.map((t) => `#${t}`).join(' ')}` });
     },
   );
@@ -54,7 +55,7 @@ export async function embedKey(key: string): Promise<void> {
     { kind: 'embed', label: item.title, itemKey: key, model: modelTag(settings.ai.embedding) },
     async ({ signal, update }) => {
       const [s, keys] = await env();
-      const it = await getItem(key);
+      const it = await getItem(await currentKey(key));
       if (!s.ai.enabled || !it) return;
       const ref = s.ai.embedding;
       const e = await embedItem(it, embeddingModel(ref, s, keys), modelTag(ref), signal);
@@ -142,11 +143,12 @@ export async function forget(key: string, qaId: string): Promise<void> {
 }
 
 /** Streams a digest of the item's content into `contents.digest`. */
-export async function digest(key: string): Promise<void> {
+export async function digest(asked: string): Promise<void> {
   const settings = await getSettings();
   if (!settings.ai.enabled) throw new Error('Turn on AI in Settings → AI');
-  const src = await sourceText(key, maxContent(settings));
+  const src = await sourceText(asked, maxContent(settings));
   if (!src) return;
+  let { key } = src.item;
   if (!(await isReady(settings, 'general'))) {
     const c = (await db.contents.get(key)) ?? emptyContent(src.item);
     await db.contents.put({ ...c, digestError: notDownloaded('general').message });
@@ -170,6 +172,7 @@ export async function digest(key: string): Promise<void> {
     },
     async ({ signal, update }) => {
       try {
+        key = await currentKey(key);
         const [s, keys] = await env();
         const cur = await sourceText(key, maxContent(s));
         if (!cur) return;
@@ -202,11 +205,12 @@ const patchQa = (key: string, id: string, patch: Partial<QaEntry>) =>
     });
 
 /** Adds a question to the item's thread and streams the answer into it. Returns the entry id. */
-export async function ask(key: string, question: string): Promise<string> {
+export async function ask(asked: string, question: string): Promise<string> {
   const settings = await getSettings();
   if (!settings.ai.enabled) throw new Error('Turn on AI in Settings → AI');
-  const src = await sourceText(key, maxContent(settings));
+  const src = await sourceText(asked, maxContent(settings));
   if (!src) throw new Error('Unknown item');
+  let { key } = src.item;
   const ready = await isReady(settings, 'general');
   const entry: QaEntry = {
     id: crypto.randomUUID(),
@@ -232,6 +236,7 @@ export async function ask(key: string, question: string): Promise<string> {
       high: true,
     },
     async ({ signal, update }) => {
+      key = await currentKey(key);
       await patchQa(key, entry.id, { error: undefined });
       try {
         const [s, keys] = await env();
