@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.1.1] - 2026-12-23
+### Changed
+- A typed AI model id is saved when you leave the field or press Enter, not on every key.
+- Dependency updates.
+### Fixed
+- Escape in an enlarged image closes only the image, and in a menu only the menu. Tab stays inside an open dialog.
+- Undo of Unghostify brings back the post's saved thumbnail.
+- **Load full content** reads pages that aren't in UTF-8 without garbling them.
+- Two settings or sites changed at almost the same moment are both kept, also from two pages.
+- Stopping an AI job works while the in-browser AI starts or a model loads, and for **Test**.
+- An Ollama decision model isn't treated as a chat model for 10 minutes after Ollama was unreachable.
+- Damaged stored settings fall back to their defaults instead of breaking a page.
+### Security
+- Articles are sanitized whenever they are shown, also from a restored backup file.
+- The page that runs in-browser models answers only Ghostify's background.
+- Ghostify's pages can't post forms.
+- Only the release job that publishes can write to the repository, and it runs no other code.
+
 ## [9.1.0] - 2026-12-23
 ### Added
 - A feed can have its own ghost button position, look and labels (Settings → Appearance) and its own long-press tray (Settings → Actions), as well as its own veil. Without them it uses its site's.
@@ -507,7 +525,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.1...HEAD
+[9.1.1]: https://github.com/SweaDev/ghostify/compare/v9.1.0...v9.1.1
 [9.1.0]: https://github.com/SweaDev/ghostify/compare/v9.0.0...v9.1.0
 [9.0.0]: https://github.com/SweaDev/ghostify/compare/v8.0.0...v9.0.0
 [8.0.0]: https://github.com/SweaDev/ghostify/compare/v7.4.1...v8.0.0
