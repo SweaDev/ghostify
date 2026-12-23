@@ -98,7 +98,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
 
 ## Phase 48: Tidying (v9.1.2)
 
-- [ ] T240: Split the Sites settings
+- [x] T240: Split the Sites settings
   Refs: specs/SPEC-v10.md L30; specs/PLAN-v10.md L48
   Files: src/ui/sites/, src/ui/useSites.ts, src/ui/SettingsApp.tsx
   Depends: T239
