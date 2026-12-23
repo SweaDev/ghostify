@@ -36,7 +36,7 @@ For the new-tab flavor, load `.output/chrome-mv3-newtab` or `.output/firefox-mv3
 | `bun run typecheck` | `wxt prepare` and the TypeScript checks |
 | `bun run check:env` | Node and Bun against `package.json` `engines` |
 | `bun run check` | check:env, lint, typecheck and test together |
-| `bun run icon` | Renders `assets/icon*.png` from the ghost mark in `src/ui/ghost-art.ts` |
+| `bun run icon` | Renders `assets/icon*.png` from the ghost mark in `src/look/ghost-art.ts` |
 | `bun run gen:glyphs` | Regenerates `src/ui/glyph-names.json`, the names the glyph picker searches |
 | `bun run screenshots` | Builds Chrome and takes the README pictures in `docs/images/` from a demo feed (`--no-build` reuses the build; `CHROMIUM_PATH` picks the browser, else Playwright's own Chromium: `bunx playwright install chromium`) |
 
