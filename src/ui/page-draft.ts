@@ -2,9 +2,9 @@ import { canonicalUrl, type FeedContentType, permalinkId } from 'feedgrab';
 import { describePageItem } from 'feedgrab/page';
 import { extractItem } from '../feed/extract';
 import { detectView, type Site } from '../sites/model';
-import type { GhostDraft, PageRole } from '../store/db';
+import type { GhostDraft, PageRole, Readable } from '../store/db';
 import { itemKey } from '../store/items';
-import { parseDocument, type Readable, readable } from './reader';
+import { parseDocument, readable } from './reader';
 
 /** The open tab as the popup's page card keeps it. */
 export interface OpenPage {
