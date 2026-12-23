@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { DEVTO_SITE } from '@/src/sites/defaults';
 import { veilVars } from '@/src/sites/highlight';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_SETTINGS, getSettings, saveSettings } from '@/src/store/settings';
@@ -20,7 +21,7 @@ describe('veil style card', () => {
     const mist = await screen.findByRole('button', { name: 'Violet mist veil' });
     expect(mist.getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Reset veil' })).toBeNull();
-    for (const page of ['light page', 'dark page', 'photo']) {
+    for (const page of ['light page', 'dark page', 'see-through page']) {
       expect(veilOf(page)?.style.getPropertyValue('--gv-tint')).toBe(
         veilVars(DEFAULT_VEIL_STYLE)['--gv-tint'],
       );
@@ -34,7 +35,9 @@ describe('veil style card', () => {
     await vi.waitFor(async () =>
       expect((await getSettings()).ui.veilStyle).toEqual({ mode: 'veil', ...frosted }),
     );
-    expect(veilOf('photo')?.style.getPropertyValue('--gv-border')).toBe('1px solid #ffffffb3');
+    expect(veilOf('see-through page')?.style.getPropertyValue('--gv-border')).toBe(
+      '1px solid #ffffffb3',
+    );
 
     fireEvent.change(screen.getByLabelText('Tint colour'), { target: { value: '#ff0000' } });
     fireEvent.change(screen.getByLabelText('Tint opacity'), { target: { value: '50' } });
@@ -110,5 +113,77 @@ describe('veil style card', () => {
     expect(screen.getByRole('option', { name: 'DEV (own veil)' })).toBeTruthy();
     await click(screen.getByRole('switch', { name: 'Own veil on DEV' }));
     await vi.waitFor(async () => expect((await getSettings()).ui.siteVeilStyles).toEqual({}));
+  });
+
+  it('hides what the chosen mode says, and shows it in the preview', async () => {
+    render(<AppearanceSettings />);
+    const mode = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
+    expect((await screen.findByRole<HTMLInputElement>('radio', { name: 'Veil' })).checked).toBe(
+      true,
+    );
+    const page = () => screen.getByRole('figure', { name: 'The veil on the see-through page' });
+    const media = () => page().querySelector<HTMLElement>('[data-media]')?.style.filter;
+    const backed = () => veilOf('see-through page')?.parentElement?.style.backgroundColor;
+    expect([media(), backed()]).toEqual(['', '']);
+
+    await click(mode('Deep Veil'));
+    await vi.waitFor(async () => expect((await getSettings()).ui.veilStyle.mode).toBe('deep'));
+    expect(mode('Deep Veil').checked).toBe(true);
+    expect(media()).toBe('');
+    expect(backed()).toBeTruthy();
+
+    await click(mode('Media Veil'));
+    expect(media()).toBe('blur(6px) saturate(60%)');
+    expect(backed()).toBe('');
+    expect(veilOf('see-through page')?.style.getPropertyValue('--gv-filter')).toBe('none');
+
+    // Without blur it would hide nothing, which the card says.
+    expect(screen.queryByText(/Media Veil blurs nothing/)).toBeNull();
+    await click(screen.getByRole('button', { name: 'Outline only veil' }));
+    expect(screen.getByText(/Media Veil blurs nothing/)).toBeTruthy();
+    await click(screen.getByRole('button', { name: 'Reset veil' }));
+    await vi.waitFor(async () =>
+      expect((await getSettings()).ui.veilStyle).toEqual(DEFAULT_VEIL_STYLE),
+    );
+  });
+
+  it('gives a feed its own veil, starting from its site’s', async () => {
+    await sitesItem.setValue([DEVTO_SITE]);
+    const site = { ...DEFAULT_VEIL_STYLE, blur: 9 };
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      ui: { ...DEFAULT_SETTINGS.ui, siteVeilStyles: { devto: site } },
+    });
+    render(<AppearanceSettings />);
+    const label = DEVTO_SITE.label;
+    await screen.findByRole('option', { name: `${label} (own veil)` });
+    expect(screen.queryByLabelText('Feed')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
+    const feed = screen.getByLabelText<HTMLSelectElement>('Feed');
+    expect([...feed.options].slice(0, 4).map((o) => o.textContent)).toEqual([
+      `All feeds of ${label}`,
+      'home-feed-1 · /',
+      'home-feed-2 · /',
+      'latest-feed-1 · /latest',
+    ]);
+    fireEvent.change(feed, { target: { value: 'home-feed-1' } });
+    expect(screen.getByText(`Uses the veil of ${label}`)).toBeTruthy();
+    expect(screen.getByLabelText('Post blur').closest('fieldset:disabled')).toBeTruthy();
+
+    await click(screen.getByRole('switch', { name: 'Own veil for home-feed-1' }));
+    await click(screen.getByRole('radio', { name: 'Deep Veil' }));
+    await vi.waitFor(async () => {
+      const { ui } = await getSettings();
+      expect(ui.feedVeilStyles).toEqual({ 'devto|home-feed-1': { ...site, mode: 'deep' } });
+      expect(ui.siteVeilStyles).toEqual({ devto: site });
+    });
+    expect(screen.getByRole('option', { name: 'home-feed-1 · / (own veil)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: `${label} (own veil and feed veils)` })).toBeTruthy();
+    fireEvent.change(feed, { target: { value: 'latest-feed-1' } });
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Veil' }).checked).toBe(true);
+
+    fireEvent.change(feed, { target: { value: 'home-feed-1' } });
+    await click(screen.getByRole('switch', { name: 'Own veil for home-feed-1' }));
+    await vi.waitFor(async () => expect((await getSettings()).ui.feedVeilStyles).toEqual({}));
   });
 });
