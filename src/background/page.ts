@@ -3,7 +3,8 @@ import { type ActionResult, runAction } from '../actions/run';
 import type { SavePageRequest } from '../messaging';
 import { actionById } from '../store/actions';
 import { type ContentRow, db } from '../store/db';
-import { itemKey } from '../store/items';
+import { findItem, withStoredId } from '../store/id-format';
+import { itemKey } from '../store/keys';
 import type { Settings } from '../store/settings';
 
 /**
@@ -21,8 +22,9 @@ export async function savePage(
     throw new Error(`Unknown action ${req.actionId}`);
   if (req.snoozeUntil !== undefined && !(req.snoozeUntil > now))
     throw new Error('snoozeUntil must be in the future');
-  const known = (await db.items.bulkGet(req.keys)).find((i) => i);
-  const key = known?.key ?? itemKey(req.draft.host, req.draft.id);
+  const known = await findItem(req.keys);
+  const draft = await withStoredId(req.draft);
+  const key = known?.key ?? itemKey(draft.host, draft.id);
   if (req.article) {
     const old = await db.contents.get(key);
     const url = known?.url ?? req.draft.url ?? '';
@@ -31,7 +33,7 @@ export async function savePage(
   }
   return runAction({
     key,
-    draft: req.draft,
+    draft,
     actionId: req.actionId,
     settings,
     services,
