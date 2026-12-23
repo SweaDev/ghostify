@@ -1,6 +1,6 @@
+import { labelBelow, labelRoom, labelVars } from '@/src/look/button-look';
 import { DEFAULT_LABEL_STYLE, migrateLabel, normalizeLabel } from '@/src/store/label-style';
 import { DEFAULT_SETTINGS, labelFor, withDefaults } from '@/src/store/settings';
-import { labelBelow, labelRoom, labelVars } from '@/src/ui/button-look';
 
 describe('label style', () => {
   it('clamps and falls back to the default', () => {
