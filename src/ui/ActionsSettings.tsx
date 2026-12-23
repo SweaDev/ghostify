@@ -13,6 +13,7 @@ import {
   type TopAction,
 } from '../store/actions';
 import type { ButtonStyle } from '../store/button-style';
+import { feedKey, ofFeeds } from '../store/feed-key';
 import { BUTTON, resolveGlyph } from '../store/glyph';
 import type { LabelStyle } from '../store/label-style';
 import { labelFor, styleFor } from '../store/settings';
@@ -23,7 +24,7 @@ import { GlyphPicker } from './GlyphPicker';
 import { IconButton } from './ItemCard';
 import { btn, btnQuiet, card, field } from './kit';
 import { type OrderEntry, OrderList, shift } from './OrderList';
-import { OwnSwitch, SiteScopePicker } from './SiteScope';
+import { OwnSwitch, ownList, ScopePicker, scopedValue, useScope } from './SiteScope';
 import { useSites } from './SitesSettings';
 import { Switch } from './Switch';
 import { shortLabel } from './short-label';
@@ -339,23 +340,25 @@ const PREVIEW_SLOT =
 export function ActionsSettings() {
   const [settings, update] = useSettings();
   const sites = useSites();
-  const [scope, setScope] = useState('');
+  const { scope, pickSite, pickFeed } = useScope(sites);
   if (!settings) return null;
   const acts = settings.actions;
   const set = (p: Partial<ActionSettings>) => update({ ...settings, actions: { ...acts, ...p } });
   const setAction = (a: TopAction) => set({ list: acts.list.map((x) => (x.id === a.id ? a : x)) });
-  const site = sites?.find((s) => s.id === scope);
-  const own = site && acts.siteTrays[site.id];
-  const tray = own ?? acts.tray;
-  const setTray = (ids: string[]) => {
-    if (!site) return set({ tray: ids });
-    set({ siteTrays: { ...acts.siteTrays, [site.id]: ids } });
-  };
-  const setOwn = (on: boolean) => {
-    if (!site) return;
-    const { [site.id]: _, ...rest } = acts.siteTrays;
-    set({ siteTrays: on ? { ...rest, [site.id]: [...acts.tray] } : rest });
-  };
+  const ownTray = scopedValue(
+    { all: acts.tray, sites: acts.siteTrays, feeds: acts.feedTrays },
+    scope,
+    ({ all, sites, feeds }) =>
+      set({
+        tray: all ?? acts.tray,
+        siteTrays: sites ?? acts.siteTrays,
+        feedTrays: feeds ?? acts.feedTrays,
+      }),
+  );
+  const tray = ownTray.value;
+  /** The site and feed trays without an action. */
+  const without = (trays: Record<string, string[]>, id: string) =>
+    Object.fromEntries(Object.entries(trays).map(([k, t]) => [k, t.filter((x) => x !== id)]));
   const byId = (id: string) => acts.list.find((a) => a.id === id);
   const trayActions = tray.map(byId).filter((a): a is TopAction => !!a?.enabled);
   /** Entries of an ordered list of action ids, and the enabled actions it doesn't have. */
@@ -368,7 +371,7 @@ export function ActionsSettings() {
     entries(acts.list.filter((a) => a.enabled && !ids.includes(a.id)).map((a) => a.id));
   const pageActions = acts.page.map(byId).filter((a): a is TopAction => !!a?.enabled);
   const L = ACTION_LIMITS;
-  const label = labelFor(settings, site?.id);
+  const label = labelFor(settings, scope.site?.id, scope.feed);
   return (
     <section className="flex flex-col gap-4">
       <div className={card}>
@@ -427,12 +430,8 @@ export function ActionsSettings() {
                   list: acts.list.filter((x) => x.id !== a.id),
                   page: acts.page.filter((id) => id !== a.id),
                   tray: acts.tray.filter((id) => id !== a.id),
-                  siteTrays: Object.fromEntries(
-                    Object.entries(acts.siteTrays).map(([k, t]) => [
-                      k,
-                      t.filter((id) => id !== a.id),
-                    ]),
-                  ),
+                  siteTrays: without(acts.siteTrays, a.id),
+                  feedTrays: without(acts.feedTrays, a.id),
                 })
               }
             />
@@ -465,16 +464,24 @@ export function ActionsSettings() {
               The buttons a long press on the ghost button shows, nearest first (up to {MAX_TRAY}).
             </p>
           </div>
-          <SiteScopePicker
+          <ScopePicker
             sites={sites}
-            value={site ? scope : ''}
-            onChange={setScope}
-            own={(id) => (acts.siteTrays[id] ? 'own tray' : undefined)}
+            scope={scope}
+            pickSite={pickSite}
+            pickFeed={pickFeed}
+            own={(siteId, feed) =>
+              feed
+                ? ownList([feedKey(siteId, feed) in acts.feedTrays && 'tray'])
+                : ownList([
+                    siteId in acts.siteTrays && 'tray',
+                    !!Object.keys(ofFeeds(acts.feedTrays, siteId)).length && 'feed trays',
+                  ])
+            }
           />
         </div>
-        {site && <OwnSwitch site={site} noun="tray" on={!!own} onChange={setOwn} />}
+        <OwnSwitch scope={scope} noun="tray" on={ownTray.editable} onChange={ownTray.setOwn} />
         <fieldset
-          disabled={!!site && !own}
+          disabled={!ownTray.editable}
           className="mt-3 flex flex-col gap-2 disabled:opacity-60"
         >
           <OrderList
@@ -482,11 +489,15 @@ export function ActionsSettings() {
             addable={addable(tray)}
             noun="the tray"
             max={MAX_TRAY}
-            onChange={setTray}
+            onChange={ownTray.set}
           />
         </fieldset>
         <div className="mt-4">
-          <TrayPreview actions={trayActions} label={label} look={styleFor(settings, site?.id)} />
+          <TrayPreview
+            actions={trayActions}
+            label={label}
+            look={styleFor(settings, scope.site?.id, scope.feed)}
+          />
           <p className="mt-2 text-sm text-zinc-500">
             Labels and their look (colors, outline, shadow, presets) are in{' '}
             <a href="#appearance" className="text-ghost-600 hover:underline dark:text-ghost-300">
