@@ -1,4 +1,4 @@
-import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
@@ -11,7 +11,7 @@ import {
   styleVars,
 } from '../ui/button-look';
 import { anchorHost, covered, toHost } from './anchor';
-import { buttonSpot } from './ghost-button';
+import { type ButtonLook, buttonSpot } from './ghost-button';
 import { labelReveal } from './label-reveal';
 
 const CSS = `
@@ -23,16 +23,27 @@ ${LABEL_CSS}
 .gb { animation: none; opacity: 1; }`;
 
 export interface PinsOptions {
-  placement?: ButtonPlacement;
-  style?: ButtonStyle;
-  label?: LabelStyle;
   /** A pinned button was clicked (its action runs again, which removes it). */
   onClick(id: string, actionId: string): void;
 }
 
+/** A pinned button on its item, with what placing it needs. */
+interface Pin {
+  el: Element;
+  slot: HTMLElement;
+  placement: ButtonPlacement;
+  size: number;
+  label: LabelStyle;
+}
+
 export interface Pins {
-  /** Pins `action`'s button on an item element (again: moves it to a new element). */
-  set(id: string, el: Element, action: { id: string; label: string; glyph?: Glyph }): void;
+  /** Pins `action`'s button on an item element, in `look` (again: moves it to a new element). */
+  set(
+    id: string,
+    el: Element,
+    action: { id: string; label: string; glyph?: Glyph },
+    look?: ButtonLook,
+  ): void;
   remove(id: string): void;
   has(id: string): boolean;
   /** Hides every pin (e.g. while the picker runs). */
@@ -42,7 +53,7 @@ export interface Pins {
 
 /**
  * The buttons of actions that left an item on the site (e.g. Bookmark only), always shown on it
- * at the ghost button's own spot, in place of the ghost button.
+ * at the ghost button's own spot and in its look there, in place of the ghost button.
  */
 export function mountPins(doc: Document, opts: PinsOptions): Pins {
   const host = doc.createElement('div');
@@ -53,20 +64,16 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
   style.textContent = CSS;
   root.append(style);
   doc.documentElement.append(host);
-  const look = opts.style ?? DEFAULT_BUTTON_STYLE;
-  const label = opts.label ?? DEFAULT_LABEL_STYLE;
-  const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
-  const vars: Record<string, string> = { ...styleVars(look), ...labelVars(label) };
-  const pins = new Map<string, { el: Element; slot: HTMLElement }>();
-  const reveal = labelReveal(label.show);
+  const pins = new Map<string, Pin>();
+  const reveal = labelReveal();
 
-  const place = (el: Element, slot: HTMLElement) => {
+  const place = ({ el, slot, placement, size, label }: Pin) => {
     const r = el.getBoundingClientRect();
     const vh = doc.defaultView?.innerHeight ?? doc.documentElement.clientHeight;
     const off = !el.isConnected || r.bottom < 0 || r.top > vh || (!r.width && !r.height);
-    const { top, left } = buttonSpot(r, placement, look.size);
+    const { top, left } = buttonSpot(r, placement, size);
     // Under the site's header or menus with its item, the pin hides like the item.
-    const half = look.size / 2;
+    const half = size / 2;
     slot.classList.toggle('off', off || covered(doc, el, left + half, top + half));
     if (off) return;
     // Document coordinates: the page's own scrolling carries the pin along.
@@ -74,7 +81,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     slot.style.left = `${at.left}px`;
     slot.style.top = `${at.top}px`;
     // The label floats on its side of the button (flipped when the window edge leaves no room).
-    slot.classList.toggle('below', labelBelow(label, top, look.size, vh));
+    slot.classList.toggle('below', labelBelow(label, top, size, vh));
   };
 
   // A press outside the pins hides a label a tap revealed.
@@ -88,7 +95,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      for (const p of pins.values()) place(p.el, p.slot);
+      for (const p of pins.values()) place(p);
     });
   };
   doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -100,8 +107,11 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
   };
 
   return {
-    set(id, el, action) {
+    set(id, el, action, look = {}) {
       remove(id);
+      const style = look.style ?? DEFAULT_BUTTON_STYLE;
+      const label = look.label ?? DEFAULT_LABEL_STYLE;
+      const vars: Record<string, string> = { ...styleVars(style), ...labelVars(label) };
       const slot = doc.createElement('div');
       slot.className = `slot${label.show ? '' : ' nolabels'}`;
       for (const [k, v] of Object.entries(vars)) slot.style.setProperty(k, v);
@@ -114,7 +124,7 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
       b.title = `${action.label} (click to undo)`;
       b.setAttribute('aria-label', `${action.label}: click to undo`);
       b.setAttribute('aria-pressed', 'true');
-      b.innerHTML = glyphSvg(resolveGlyph(action.glyph ?? BUTTON, look.glyph));
+      b.innerHTML = glyphSvg(resolveGlyph(action.glyph ?? BUTTON, style.glyph));
       b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -124,9 +134,11 @@ export function mountPins(doc: Document, opts: PinsOptions): Pins {
       });
       slot.append(lbl, b);
       root.append(slot);
-      reveal.add(slot, b);
-      pins.set(id, { el, slot });
-      place(el, slot);
+      if (label.show) reveal.add(slot, b);
+      const placement = look.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
+      const pin = { el, slot, placement, size: style.size, label };
+      pins.set(id, pin);
+      place(pin);
     },
     remove,
     has: (id) => pins.has(id),
