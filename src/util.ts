@@ -16,6 +16,22 @@ export function safeUrl(u: unknown, base?: string): string | undefined {
   }
 }
 
+/** A server's URL without trailing slashes, to add a path to. */
+export const withoutSlash = (url: string): string => url.replace(/\/+$/, '');
+
+/** The message of anything thrown. */
+export const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/** `f`, called at most once per `ms`: calls that come sooner are dropped. */
+export function atMostEvery<A extends unknown[]>(ms: number, f: (...args: A) => void) {
+  let last = 0;
+  return (...args: A): void => {
+    if (Date.now() - last < ms) return;
+    last = Date.now();
+    f(...args);
+  };
+}
+
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /**
