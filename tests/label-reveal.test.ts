@@ -2,13 +2,13 @@ import { labelReveal } from '@/src/feed/label-reveal';
 
 function setup(enabled = true) {
   document.body.innerHTML = '';
-  const reveal = labelReveal(enabled);
+  const reveal = labelReveal();
   const make = () => {
     const slot = document.createElement('div');
     const btn = document.createElement('button');
     slot.append(btn);
     document.body.append(slot);
-    reveal.add(slot, btn);
+    if (enabled) reveal.add(slot, btn);
     return { slot, btn };
   };
   return { reveal, a: make(), b: make() };
