@@ -33,6 +33,7 @@ Ghostify is a product built on feedgrab, a reusable library for any project that
 | v7 (done, frozen) | `specs/SPEC-v7.md` | `specs/PLAN-v7.md` | `specs/TASKS-v7.md` |
 | v8 (done, frozen) | `specs/SPEC-v8.md` | `specs/PLAN-v8.md` | `specs/TASKS-v8.md` |
 | v9 (done, frozen) | `specs/SPEC-v9.md` | `specs/PLAN-v9.md` | `specs/TASKS-v9.md` |
+| v10 (current) | `specs/SPEC-v10.md` | `specs/PLAN-v10.md` | `specs/TASKS-v10.md` |
 
 Never insert or delete lines in a spec or plan once its tasks file exists (task refs use line ranges). Append changes to the plan's `## Decisions`. New work that doesn't fit the current version starts a new numbered spec, plan and tasks set.
 
