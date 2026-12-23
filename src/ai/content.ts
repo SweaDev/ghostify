@@ -24,7 +24,7 @@ export interface StreamOpts {
 async function run(opts: StreamOpts, messages: ModelMessage[]): Promise<string> {
   const res = streamText({
     model: opts.model,
-    system: opts.system,
+    instructions: opts.system,
     messages,
     abortSignal: opts.signal,
     onError: () => {},
