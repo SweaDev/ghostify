@@ -2,7 +2,7 @@
 import { checkDescriptor, type FeedDescriptor } from 'feedgrab';
 import { extractItem } from '@/src/feed/extract';
 import type { Site } from '@/src/sites/model';
-import { itemKey } from '@/src/store/items';
+import { itemKey } from '@/src/store/keys';
 import { readOpenPage, tabPage } from '@/src/ui/page-draft';
 
 const feed: FeedDescriptor = {
