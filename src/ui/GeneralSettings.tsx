@@ -3,7 +3,9 @@ import { BackupSettings } from './BackupSettings';
 import { GhostMark } from './GhostIcon';
 import { card } from './kit';
 import { ResetSettings } from './ResetSettings';
+import { StorageSettings } from './StorageSettings';
 import { Switch } from './Switch';
+import { UpgradeSettings } from './UpgradeSettings';
 import { useSettings } from './useSettings';
 
 const AUTHOR = 'Fayaz Ahmed';
@@ -32,12 +34,15 @@ function PageSettings() {
   );
 }
 
-export function GeneralSettings() {
+/** `sub` is what the address asks for: `upgrades` scrolls to them. */
+export function GeneralSettings({ sub }: { sub?: string }) {
   const { version } = browser.runtime.getManifest();
   return (
     <div className="flex flex-col gap-4">
       <PageSettings />
+      <UpgradeSettings focus={sub === 'upgrades'} />
       <BackupSettings />
+      <StorageSettings />
       <ResetSettings />
       <section className={`${card} flex flex-col gap-4`}>
         <div className="flex items-center gap-3">
