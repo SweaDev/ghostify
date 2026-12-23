@@ -69,7 +69,7 @@ describe('factoryReset', () => {
         ...DEFAULT_SETTINGS.ui,
         theme: 'dark',
         feedVeilStyles: {
-          'devto|devto-stories': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' },
+          'devto|home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' },
         },
       },
     });
