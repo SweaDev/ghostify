@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import type { Site } from '../sites/model';
 import { findSite } from '../sites/picker';
-import { db, type GhostItem } from '../store/db';
+import type { GhostItem } from '../store/db';
+import { findItem } from '../store/id-format';
 import { type OpenPage, readOpenPage, type TabInfo, tabPage } from './page-draft';
 import { MAX_PAGE_BYTES } from './reader';
 import { useSites } from './useSites';
@@ -115,9 +116,6 @@ export function useCurrentPage(): {
     };
   }, [sites]);
   const keys = page?.keys ?? [];
-  const item = useLiveQuery(
-    async () => (keys.length ? (await db.items.bulkGet(keys)).find((i) => i) : undefined),
-    [keys.join('\n')],
-  );
+  const item = useLiveQuery(() => (keys.length ? findItem(keys) : undefined), [keys.join('\n')]);
   return { page, item, favIconUrl };
 }
