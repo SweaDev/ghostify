@@ -17,6 +17,7 @@ function page() {
 
 function fakes(over: Partial<SessionDeps> = {}) {
   const saved: Site[] = [];
+  const renames: Record<string, string>[] = [];
   const samples: string[] = [];
   const closed: string[] = [];
   let sites: Site[] = [];
@@ -24,8 +25,9 @@ function fakes(over: Partial<SessionDeps> = {}) {
     doc: document,
     url: 'https://tube.test/',
     getSites: async () => sites,
-    saveSite: async (s) => {
+    saveSite: async (s, names) => {
       saved.push(s);
+      renames.push(names);
       sites = [s];
     },
     saveSample: async (s) => {
@@ -45,7 +47,7 @@ function fakes(over: Partial<SessionDeps> = {}) {
     },
     ...over,
   };
-  return { deps, saved, samples, closed };
+  return { deps, saved, renames, samples, closed };
 }
 
 beforeEach(page);
@@ -173,6 +175,61 @@ describe('grab session', () => {
     await b.init();
     expect(b.state.editing).toBe(true);
     expect(b.state.feeds.filter((f) => f.accepted)).toHaveLength(1);
+  });
+
+  it('names feeds after the page as its path changes, or as the user says', async () => {
+    const labels: (string | undefined)[] = [];
+    const { deps, saved } = fakes({
+      highlight: (es) => labels.splice(0, labels.length, ...es.map((e) => e.label)),
+    });
+    const s = new GrabSession(deps);
+    await s.init();
+    const names = () => s.state.feeds.map((f) => f.name);
+    expect(names()).toEqual(names().map((_, i) => `home-feed-${i + 1}`));
+    expect(labels).toContain('home-feed-1');
+    await s.run({ type: 'setPath', pattern: '/explore' });
+    expect(names()[0]).toBe('explore-feed-1');
+    const id = s.state.selected as string;
+    await s.run({ type: 'rename', id, name: ' Videos ' });
+    await s.run({ type: 'setPath', pattern: '/' });
+    expect(names()[0]).toBe('Videos');
+    await s.run({ type: 'rename', id, name: '' });
+    expect(names()[0]).toBe('home-feed-1');
+    await s.run({ type: 'rename', id, name: 'Videos' });
+    await s.run({ type: 'save', thumbnails: false });
+    expect(saved[0]?.profiles[0]?.profile.feeds.map((f) => f.name)).toEqual(['Videos']);
+  });
+
+  it('keeps feed names unique on the site and says which saved feeds were renamed', async () => {
+    const first = fakes();
+    const a = new GrabSession(first.deps);
+    await a.init();
+    await a.run({ type: 'save', thumbnails: false });
+    const edit = async () => {
+      const f = fakes({ getSites: async () => first.saved.slice(0, 1) });
+      const s = new GrabSession(f.deps);
+      await s.init();
+      return { ...f, s, id: s.state.selected as string };
+    };
+    const renamed = await edit();
+    await renamed.s.run({ type: 'rename', id: renamed.id, name: 'Videos' });
+    await renamed.s.run({ type: 'save', thumbnails: false });
+    expect(renamed.renames).toEqual([{ 'home-feed-1': 'Videos' }]);
+
+    // Saved for another page, the old page keeps its feed and its name.
+    const moved = await edit();
+    await moved.s.run({ type: 'setPath', pattern: '/explore' });
+    expect(moved.s.state.feeds[0]?.name).toBe('explore-feed-1');
+    await moved.s.run({ type: 'rename', id: moved.id, name: 'home-feed-1' });
+    expect(moved.s.state.error).toBe('This site already has a feed named home-feed-1.');
+    await moved.s.run({ type: 'save', thumbnails: false });
+    expect(moved.renames).toEqual([{}]);
+    expect(
+      moved.saved[0]?.profiles.map((e) => [e.profile.pathPattern, e.profile.feeds[0]?.name]),
+    ).toEqual([
+      ['/', 'home-feed-1'],
+      ['/explore', 'explore-feed-1'],
+    ]);
   });
 
   it('remembers dock side and size, pops out and cancels', async () => {
