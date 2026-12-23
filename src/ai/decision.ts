@@ -17,7 +17,7 @@ import {
   isReady,
   notDownloaded,
 } from './browser/provider';
-import { DECISION_NAME, type Kind, ollamaKinds } from './catalog';
+import { DECISION_NAME, guessKinds, type Kind, ollamaKinds } from './catalog';
 import { cachedClassify } from './decision-cache';
 import { modelTag } from './embed';
 import { key, languageModel, OPENROUTER_URL } from './models';
@@ -28,26 +28,33 @@ export interface SystemOneTarget {
   apiKey?: string;
 }
 
+const KINDS_TTL = 10 * 60_000;
+const kindsMemo = new Map<string, { at: number; kinds: Promise<Kind[]> }>();
+
+/**
+ * Ollama capabilities, remembered for a while (asked before every uncached rule check). When Ollama
+ * can't be asked the model's name decides this once, and the next check asks again.
+ */
+function memoKinds(base: string, model: string, fetcher: typeof fetch): Promise<Kind[]> {
+  const guess = () => guessKinds(model);
+  if (fetcher !== fetch) return ollamaKinds(base, model, fetcher).catch(guess);
+  const k = `${base}|${model}`;
+  const hit = kindsMemo.get(k);
+  if (hit && Date.now() - hit.at < KINDS_TTL) return hit.kinds;
+  const kinds = ollamaKinds(base, model, fetcher).catch(() => {
+    kindsMemo.delete(k);
+    return guess();
+  });
+  kindsMemo.set(k, { at: Date.now(), kinds });
+  return kinds;
+}
+
 /**
  * Where to send a System One decision request (`model` + `state` + typed `questions`), or
  * undefined for a chat model. Ollama decision models (d3, Tev1, d1-omni, …) declare the `decision`
  * capability (checked locally). OpenRouter decision models (Jev, …) are flagged `systemOne` when
  * picked from its model list; a typed id falls back to its name.
  */
-const KINDS_TTL = 10 * 60_000;
-const kindsMemo = new Map<string, { at: number; kinds: Promise<Kind[]> }>();
-
-/** Ollama capabilities, remembered for a while (asked before every uncached rule check). */
-function memoKinds(base: string, model: string, fetcher: typeof fetch): Promise<Kind[]> {
-  if (fetcher !== fetch) return ollamaKinds(base, model, fetcher);
-  const k = `${base}|${model}`;
-  const hit = kindsMemo.get(k);
-  if (hit && Date.now() - hit.at < KINDS_TTL) return hit.kinds;
-  const kinds = ollamaKinds(base, model, fetcher);
-  kindsMemo.set(k, { at: Date.now(), kinds });
-  return kinds;
-}
-
 export async function systemOneTarget(
   ref: ModelRef,
   settings: Settings,
