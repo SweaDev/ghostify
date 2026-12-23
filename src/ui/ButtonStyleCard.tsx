@@ -1,5 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from '../look/button-look';
+import { CLICK, clickMs, HOVER } from '../look/button-motion';
 import {
   type ButtonStyle,
   CLICK_MOTIONS,
@@ -10,8 +12,6 @@ import {
   LIMITS,
   type Shadow,
 } from '../store/button-style';
-import { BUTTON_CSS, glyphSvg, motionClasses, styleVars } from './button-look';
-import { CLICK, clickMs, HOVER } from './button-motion';
 import { hasLook, PRESETS } from './button-presets';
 import { ColorField } from './ColorField';
 import { GlyphPicker } from './GlyphPicker';
