@@ -15,19 +15,17 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowDownToLine, ArrowUpToLine, GripVertical } from 'lucide-react';
-import type { ReactNode } from 'react';
 import type { GhostItem } from '../store/db';
 import { moveLater } from '../store/items';
 import { EmptyState } from './EmptyState';
-import { IconButton, ItemCard, type ItemCardProps } from './ItemCard';
+import { IconButton } from './IconButton';
+import { ItemCard } from './ItemCard';
+import type { EmptyText, ListProps } from './ItemList';
 
-interface RowProps extends Omit<ItemCardProps, 'item' | 'actions' | 'note' | 'selected'> {
-  selected?: Set<string>;
+interface RowProps extends Omit<ListProps, 'items'> {
   item: GhostItem;
   index: number;
   last: number;
-  actions?(item: GhostItem): ReactNode;
-  note?(item: GhostItem): ReactNode;
 }
 
 function Row({ item, index, last, actions, note, selected, ...card }: RowProps) {
@@ -85,18 +83,7 @@ function Row({ item, index, last, actions, note, selected, ...card }: RowProps) 
 }
 
 /** Later in its own order: drag a row (or use its handle with the keyboard) to move it. */
-export function LaterList(props: {
-  items: GhostItem[] | undefined;
-  empty: { title: string; hint?: ReactNode };
-  actions?(item: GhostItem): ReactNode;
-  note?(item: GhostItem): ReactNode;
-  onUnghost?: ItemCardProps['onUnghost'];
-  onOpen?: ItemCardProps['onOpen'];
-  onTag?: ItemCardProps['onTag'];
-  activeTag?: string;
-  selected?: Set<string>;
-  onSelect?: ItemCardProps['onSelect'];
-}) {
+export function LaterList(props: ListProps & { empty: EmptyText }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
