@@ -12,6 +12,7 @@ import {
 } from '@/src/ai/browser/protocol';
 import { createRelay } from '@/src/ai/browser/relay';
 import { COPY_MESSAGE, execCopy } from '@/src/background/clipboard';
+import { fromBackground } from '@/src/sender';
 
 let send: ((e: HostEvent) => void) | undefined;
 
@@ -27,7 +28,7 @@ const relay = createRelay({
 
 // Chrome: the background connects with a runtime port.
 browser.runtime.onConnect.addListener((port) => {
-  if (port.name !== PORT_NAME) return;
+  if (port.name !== PORT_NAME || !fromBackground(port.sender)) return;
   send = (e) => port.postMessage(e);
   port.onMessage.addListener((m) => relay(m as HostEnvelope));
 });
@@ -41,8 +42,8 @@ window.addEventListener('message', (e) => {
 });
 
 // Chrome: the background asks this document to copy text (its service worker has no clipboard).
-browser.runtime.onMessage.addListener((m: unknown, _sender, respond) => {
+browser.runtime.onMessage.addListener((m: unknown, sender, respond) => {
   const msg = m as { type?: unknown; text?: unknown } | undefined;
-  if (msg?.type !== COPY_MESSAGE || typeof msg.text !== 'string') return;
+  if (msg?.type !== COPY_MESSAGE || typeof msg.text !== 'string' || !fromBackground(sender)) return;
   respond(execCopy(document, msg.text));
 });
