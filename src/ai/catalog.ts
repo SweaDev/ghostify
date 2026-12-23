@@ -1,4 +1,5 @@
 import type { Provider, Purpose } from '../store/settings';
+import { withoutSlash } from '../util';
 import { BROWSER_MODELS } from './browser/catalog';
 import { LIST_TIMEOUT, ollamaStatus } from './models';
 
@@ -122,7 +123,7 @@ export async function ollamaKinds(
 ): Promise<Kind[]> {
   const { capabilities: caps } = await getJson<{ capabilities?: string[] }>(
     fetcher,
-    `${baseUrl.replace(/\/+$/, '')}/api/show`,
+    `${withoutSlash(baseUrl)}/api/show`,
     { method: 'POST', body: JSON.stringify({ model: id }) },
   );
   // Older Ollama versions report no capabilities.
