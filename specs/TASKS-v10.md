@@ -116,7 +116,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T240, T241
   Done: the test fails for a wrong import and passes now.
 
-- [ ] T243: Split the Grab session
+- [x] T243: Split the Grab session
   Refs: specs/SPEC-v10.md L30; specs/PLAN-v10.md L52
   Files: src/grab/
   Depends: T239
