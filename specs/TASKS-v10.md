@@ -128,7 +128,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T242
   Done: tests pass unchanged.
 
-- [ ] T245: One rule per message
+- [x] T245: One rule per message
   Refs: specs/SPEC-v10.md L32; specs/PLAN-v10.md L54
   Files: src/background/guard.ts, tests/guard.test.ts
   Depends: T239
