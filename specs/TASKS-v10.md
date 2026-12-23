@@ -40,7 +40,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T225
   Done: each card gives the feed its own from its site's and takes it back; the pickers name what is own; tests pass.
 
-- [ ] T231: Settings → Actions picks a feed for the tray
+- [x] T231: Settings → Actions picks a feed for the tray
   Refs: specs/SPEC-v10.md L7; specs/PLAN-v10.md L17
   Files: src/ui/ActionsSettings.tsx, tests/actions-settings-ui.test.tsx
   Depends: T230
