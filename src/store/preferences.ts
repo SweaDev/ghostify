@@ -12,7 +12,10 @@ import type { TabDef } from './tabs';
 export interface Preferences {
   ui: Settings['ui'];
   page: Settings['page'];
-  actions: Pick<Settings['actions'], 'page' | 'tray' | 'siteTrays' | 'longPressMs'> & {
+  actions: Pick<
+    Settings['actions'],
+    'page' | 'tray' | 'siteTrays' | 'feedTrays' | 'longPressMs'
+  > & {
     list: Pick<TopAction, 'id' | 'label' | 'enabled' | 'glyph'>[];
   };
   tabs: Pick<Settings['tabs'], 'popup'> & {
@@ -27,7 +30,7 @@ export const PREFERENCE_KEYS = [
   'local:showHidden',
 ] as const;
 
-const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'longPressMs'] as const;
+const ACTION_FIELDS = ['page', 'tray', 'siteTrays', 'feedTrays', 'longPressMs'] as const;
 const TAB_FIELDS = ['popup'] as const;
 
 type Obj = Record<string, unknown>;
@@ -44,6 +47,7 @@ export function pickPreferences(s: Settings): Preferences {
       page: a.page,
       tray: a.tray,
       siteTrays: a.siteTrays,
+      feedTrays: a.feedTrays,
       longPressMs: a.longPressMs,
       list: a.list.map(({ id, label, enabled, glyph }) => ({ id, label, enabled, glyph })),
     },
