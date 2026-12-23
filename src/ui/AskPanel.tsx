@@ -84,8 +84,8 @@ export function AskPanel(props: { item: GhostItem; grab: Grab; aiEnabled: boolea
       <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
         <Sparkles className="size-8 text-ghost-400" />
         <p className="max-w-sm text-sm text-zinc-500">
-          Turn on AI in Settings to summarize this item and ask questions about it. Local models
-          with Ollama keep everything on your machine.
+          Turn on AI in Settings to summarize this item and ask questions about it. Models that run
+          in your browser or with Ollama keep everything on your machine.
         </p>
         <button
           type="button"
