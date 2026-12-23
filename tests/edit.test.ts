@@ -52,6 +52,41 @@ describe('applyPageEdit', () => {
     expect(applyPageEdit(site, top, d).profiles[top]?.profile.feeds[0]?.content).toBeUndefined();
   });
 
+  it('names feeds: a new name, the next automatic one for a blank, and never one twice', () => {
+    const d = pageDraft(entry);
+    const [first, second] = d.feeds;
+    if (!first || !second) throw new Error('no feeds');
+    expect([first.name, second.name]).toEqual(['top-feed-1', 'top-feed-2']);
+    const names = (feeds: typeof d.feeds, pathPattern = d.pathPattern) => {
+      const res = editPage(site, top, { ...d, pathPattern, feeds });
+      return [res.site.profiles[top]?.profile.feeds.map((f) => f.name), res.names];
+    };
+    // A selector edit gives the feed a new id, not a new name.
+    const item = { type: 'css' as const, value: ':scope article' };
+    expect(names([{ ...first, item }, second])).toEqual([['top-feed-1', 'top-feed-2'], {}]);
+    expect(names([{ ...first, name: ' Best of ' }, second])).toEqual([
+      ['Best of', 'top-feed-2'],
+      { 'top-feed-1': 'Best of' },
+    ]);
+    expect(names([first, { ...second, name: '' }], '/hot')).toEqual([
+      ['top-feed-1', 'hot-feed-1'],
+      { 'top-feed-2': 'hot-feed-1' },
+    ]);
+    expect(
+      names([
+        { ...first, name: 'top-feed-2' },
+        { ...second, name: 'top-feed-1' },
+      ]),
+    ).toEqual([
+      ['top-feed-2', 'top-feed-1'],
+      { 'top-feed-1': 'top-feed-2', 'top-feed-2': 'top-feed-1' },
+    ]);
+    for (const name of ['top-feed-2', 'home-feed-1'])
+      expect(() => names([{ ...first, name }, second])).toThrow(
+        `This site already has a feed named ${name}.`,
+      );
+  });
+
   it('keeps feed ids when selectors are unchanged', () => {
     const next = applyPageEdit(site, top, pageDraft(entry)).profiles[top];
     expect(next?.profile.feeds.map((f) => f.id)).toEqual(entry.profile.feeds.map((f) => f.id));
@@ -105,7 +140,7 @@ describe('applyPageEdit', () => {
 
     d.feeds[0] = { ...first, link: { type: 'css', value: 'a[' } };
     expect(() => applyPageEdit(site, top, d)).toThrow(
-      /Link selector \(feed 1\) is not a valid CSS/,
+      /Link selector \(top-feed-1\) is not a valid CSS/,
     );
     d.feeds[0] = { ...first, link: { type: 'css', value: '  ' } };
     const cleared = applyPageEdit(linked.site, top, d).profiles[top]?.profile.feeds[0];
