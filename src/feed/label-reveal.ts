@@ -5,7 +5,7 @@
  * the label too, and Enter or Space runs the button directly.
  */
 export interface LabelReveal {
-  /** Wires a label slot and its button. */
+  /** Wires a label slot and its button (labels off: leave it out, so every press runs it). */
   add(slot: HTMLElement, btn: HTMLElement): void;
   /** True when this click on `btn` only revealed its label; call it first in the click handler. */
   swallow(btn: HTMLElement): boolean;
@@ -13,8 +13,7 @@ export interface LabelReveal {
   reset(): void;
 }
 
-/** `enabled` false (labels off): no label to reveal, so every press runs its button. */
-export function labelReveal(enabled: boolean): LabelReveal {
+export function labelReveal(): LabelReveal {
   let active: HTMLElement | undefined;
   let swallowed: HTMLElement | undefined;
   const set = (slot: HTMLElement | undefined, selected = false) => {
@@ -27,7 +26,6 @@ export function labelReveal(enabled: boolean): LabelReveal {
   };
   return {
     add(slot, btn) {
-      if (!enabled) return;
       slot.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'touch') set(slot);
       });
