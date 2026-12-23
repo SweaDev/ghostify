@@ -1,30 +1,21 @@
-import {
-  type FeedItem,
-  type LlmBackend,
-  openFeed,
-  type RemovalHandle,
-  removeItem,
-  type SiteProfile,
-} from 'feedgrab';
+import { type FeedItem, type LlmBackend, openFeed, type SiteProfile } from 'feedgrab';
 import { withSiteParams } from '../sites/links';
-import { detectView, resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
-import { hasRequired, offStructure } from '../sites/structure';
+import { resolveProfile, type Site, type SiteRule, siteForUrl } from '../sites/model';
+import { offStructure } from '../sites/structure';
 import { GHOSTIFY, hidesItem, type TopAction } from '../store/actions';
-import type { ItemState } from '../store/db';
 import type { FeedLook } from '../store/settings';
 import type { HiddenView } from '../store/show-hidden';
-import { DEFAULT_TABS, type TabSettings, tabGlyph, tabLabel } from '../store/tabs';
+import { DEFAULT_TABS, type TabSettings } from '../store/tabs';
 import { isContextInvalidated, type RuntimeApi } from './api';
 import { extractItem } from './extract';
 import { mountGhostButton } from './ghost-button';
+import { createHiddenItems } from './hidden-items';
+import { isPicking, onPicking } from './picking';
 import { mountPins } from './pins';
-import { isPicking, onPicking, type Veil, veil } from './reveal';
 import { watchSamples } from './samples';
+import { watchStructure } from './structure-watch';
+import { watchView } from './view-watch';
 
-/** Time after which a feed whose items all lack its structure gets a warning. */
-export const STRUCTURE_CHECK_MS = 4000;
-/** Items a feed must show before it can be said to match none. */
-const STRUCTURE_MIN_ITEMS = 3;
 const FLUSH_RETRIES = 5;
 const FLUSH_RETRY_MS = 500;
 
@@ -75,27 +66,6 @@ export function withRules(profile: SiteProfile, rules: SiteRule[]): SiteProfile 
   return {
     ...profile,
     feeds: profile.feeds.map((f) => ({ ...f, exclude: [...f.exclude, ...extra] })),
-  };
-}
-
-/** Watches the login indicator (debounced) and reports a view change once. */
-function watchView(doc: Document, site: Site, onChange: () => void): () => void {
-  const initial = detectView(site, doc);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  // Throttled, not debounced: on pages that mutate all the time a debounce would never fire.
-  const mo = new MutationObserver(() => {
-    if (timer) return;
-    timer = setTimeout(() => {
-      timer = undefined;
-      if (detectView(site, doc) === initial) return;
-      mo.disconnect();
-      onChange();
-    }, 300);
-  });
-  mo.observe(doc.documentElement, { subtree: true, childList: true, attributes: true });
-  return () => {
-    clearTimeout(timer);
-    mo.disconnect();
   };
 }
 
@@ -161,51 +131,17 @@ function startFeed({
     }),
   );
   const lookOf = (item: FeedItem) => looks.get(item.feedId) ?? siteLook;
-  const hidden = new Map<string, { item: FeedItem; handle: RemovalHandle }>();
   let queue: FeedItem[] = [];
   let disposed = false;
   let orphaned = false;
-  // While the picker runs or hidden items are blurred or shown, they stay on the page under a veil.
+  /** While the picker runs, the ghost button and pins are off. */
   let picking = false;
-  let view: HiddenView = 'hidden';
-  let veiled: Veil | undefined;
-  const shown = new Map<string, FeedItem>();
-  /** The list each hidden item is in, for the veil's label (unset: Ghostified). */
-  const states = new Map<string, ItemState>();
-  // Blurred or shown, each veiled item gets an undo button in its veil, at the ghost button's
-  // spot, that names its list; only the picker's veil labels the item itself. Shown, the veil is
-  // bare: no box, just that button's glyph.
-  const drawVeil = () => {
-    const undo = view !== 'hidden' && !picking;
-    veiled?.set(
-      [...shown.values()].map((i) => {
-        const state = states.get(i.id) ?? 'ghost';
-        const list = tabLabel(tabs, state);
-        return {
-          el: i.element,
-          list,
-          look: lookOf(i).veil,
-          button: lookOf(i).button,
-          undo: undo
-            ? { label: list, glyph: tabGlyph(tabs, state), onClick: () => void unhide(i) }
-            : undefined,
-        };
-      }),
-      { labelled: !undo, bare: undo && view === 'shown' },
-    );
-  };
-
-  const hide = (item: FeedItem) => {
-    if (veiled) {
-      shown.set(item.id, item);
-      drawVeil();
-    } else if (!hidden.has(item.id)) hidden.set(item.id, { item, handle: removeItem(item) });
-  };
-  const restore = (id: string) => {
-    hidden.get(id)?.handle.restore();
-    hidden.delete(id);
-    if (shown.delete(id)) drawVeil();
-  };
+  const hidden = createHiddenItems({
+    doc,
+    tabs,
+    lookOf,
+    onUndo: (item) => void unhide(item),
+  });
 
   const pinned = new Map<string, string>();
   const pins = mountPins(doc, {
@@ -258,8 +194,8 @@ function startFeed({
     const ghosted = new Set(state.hidden);
     for (const item of batch) {
       const st = state.states?.[item.id];
-      if (st) states.set(item.id, st);
-      if (ghosted.has(item.id)) hide(item);
+      if (st) hidden.setState(item.id, st);
+      if (ghosted.has(item.id)) hidden.hide(item);
       const pin = state.pins[item.id];
       if (pin) pinOn(item, pin);
     }
@@ -273,8 +209,8 @@ function startFeed({
   // An auto-ghostify rule matched (feedgrab marks the item excluded by an llm-text rule).
   const autoCheck = (item: FeedItem) => {
     const reason = item.reasons.find((r) => r.kind === 'llm-text');
-    if (item.status !== 'excluded' || !reason || hidden.has(item.id) || shown.has(item.id)) return;
-    hide(item);
+    if (item.status !== 'excluded' || !reason || hidden.has(item.id)) return;
+    hidden.hide(item);
     const auto = {
       ruleId: reason.ruleId,
       criteria: reason.criteria ?? '',
@@ -282,9 +218,9 @@ function startFeed({
     };
     api
       .autoGhostify({ ...extractItem(item, ctx), auto })
-      .then((saved) => saved || restore(item.id))
+      .then((saved) => saved || hidden.restore(item.id))
       .catch((e) => {
-        restore(item.id);
+        hidden.restore(item.id);
         warn(e);
       });
   };
@@ -297,11 +233,8 @@ function startFeed({
   const offUpdated = feed.on('item:updated', (item) => {
     autoCheck(item);
     if (byElement.get(item.element) === item) return;
-    if (hidden.has(item.id)) {
-      hidden.delete(item.id);
-      byElement.set(item.element, item);
-      hide(item);
-    } else if (pinned.has(item.id)) {
+    if (hidden.remount(item)) byElement.set(item.element, item);
+    else if (pinned.has(item.id)) {
       byElement.set(item.element, item);
       pinOn(item, pinned.get(item.id) as string);
     } else track(item);
@@ -328,14 +261,14 @@ function startFeed({
       .isGhosted(host, [item.id])
       .then((s) => {
         const st = s.states?.[item.id];
-        if (st) states.set(item.id, st);
+        if (st) hidden.setState(item.id, st);
         show(item, { hidden: s.hidden.includes(item.id), pin: s.pins[item.id] });
       })
       .catch(warn);
   /** Unghostifies a veiled item (blurred or shown): a plain post again, with Undo. */
   const unhide = async (item: FeedItem) => {
     const key = `${host}:${item.id}`;
-    restore(item.id);
+    hidden.restore(item.id);
     try {
       await api.unghost(key);
       button.toast('Unghostified', {
@@ -348,7 +281,7 @@ function startFeed({
         },
       });
     } catch (e) {
-      hide(item);
+      hidden.hide(item);
       if (isContextInvalidated(e) || alive?.() === false) return orphan();
       button.toast('Could not unghostify this item');
       console.warn('[ghostify]', e);
@@ -358,9 +291,9 @@ function startFeed({
   const show = (item: FeedItem, st: { hidden: boolean; pin?: string }) => {
     if (st.hidden) {
       pinOff(item.id);
-      hide(item);
+      hidden.hide(item);
     } else {
-      restore(item.id);
+      hidden.restore(item.id);
       if (st.pin) pinOn(item, st.pin);
       else pinOff(item.id);
     }
@@ -370,10 +303,10 @@ function startFeed({
     const action = actions.find((a) => a.id === actionId);
     const name = action?.label ?? 'Ghostify';
     const draft = extractItem(item, ctx);
-    if (!action || hidesItem(action)) hide(item);
+    if (!action || hidesItem(action)) hidden.hide(item);
     try {
       const r = await api.act(draft, actionId);
-      if (r.item) states.set(item.id, r.item.state);
+      if (r.item) hidden.setState(item.id, r.item.state);
       show(item, { hidden: !!r.item && !r.item.pin, pin: r.item?.pin });
       const done = !r.item
         ? `${name}: undone`
@@ -384,7 +317,7 @@ function startFeed({
         label: 'Undo',
         run: () => {
           // Back at once; then as the background left it (e.g. pinned again).
-          restore(item.id);
+          hidden.restore(item.id);
           pinOff(item.id);
           api
             .undoAction(r.key)
@@ -393,7 +326,7 @@ function startFeed({
         },
       });
     } catch (e) {
-      restore(item.id);
+      hidden.restore(item.id);
       if (isContextInvalidated(e) || alive?.() === false) return orphan();
       button.toast(`Could not run ${name} on this item`);
       console.warn('[ghostify]', e);
@@ -427,7 +360,6 @@ function startFeed({
           item &&
           item.element === n &&
           !hidden.has(item.id) &&
-          !shown.has(item.id) &&
           !pinned.has(item.id) &&
           !offStructure(item)
         )
@@ -446,73 +378,38 @@ function startFeed({
     longPressMs,
   });
 
-  /** Hidden items come back under the veil (on), or are hidden again (off). */
-  const setVeil = (on: boolean) => {
-    if (on === !!veiled) return;
-    if (on) {
-      veiled = veil(doc);
-      for (const [id, { item, handle }] of hidden) {
-        handle.restore();
-        shown.set(id, item);
-      }
-      hidden.clear();
-      drawVeil();
-    } else {
-      veiled?.destroy();
-      veiled = undefined;
-      const items = [...shown.values()];
-      shown.clear();
-      for (const item of items) hide(item);
-    }
-  };
   // The picker also turns the ghost button and pins off; blurred and shown keep them.
   const setPickingMode = (on: boolean) => {
     if (on === picking) return;
     picking = on;
     pins.hidden(on);
     if (on) button.hide();
-    setVeil(picking || view !== 'hidden');
-    drawVeil();
+    hidden.setPicking(on);
   };
   const setHiddenView = (next: HiddenView) => {
-    if (next === view) return;
-    view = next;
-    button.hide();
-    setVeil(picking || view !== 'hidden');
-    drawVeil();
+    if (hidden.setView(next)) button.hide();
   };
   const stopPicking = onPicking(doc, setPickingMode);
   setPickingMode(isPicking(doc));
-  setHiddenView(hiddenView);
+  hidden.setView(hiddenView);
 
-  // A site redesign can leave no item with the saved structure: say so instead of a silent page.
-  const shaped = profile.feeds.filter((f) => hasRequired(f.structure)).map((f) => f.id);
-  const structureTimer =
-    shaped.length > 0
-      ? setTimeout(() => {
-          if (disposed || orphaned) return;
-          const lost = shaped.some((id) => {
-            const items = feed.items().filter((i) => i.feedId === id && i.connected);
-            return items.length >= STRUCTURE_MIN_ITEMS && items.every(offStructure);
-          });
-          if (lost)
-            button.toast(
-              'Ghostify: no post here has every required part saved for this page, so the button is off. Click Edit selectors in the Ghostify popup to update the post structure.',
-              undefined,
-              15000,
-            );
-        }, STRUCTURE_CHECK_MS)
-      : undefined;
+  const stopStructure = watchStructure(feed, profile.feeds, () => {
+    if (orphaned) return;
+    button.toast(
+      'Ghostify: no post here has every required part saved for this page, so the button is off. Click Edit selectors in the Ghostify popup to update the post structure.',
+      undefined,
+      15000,
+    );
+  });
 
   return {
     active: true,
     setHiddenView,
     dispose(o) {
       disposed = true;
-      if (o?.restore) for (const id of [...hidden.keys()]) restore(id);
-      clearTimeout(structureTimer);
+      hidden.destroy(o?.restore);
+      stopStructure();
       stopPicking();
-      veiled?.destroy();
       stopSamples();
       offAdded();
       offUpdated();
