@@ -1,4 +1,4 @@
-import { safeUrl } from '../../background/guard';
+import { safeUrl } from '../../util';
 import { defineAtomic } from '../define';
 
 /** `[title](url)`, with the brackets of the title escaped. */
