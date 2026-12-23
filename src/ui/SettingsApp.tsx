@@ -17,7 +17,7 @@ import { AppearanceSettings } from './AppearanceSettings';
 import { GeneralSettings } from './GeneralSettings';
 import { GhostMark } from './GhostIcon';
 import { PromptSettings } from './PromptSettings';
-import { SitesSettings } from './SitesSettings';
+import { SitesSettings } from './sites/SitesSettings';
 import { TabsSettings } from './TabsSettings';
 import { useActiveCount } from './useAi';
 
