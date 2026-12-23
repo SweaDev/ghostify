@@ -30,7 +30,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: feedgrab T89, released
   Done: the release tarball installs; `bun run check` passes.
 
-- [ ] T218: Every stored and imported feed gets a name
+- [x] T218: Every stored and imported feed gets a name
   Refs: specs/SPEC-v9.md L18-20; specs/PLAN-v9.md L20
   Files: src/sites/registry.ts, src/sites/io.ts, tests/sites.test.ts, tests/builtin.test.ts
   Depends: T216, T217
