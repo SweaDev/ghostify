@@ -1,5 +1,5 @@
 import { isPicking, onPicking, setPicking, veil } from '@/src/feed/reveal';
-import { veilVars } from '@/src/sites/highlight';
+import { HIGHLIGHT_CSS, veilFilter, veilVars } from '@/src/sites/highlight';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { art, BUTTON, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
@@ -134,13 +134,56 @@ describe('veil', () => {
   it('draws each box in its veil style', () => {
     const { a } = setup();
     const look = { ...DEFAULT_VEIL_STYLE, color: '#ff0000', opacity: 30, shadow: 'soft' as const };
-    const v = veil(document, { look });
-    v.set([{ el: a }]);
+    const v = veil(document);
+    v.set([{ el: a, look }]);
     const box = rootOf(a)?.querySelector<HTMLElement>('.hl.ghost');
     for (const [k, val] of Object.entries(veilVars(look)))
       expect(box?.style.getPropertyValue(k)).toBe(val);
     v.destroy();
   });
+
+  it('hides what each item’s veil mode says, and leaves no trace', () => {
+    const { a, b } = setup();
+    b.innerHTML = '<h2>B post</h2><img src="b.jpg">';
+    b.setAttribute('style', 'color: red;');
+    document.body.style.backgroundColor = 'rgb(15, 15, 15)';
+    const before = document.body.innerHTML;
+    const v = veil(document);
+    const deep = { ...DEFAULT_VEIL_STYLE, mode: 'deep' as const };
+    const media = { ...DEFAULT_VEIL_STYLE, mode: 'media' as const };
+    const filter = (el: Element) =>
+      rootOf(el)?.querySelector<HTMLElement>('.hl.ghost')?.style.getPropertyValue('--gv-filter');
+    const backed = (el: HTMLElement) => el.style.backgroundColor === 'rgb(15, 15, 15)';
+    const mediaOf = (el: HTMLElement) =>
+      el.hasAttribute('data-feedgrab-media') && el.style.getPropertyValue('--fd-media-filter');
+    const undo = { label: 'Later', onClick: () => {} };
+
+    v.set([
+      { el: a, look: deep, undo },
+      { el: b, look: media, undo },
+    ]);
+    // One veil in each: Deep blurs over an opaque item, Media the item's media only.
+    expect(document.querySelectorAll('[data-ghostify-veil]')).toHaveLength(2);
+    expect([backed(a), mediaOf(a), filter(a)]).toEqual([true, false, 'blur(6px) saturate(60%)']);
+    expect([backed(b), mediaOf(b), filter(b)]).toEqual([false, 'blur(6px) saturate(60%)', 'none']);
+    // Showing hidden shows both in full.
+    v.set(
+      [
+        { el: a, look: deep, undo },
+        { el: b, look: media, undo },
+      ],
+      { bare: true },
+    );
+    expect([backed(a), mediaOf(b)]).toEqual([false, false]);
+    // Another style on the same item redraws it; Veil changes nothing on the item itself.
+    v.set([{ el: a }, { el: b, look: deep }]);
+    expect([backed(a), mediaOf(a)]).toEqual([false, false]);
+    expect([backed(b), mediaOf(b), filter(b)]).toEqual([true, false, 'blur(6px) saturate(60%)']);
+    v.destroy();
+    expect(document.body.innerHTML).toBe(before);
+    document.body.removeAttribute('style');
+  });
+
   it('keeps hovers and clicks from the post under Show hidden, not under the picker', () => {
     const { a } = setup();
     const v = veil(document);
@@ -194,6 +237,14 @@ describe('veil', () => {
 });
 
 describe('veil vars', () => {
+  it('are the default veil’s in the stylesheet, and Media Veil’s box blurs nothing', () => {
+    for (const [k, v] of Object.entries(veilVars(DEFAULT_VEIL_STYLE)))
+      expect(HIGHLIGHT_CSS).toContain(`${k}: ${v};`);
+    const media = { ...DEFAULT_VEIL_STYLE, mode: 'media' as const };
+    expect(veilVars(media)).toEqual({ ...veilVars(DEFAULT_VEIL_STYLE), '--gv-filter': 'none' });
+    expect(veilFilter(media)).toBe('blur(6px) saturate(60%)');
+  });
+
   it('turn a veil style into CSS', () => {
     expect(veilVars(DEFAULT_VEIL_STYLE)).toEqual({
       '--gv-tint': 'color-mix(in srgb, #7c5cff 12%, transparent)',
