@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.1.2] - 2026-12-23
+### Changed
+- Tidier code with no change in how Ghostify works: large modules are split, drawing code shared by pages and Settings has its own place, and a test keeps the parts apart.
+- The popup loads less code.
+- Every message from a page to the background has its own check; a message without one is refused.
+
 ## [9.1.1] - 2026-12-23
 ### Changed
 - A typed AI model id is saved when you leave the field or press Enter, not on every key.
@@ -525,7 +531,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.1...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.2...HEAD
+[9.1.2]: https://github.com/SweaDev/ghostify/compare/v9.1.1...v9.1.2
 [9.1.1]: https://github.com/SweaDev/ghostify/compare/v9.1.0...v9.1.1
 [9.1.0]: https://github.com/SweaDev/ghostify/compare/v9.0.0...v9.1.0
 [9.0.0]: https://github.com/SweaDev/ghostify/compare/v8.0.0...v9.0.0
