@@ -34,7 +34,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T225, T228
   Done: a feed's button, pin and undo button are its own; another page's feed with the same selectors keeps the site's; tests pass.
 
-- [ ] T230: Settings → Appearance picks a feed for every card
+- [x] T230: Settings → Appearance picks a feed for every card
   Refs: specs/SPEC-v10.md L6, L9; specs/PLAN-v10.md L16-17
   Files: src/ui/SiteScope.tsx, src/ui/AppearanceSettings.tsx, src/ui/ButtonStyleCard.tsx, src/ui/LabelStyleCard.tsx, src/ui/VeilStyleCard.tsx, tests/appearance-settings.test.tsx, tests/veil-style-card.test.tsx
   Depends: T225
