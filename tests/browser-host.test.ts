@@ -82,6 +82,20 @@ describe('BrowserHost', () => {
     expect(deltas).toEqual(['Hi']);
   });
 
+  it('ends a call that is aborted while the AI page still starts', async () => {
+    let open!: (c: Channel) => void;
+    const h = new BrowserHost(() => new Promise((r) => (open = r)));
+    const ac = new AbortController();
+    const call = h.call({ op: 'ping' }, { signal: ac.signal });
+    ac.abort(new Error('Stopped'));
+    await expect(call).rejects.toThrow('Stopped');
+    // The page goes on starting, and the next call uses it.
+    const { ch, sent } = fakeChannel((m, emit) => emit({ id: m.id, type: 'done', result: 'pong' }));
+    open(ch);
+    expect(await h.call({ op: 'ping' })).toBe('pong');
+    expect(sent).toHaveLength(1);
+  });
+
   it('aborts a call (telling the worker) and fails pending calls when the page closes', async () => {
     const { ch, sent, close } = fakeChannel(() => {});
     let connects = 0;
