@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, veilFor, withDefaults } from '@/src/store/settings';
+import { DEFAULT_SETTINGS, feedVeilKey, veilFor, withDefaults } from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE, normalizeVeil } from '@/src/store/veil-style';
 
 describe('veil style', () => {
@@ -34,7 +34,31 @@ describe('veil style', () => {
     const s = withDefaults({ ui: { theme: 'dark' } as never });
     expect(s.ui.veilStyle).toEqual(DEFAULT_VEIL_STYLE);
     expect(s.ui.siteVeilStyles).toEqual({});
+    expect(s.ui.feedVeilStyles).toEqual({});
     expect(DEFAULT_VEIL_STYLE).toMatchObject({ color: '#7c5cff', opacity: 12, blur: 6 });
+  });
+
+  it('has a mode: an older or unknown one is Veil', () => {
+    const { mode: _, ...old } = DEFAULT_VEIL_STYLE;
+    expect(normalizeVeil({ ...old, blur: 9 })).toEqual({ ...DEFAULT_VEIL_STYLE, blur: 9 });
+    expect(DEFAULT_VEIL_STYLE.mode).toBe('veil');
+    expect(normalizeVeil({ mode: 'deep' }).mode).toBe('deep');
+    expect(normalizeVeil({ mode: 'media' }).mode).toBe('media');
+    expect(normalizeVeil({ mode: 'opaque' }).mode).toBe('veil');
+  });
+
+  it("a feed's own veil wins over its site's, on that feed only", () => {
+    const site = { ...DEFAULT_VEIL_STYLE, mode: 'media' as const };
+    const s = withDefaults({
+      ui: {
+        ...DEFAULT_SETTINGS.ui,
+        siteVeilStyles: { devto: site },
+        feedVeilStyles: { [feedVeilKey('devto', 'f1')]: { mode: 'deep', radius: 99 } as never },
+      },
+    });
+    expect(veilFor(s, 'devto', 'f1')).toEqual({ ...DEFAULT_VEIL_STYLE, mode: 'deep', radius: 16 });
+    expect(veilFor(s, 'devto', 'f2')).toEqual(site);
+    expect(veilFor(s, 'other', 'f1')).toEqual(DEFAULT_VEIL_STYLE);
   });
 
   it("a site's own veil wins on that site", () => {
