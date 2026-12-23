@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [10.0.0] - 2026-12-23
 ### Added
 - **Settings → General → Upgrades**: versions that change how your posts are stored offer their upgrade here, and you decide if and when to run it. After such an update, the first active site you open says so once.
 - **Longer post ids**, the first of these upgrades: in a large library, a new post can no longer be taken for a saved one and hidden by mistake. New installs have them from the start.
@@ -540,7 +542,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.1.2...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v10.0.0...HEAD
+[10.0.0]: https://github.com/SweaDev/ghostify/compare/v9.1.2...v10.0.0
 [9.1.2]: https://github.com/SweaDev/ghostify/compare/v9.1.1...v9.1.2
 [9.1.1]: https://github.com/SweaDev/ghostify/compare/v9.1.0...v9.1.1
 [9.1.0]: https://github.com/SweaDev/ghostify/compare/v9.0.0...v9.1.0
