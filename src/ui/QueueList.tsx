@@ -1,23 +1,8 @@
-import type { ReactNode } from 'react';
-import type { GhostItem } from '../store/db';
-import type { ItemCardProps } from './ItemCard';
-import { ItemList } from './ItemList';
+import { ItemList, type ListProps } from './ItemList';
 import { queueDays } from './queue-days';
 
 /** Queued, grouped by the day each item was queued; Today always shows, saying when it is empty. */
-export function QueueList(props: {
-  items: GhostItem[] | undefined;
-  now?: number;
-  compact?: boolean;
-  actions?(item: GhostItem): ReactNode;
-  note?(item: GhostItem): ReactNode;
-  onUnghost?: ItemCardProps['onUnghost'];
-  onOpen?: ItemCardProps['onOpen'];
-  onTag?: ItemCardProps['onTag'];
-  activeTag?: string;
-  selected?: Set<string>;
-  onSelect?: ItemCardProps['onSelect'];
-}) {
+export function QueueList(props: ListProps & { now?: number }) {
   const { items, now, compact, ...list } = props;
   if (!items) return null;
   return (
