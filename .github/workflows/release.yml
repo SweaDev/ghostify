@@ -36,12 +36,10 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  build:
     needs: gate
     if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -64,7 +62,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
@@ -77,7 +75,28 @@ jobs:
         run: |
           bun run zip:newtab
           bun run zip:newtab:firefox
+      - name: Upload the zips
+        uses: actions/upload-artifact@v7
+        with:
+          name: zips
+          path: .output/*.zip
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  # The only job that can write. It runs no code of the project or its dependencies.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the zips
+        uses: actions/download-artifact@v8
+        with:
+          name: zips
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" .output/*.zip --generate-notes
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.zip --verify-tag --generate-notes
