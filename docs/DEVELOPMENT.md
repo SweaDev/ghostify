@@ -56,7 +56,7 @@ Each version of Ghostify is a spec, a plan and a task list in `specs/`. A finish
 
 | Version | Spec, plan, tasks | Tasks | Phases | Status |
 |---|---|---|---|---|
-| v10 | [`SPEC-v10`](../specs/SPEC-v10.md), [`PLAN-v10`](../specs/PLAN-v10.md), [`TASKS-v10`](../specs/TASKS-v10.md) | T225–T232 | 46 | current: each feed its own button and tray |
+| v10 | [`SPEC-v10`](../specs/SPEC-v10.md), [`PLAN-v10`](../specs/PLAN-v10.md), [`TASKS-v10`](../specs/TASKS-v10.md) | T225–T255 | 46–49 | current: each feed its own button and tray; audit fixes; tidying; longer post ids |
 | v9 | [`SPEC-v9`](../specs/SPEC-v9.md), [`PLAN-v9`](../specs/PLAN-v9.md), [`TASKS-v9`](../specs/TASKS-v9.md) | T214–T224 | 44–45 | done: veil modes per site and feed, named feeds, feedgrab 0.15 |
 | v8 | [`SPEC-v8`](../specs/SPEC-v8.md), [`PLAN-v8`](../specs/PLAN-v8.md), [`TASKS-v8`](../specs/TASKS-v8.md) | T183–T213 | 40–43 | done: fixes, tidying, these docs, feedgrab 0.14 |
 | v7 | [`SPEC-v7`](../specs/SPEC-v7.md), [`PLAN-v7`](../specs/PLAN-v7.md), [`TASKS-v7`](../specs/TASKS-v7.md) | T165–T182 | 35–39 | done |
