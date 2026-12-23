@@ -47,18 +47,24 @@ describe('veil style', () => {
     expect(normalizeVeil({ mode: 'opaque' }).mode).toBe('veil');
   });
 
-  it("a feed's own veil wins over its site's, on that feed only", () => {
+  it("a feed's own veil wins over its site's, on that feed only, by its name", () => {
     const site = { ...DEFAULT_VEIL_STYLE, mode: 'media' as const };
     const s = withDefaults({
       ui: {
         ...DEFAULT_SETTINGS.ui,
         siteVeilStyles: { devto: site },
-        feedVeilStyles: { [feedVeilKey('devto', 'f1')]: { mode: 'deep', radius: 99 } as never },
+        feedVeilStyles: {
+          [feedVeilKey('devto', 'home-feed-1')]: { mode: 'deep', radius: 99 } as never,
+        },
       },
     });
-    expect(veilFor(s, 'devto', 'f1')).toEqual({ ...DEFAULT_VEIL_STYLE, mode: 'deep', radius: 16 });
-    expect(veilFor(s, 'devto', 'f2')).toEqual(site);
-    expect(veilFor(s, 'other', 'f1')).toEqual(DEFAULT_VEIL_STYLE);
+    expect(veilFor(s, 'devto', 'home-feed-1')).toEqual({
+      ...DEFAULT_VEIL_STYLE,
+      mode: 'deep',
+      radius: 16,
+    });
+    expect(veilFor(s, 'devto', 'top-feed-1')).toEqual(site);
+    expect(veilFor(s, 'other', 'home-feed-1')).toEqual(DEFAULT_VEIL_STYLE);
   });
 
   it("a site's own veil wins on that site", () => {
