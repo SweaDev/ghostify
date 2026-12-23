@@ -1,5 +1,5 @@
 import type { ButtonPlacement } from '../store/settings';
-import type { VeilShadow, VeilStyle } from '../store/veil-style';
+import type { VeilLook, VeilShadow } from '../store/veil-style';
 import { coloredGlyphSvg, svgUrl } from '../ui/ghost-art';
 
 /** The white ghost that leads every veil label, so it's clear Ghostify drew it. */
@@ -42,8 +42,8 @@ const VEIL_SHADOW: Record<VeilShadow, (c: string) => string> = {
     `0 6px 24px color-mix(in srgb, ${c} 60%, transparent), 0 0 0 1px color-mix(in srgb, ${c} 30%, transparent)`,
 };
 
-/** The `--gv-*` custom properties for a (normalized) veil style. */
-export function veilVars(v: VeilStyle): Record<`--gv-${string}`, string> {
+/** The `--gv-*` custom properties for a (normalized) veil look. */
+export function veilVars(v: VeilLook): Record<`--gv-${string}`, string> {
   const filter = [
     v.blur ? `blur(${v.blur}px)` : '',
     v.saturation < 100 ? `saturate(${v.saturation}%)` : '',
