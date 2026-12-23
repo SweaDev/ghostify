@@ -66,7 +66,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T215, T219
   Done: an edit that changes a feed's id keeps its veil; removing the feed, page or site removes it; tests pass.
 
-- [ ] T224: Docs and version 9.0.0
+- [x] T224: Docs and version 9.0.0
   Refs: specs/PLAN-v9.md L37
   Files: CHANGELOG.md, README.md, docs/FEATURES.md, docs/GUIDE.md, docs/images/*, AGENTS.md, package.json, scripts/release-tags.txt
   Depends: T214-T223
