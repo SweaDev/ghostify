@@ -190,7 +190,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T247
   Done: jsdom 31, auto-icons 2, Playwright 1.66, Transformers.js 4.3.2; the icons are unchanged and the in-browser AI starts in the built extension.
 
-- [ ] T255: Docs and version 10.0.0
+- [x] T255: Docs and version 10.0.0
   Refs: specs/PLAN-v10.md L71-76
   Files: docs/FEATURES.md, docs/GUIDE.md, docs/DEVELOPMENT.md, README.md, CHANGELOG.md, AGENTS.md, docs/images, package.json, scripts/release-tags.txt
   Depends: T248-T254
