@@ -7,7 +7,7 @@ import {
   downloadsItem,
   MODEL_CACHE,
 } from '../store/browser-models';
-import { serializer } from '../util';
+import { atMostEvery, serializer } from '../util';
 
 const serial = serializer('browser-models');
 
@@ -26,16 +26,13 @@ const MISSING_OP = /could not find an implementation for|failed to find kernel f
 export async function downloadModel(spec: Spec, h: BrowserHost = host): Promise<void> {
   const key = specKey(spec);
   await setProgress(key, { loaded: 0, total: 0 });
-  let last = 0;
   try {
     const { bytes } = await h.call<LoadResult>(
       { op: 'load', spec, download: true },
       {
-        onProgress: (loaded, total) => {
-          if (Date.now() - last < 400) return;
-          last = Date.now();
+        onProgress: atMostEvery(400, (loaded: number, total: number) => {
           void setProgress(key, { loaded, total });
-        },
+        }),
       },
     );
     await serial(async () =>
