@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
-import { DEFAULT_BROWSER, type Device } from '../ai/browser/catalog';
+import { DEFAULT_BROWSER, DEVICES, type Device } from '../ai/browser/catalog';
+import { isRecord, safeUrl, serializer } from '../util';
 import {
   type ActionSettings,
   DEFAULT_ACTIONS,
@@ -7,14 +8,15 @@ import {
   type TopAction,
   trayFor,
 } from './actions';
-import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle } from './button-style';
+import { type ButtonStyle, DEFAULT_BUTTON_STYLE, normalizeStyle, num, oneOf } from './button-style';
 import { ofFeeds, resolveScoped } from './feed-key';
 import { DEFAULT_LABEL_STYLE, type LabelStyle, migrateLabel, normalizeLabel } from './label-style';
 import { DEFAULT_TABS, normalizeTabs, type TabSettings } from './tabs';
 import { DEFAULT_VEIL_STYLE, normalizeVeil, type VeilStyle } from './veil-style';
 
 /** `browser` runs downloaded models in the browser itself (no GPU, server or key needed). */
-export type Provider = 'browser' | 'ollama' | 'openai' | 'openrouter' | 'gemini';
+const PROVIDERS = ['browser', 'ollama', 'openai', 'openrouter', 'gemini'] as const;
+export type Provider = (typeof PROVIDERS)[number];
 export type Purpose = 'embedding' | 'general' | 'decision';
 export type KeyProvider = Exclude<Provider, 'ollama' | 'browser'>;
 export type Keys = Partial<Record<KeyProvider, string>>;
@@ -38,7 +40,8 @@ export const DEFAULT_PROMPTS: Prompts = {
   rule: 'Does this feed item match the rule: "{rule}"?',
 };
 
-export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+export type Corner = (typeof CORNERS)[number];
 
 /** Where the floating ghost button sits on a hovered feed item, in px from its corner. */
 export interface ButtonPlacement {
@@ -51,8 +54,10 @@ export interface ButtonPlacement {
 
 export const MAX_BUTTON_MARGIN = 200;
 
-export type SortBy = 'date' | 'relevance';
-export type SortOrder = 'desc' | 'asc' | 'random';
+const SORT_BY = ['date', 'relevance'] as const;
+const SORT_ORDER = ['desc', 'asc', 'random'] as const;
+export type SortBy = (typeof SORT_BY)[number];
+export type SortOrder = (typeof SORT_ORDER)[number];
 /** How the Ghostify page orders items. */
 export interface Sort {
   by: SortBy;
@@ -60,6 +65,9 @@ export interface Sort {
   /** Keeps a random order stable while the list updates; a new seed reshuffles. */
   seed: number;
 }
+
+const THEMES = ['system', 'light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
 
 export interface Settings {
   ai: {
@@ -74,7 +82,7 @@ export interface Settings {
     decision: ModelRef;
   };
   ui: {
-    theme: 'system' | 'light' | 'dark';
+    theme: Theme;
     ghostButton: ButtonPlacement;
     /** Per-site placements (by site id) that replace `ghostButton` on that site. */
     siteGhostButtons: Record<string, ButtonPlacement>;
@@ -150,20 +158,65 @@ const settingsItem = storage.defineItem<Partial<Settings>>('local:settings', { f
 const mapValues = <T>(map: Record<string, T> | undefined, f: (v: unknown) => T) =>
   Object.fromEntries(Object.entries(map ?? {}).map(([k, v]) => [k, f(v)]));
 
-/** Stored settings over the defaults (so new fields get their defaults). */
+const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+const margin = (v: unknown, fallback: number) => num(v, [0, MAX_BUTTON_MARGIN], fallback);
+
+/** A stored position made safe to use: pages compute with it. */
+function normalizePlacement(v: unknown): ButtonPlacement {
+  const p = isRecord(v) ? v : {};
+  const d = DEFAULT_SETTINGS.ui.ghostButton;
+  return {
+    corner: oneOf(p.corner, CORNERS, d.corner),
+    vertical: margin(p.vertical, d.vertical),
+    horizontal: margin(p.horizontal, d.horizontal),
+  };
+}
+
+function normalizeSort(v: unknown): Sort {
+  const s = isRecord(v) ? v : {};
+  const d = DEFAULT_SETTINGS.ui.sort;
+  return {
+    by: oneOf(s.by, SORT_BY, d.by),
+    order: oneOf(s.order, SORT_ORDER, d.order),
+    seed: typeof s.seed === 'number' ? s.seed : d.seed,
+  };
+}
+
+function normalizeRef(v: unknown, d: ModelRef): ModelRef {
+  if (!isRecord(v) || typeof v.model !== 'string' || !PROVIDERS.includes(v.provider as Provider))
+    return d;
+  return v as unknown as ModelRef;
+}
+
+function normalizeAi(v: unknown): Settings['ai'] {
+  const s = isRecord(v) ? v : {};
+  const d = DEFAULT_SETTINGS.ai;
+  const stored = isRecord(s.prompts) ? s.prompts : {};
+  const prompts = { ...DEFAULT_PROMPTS };
+  for (const k of Object.keys(prompts) as PromptKey[])
+    if (typeof stored[k] === 'string') prompts[k] = stored[k];
+  return {
+    enabled: bool(s.enabled, d.enabled),
+    ollamaBaseUrl: safeUrl(s.ollamaBaseUrl) ? (s.ollamaBaseUrl as string) : d.ollamaBaseUrl,
+    device: oneOf(s.device, DEVICES, d.device),
+    embedding: normalizeRef(s.embedding, d.embedding),
+    general: normalizeRef(s.general, d.general),
+    decision: normalizeRef(s.decision, d.decision),
+    prompts,
+  };
+}
+
+/** Stored settings over the defaults, made safe to use (they may come from a backup file). */
 export function withDefaults(s: Partial<Settings>): Settings {
   return {
-    ai: {
-      ...DEFAULT_SETTINGS.ai,
-      ...s.ai,
-      prompts: { ...DEFAULT_PROMPTS, ...s.ai?.prompts },
-    },
+    ai: normalizeAi(s.ai),
     ui: {
       ...DEFAULT_SETTINGS.ui,
       ...s.ui,
-      ghostButton: { ...DEFAULT_SETTINGS.ui.ghostButton, ...s.ui?.ghostButton },
-      siteGhostButtons: { ...s.ui?.siteGhostButtons },
-      feedGhostButtons: { ...s.ui?.feedGhostButtons },
+      theme: oneOf(s.ui?.theme, THEMES, DEFAULT_SETTINGS.ui.theme),
+      ghostButton: normalizePlacement(s.ui?.ghostButton),
+      siteGhostButtons: mapValues(s.ui?.siteGhostButtons, normalizePlacement),
+      feedGhostButtons: mapValues(s.ui?.feedGhostButtons, normalizePlacement),
       buttonStyle: normalizeStyle(s.ui?.buttonStyle),
       siteButtonStyles: mapValues(s.ui?.siteButtonStyles, normalizeStyle),
       feedButtonStyles: mapValues(s.ui?.feedButtonStyles, normalizeStyle),
@@ -177,7 +230,7 @@ export function withDefaults(s: Partial<Settings>): Settings {
       veilStyle: normalizeVeil(s.ui?.veilStyle),
       siteVeilStyles: mapValues(s.ui?.siteVeilStyles, normalizeVeil),
       feedVeilStyles: mapValues(s.ui?.feedVeilStyles, normalizeVeil),
-      sort: { ...DEFAULT_SETTINGS.ui.sort, ...s.ui?.sort },
+      sort: normalizeSort(s.ui?.sort),
     },
     actions: normalizeActions(s.actions),
     tabs: normalizeTabs(s.tabs),
@@ -239,6 +292,16 @@ export const prompt = (s: Settings, k: PromptKey) => s.ai.prompts[k].trim() || D
 
 export const getSettings = async () => withDefaults(await settingsItem.getValue());
 export const saveSettings = (s: Settings) => settingsItem.setValue(s);
+
+const write = serializer('settings');
+
+/** Changes the settings, on the settings as the change before left them (also from another page). */
+export const updateSettings = (change: (s: Settings) => Settings): Promise<void> =>
+  write(async () => {
+    const now = await getSettings();
+    const next = change(now);
+    if (JSON.stringify(next) !== JSON.stringify(now)) await saveSettings(next);
+  });
 
 /**
  * `next`'s changes from `base` applied to `latest`, per top-level key, so a page saving a copy
