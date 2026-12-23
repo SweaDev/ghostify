@@ -9,10 +9,9 @@ import { type ContentRow, db, type GhostItem, type QaEntry } from '../store/db';
 import { getItem, type ListQuery, listItems, updateItem } from '../store/items';
 import { getKeys } from '../store/secrets';
 import { getSettings, prompt, type Settings } from '../store/settings';
+import { atMostEvery } from '../util';
 import { enqueue, JobStopped, runJob, stopJob } from './ai-queue';
 import { copyText } from './clipboard';
-
-export { enqueue, runJob, whenIdle } from './ai-queue';
 
 const env = () => Promise.all([getSettings(), getKeys()]);
 
@@ -174,17 +173,14 @@ export async function digest(key: string): Promise<void> {
         const [s, keys] = await env();
         const cur = await sourceText(key, maxContent(s));
         if (!cur) return;
-        let last = 0;
+        const save = atMostEvery(150, (t: string) => void db.contents.update(key, { digest: t }));
         const text = await digestContent(cur.text, {
           model: languageModel(s.ai.general, s, keys),
           system: prompt(s, 'digest'),
           signal,
           onText: (t) => {
             update({ output: t });
-            if (Date.now() - last > 150) {
-              last = Date.now();
-              void db.contents.update(key, { digest: t });
-            }
+            save(t);
           },
         });
         await db.contents.update(key, { digest: text, digestAt: Date.now() });
@@ -243,17 +239,14 @@ export async function ask(key: string, question: string): Promise<string> {
         const c = await db.contents.get(key);
         if (!cur) return;
         const history = (c?.qa ?? []).filter((x) => x.at < entry.at);
-        let last = 0;
+        const save = atMostEvery(150, (t: string) => void patchQa(key, entry.id, { a: t }));
         const a = await askContent(cur.text, history, entry.q, {
           model: languageModel(s.ai.general, s, keys),
           system: prompt(s, 'ask'),
           signal,
           onText: (t) => {
             update({ output: t });
-            if (Date.now() - last > 150) {
-              last = Date.now();
-              void patchQa(key, entry.id, { a: t });
-            }
+            save(t);
           },
         });
         await patchQa(key, entry.id, { a });
