@@ -61,8 +61,10 @@ export interface RuntimeOptions {
   tray?: TopAction[];
   /** Tray and pin label look. */
   label?: LabelStyle;
-  /** How the veil over hidden items looks. */
+  /** How the veil over hidden items looks and what it hides. */
   veilStyle?: VeilStyle;
+  /** Veils of feeds that have their own, by feed name. */
+  feedVeilStyles?: Record<string, VeilStyle>;
   /** The lists' names, for the veil's labels. */
   tabs?: TabSettings;
   longPressMs?: number;
@@ -142,6 +144,7 @@ function startFeed({
   tray = [],
   label,
   veilStyle,
+  feedVeilStyles = {},
   longPressMs,
   tabs = DEFAULT_TABS,
   hiddenView = 'hidden',
@@ -169,6 +172,7 @@ function startFeed({
   // Blurred or shown, each veiled item gets an undo button in its veil, at the ghost button's
   // spot, that names its list; only the picker's veil labels the item itself. Shown, the veil is
   // bare: no box, just that button's glyph.
+  const feedNames = new Map(profile.feeds.map((f) => [f.id, f.name ?? '']));
   const drawVeil = () => {
     const undo = view !== 'hidden' && !picking;
     veiled?.set(
@@ -178,6 +182,7 @@ function startFeed({
         return {
           el: i.element,
           list,
+          look: feedVeilStyles[feedNames.get(i.feedId) ?? ''] ?? veilStyle,
           undo: undo
             ? { label: list, glyph: tabGlyph(tabs, state), onClick: () => void unhide(i) }
             : undefined,
@@ -440,7 +445,7 @@ function startFeed({
   const setVeil = (on: boolean) => {
     if (on === !!veiled) return;
     if (on) {
-      veiled = veil(doc, { placement, style, label, look: veilStyle });
+      veiled = veil(doc, { placement, style, label });
       for (const [id, { item, handle }] of hidden) {
         handle.restore();
         shown.set(id, item);
