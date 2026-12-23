@@ -78,7 +78,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: bad positions, sort, theme and AI settings read as defaults; tests pass.
 
-- [ ] T237: Stopping AI works at any time
+- [x] T237: Stopping AI works at any time
   Refs: specs/SPEC-v10.md L25; specs/PLAN-v10.md L40-41
   Files: src/ai, src/background/ai-queue.ts, src/ui/DraftInput.tsx, src/ui/ModelPicker.tsx, tests/browser-host.test.ts, tests/browser-worker.test.ts, tests/browser-provider.test.ts, tests/decision.test.ts, tests/ai-queue.test.ts, tests/models.test.tsx
   Depends: T234
