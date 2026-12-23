@@ -101,28 +101,32 @@ async function openai(o: CatalogOptions, fetcher: typeof fetch): Promise<ModelIn
   return data.map((m) => ({ id: m.id, kinds: openaiKinds(m.id) }));
 }
 
-/** Ollama's `/api/show` declares `capabilities` (completion, embedding, decision, …). */
+/** What an Ollama model seems to do by its name, when Ollama doesn't say. */
+export function guessKinds(id: string): Kind[] {
+  const embedding = /embed/i.test(id);
+  return kinds(
+    embedding && 'embedding',
+    !embedding && 'chat',
+    DECISION_NAME.test(id) && 'decision',
+  );
+}
+
+/**
+ * What an Ollama model does: `/api/show` declares `capabilities` (completion, embedding, decision,
+ * …). Rejects when Ollama can't be asked.
+ */
 export async function ollamaKinds(
   baseUrl: string,
   id: string,
   fetcher: typeof fetch = fetch,
 ): Promise<Kind[]> {
-  const caps = await getJson<{ capabilities?: string[] }>(
+  const { capabilities: caps } = await getJson<{ capabilities?: string[] }>(
     fetcher,
     `${baseUrl.replace(/\/+$/, '')}/api/show`,
     { method: 'POST', body: JSON.stringify({ model: id }) },
-  )
-    .then((r) => r.capabilities)
-    .catch(() => undefined);
-  // Older Ollama versions report no capabilities: guess from the name.
-  if (!caps?.length) {
-    const embedding = /embed/i.test(id);
-    return kinds(
-      embedding && 'embedding',
-      !embedding && 'chat',
-      DECISION_NAME.test(id) && 'decision',
-    );
-  }
+  );
+  // Older Ollama versions report no capabilities.
+  if (!caps?.length) return guessKinds(id);
   return kinds(
     caps.includes('embedding') && 'embedding',
     caps.includes('completion') && 'chat',
@@ -134,7 +138,10 @@ async function ollama(o: CatalogOptions, fetcher: typeof fetch): Promise<ModelIn
   const st = await ollamaStatus(o.ollamaBaseUrl, fetcher);
   if (!st.ok) throw new Error(st.error);
   return Promise.all(
-    st.models.map(async (id) => ({ id, kinds: await ollamaKinds(o.ollamaBaseUrl, id, fetcher) })),
+    st.models.map(async (id) => ({
+      id,
+      kinds: await ollamaKinds(o.ollamaBaseUrl, id, fetcher).catch(() => guessKinds(id)),
+    })),
   );
 }
 
