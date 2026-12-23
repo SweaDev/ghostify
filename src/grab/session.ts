@@ -26,6 +26,7 @@ import {
 import { detectView, pageKey, type Site, type View } from '../sites/model';
 import { existingEntry, findSite, mergePicked } from '../sites/picker';
 import { poolAround, startingParts, withStructure } from '../sites/structure';
+import { errorText } from '../util';
 import { describeContent, imageOriginsOf } from './content';
 import { type Draft, Drafts } from './drafts';
 import type { DockPrefs, GrabCommand, GrabFeed, GrabState } from './protocol';
@@ -210,7 +211,7 @@ export class GrabSession {
       if (this.state.error) this.emit({ error: undefined });
     } catch (e) {
       this.emit({
-        error: e instanceof Error ? e.message : String(e),
+        error: errorText(e),
         picking: undefined,
         busy: undefined,
       });
