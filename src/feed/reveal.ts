@@ -1,10 +1,4 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
-import { HIGHLIGHT_CSS, undoSide, veilFilter, veilVars } from '../sites/highlight';
-import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
-import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
-import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
-import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
-import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
 import {
   BUTTON_CSS,
   glyphSvg,
@@ -12,7 +6,13 @@ import {
   labelRoom,
   labelVars,
   styleVars,
-} from '../ui/button-look';
+} from '../look/button-look';
+import { HIGHLIGHT_CSS, undoSide, veilFilter, veilVars } from '../look/veil';
+import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
+import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
+import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
+import { DEFAULT_VEIL_STYLE, type VeilStyle } from '../store/veil-style';
 import { type ButtonLook, buttonInset } from './ghost-button';
 
 const PICKING_EVENT = 'ghostify:picking';
