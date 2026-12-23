@@ -1,5 +1,5 @@
 import type { ImgHTMLAttributes } from 'react';
-import { MARK_SVG, STICKER_SVG, svgUrl } from './ghost-art';
+import { MARK_SVG, STICKER_SVG, svgUrl } from '../look/ghost-art';
 
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>;
 
