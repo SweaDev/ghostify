@@ -21,10 +21,6 @@ export function panelUrl(launch: Launch, mode: 'docked' | 'window'): string {
   return `${browser.runtime.getURL('/grab.html')}?${q}`;
 }
 
-/**
- * Runs the Grab panel on this page: docks the panel (or follows it into its own window), drives
- * feedgrab on the page for it, and saves the site when the user is done. One session per page.
- */
 /** Opens the panel's own window; the dock hides only once it opened, so the panel never vanishes. */
 export function popOutPanel(open: () => Promise<unknown>, dock: { hide(): void }): Promise<void> {
   return open().then(
@@ -33,6 +29,10 @@ export function popOutPanel(open: () => Promise<unknown>, dock: { hide(): void }
   );
 }
 
+/**
+ * Runs the Grab panel on this page: docks the panel (or follows it into its own window), drives
+ * feedgrab on the page for it, and saves the site when the user is done. One session per page.
+ */
 export async function runGrab(doc: Document = document): Promise<void> {
   const started = (globalThis as Record<string, unknown>)[LAUNCH_KEY] as Launch | undefined;
   if (!started || doc.querySelector('[data-ghostify-grab]')) return;
