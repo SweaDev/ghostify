@@ -52,7 +52,7 @@ const MODES: Record<VeilMode, { name: string; hides: string }> = {
   veil: {
     name: 'Veil',
     hides:
-      'Blurs what the page lets it. On some pages, like YouTube’s sidebar, text shows through.',
+      'Blurs what the page lets it. On some pages, like YouTube’s sidebar, text can show through.',
   },
   deep: { name: 'Deep Veil', hides: 'Blurs the whole post, text included, on every site.' },
   media: { name: 'Media Veil', hides: 'Blurs only pictures and videos. Text stays sharp.' },
