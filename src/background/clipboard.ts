@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
+import { ensureOffscreen } from '../offscreen';
 import { sleep } from '../util';
-import { ensureOffscreen } from './offscreen';
 
 /** The message the background sends the offscreen document to copy text. */
 export const COPY_MESSAGE = 'ghostify:copy';
