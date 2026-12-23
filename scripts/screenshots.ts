@@ -331,8 +331,10 @@ await seed.evaluate(
       const open = indexedDB.open('ghostify');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
-        const tx = open.result.transaction('items', 'readwrite');
+        const tx = open.result.transaction(['items', 'meta'], 'readwrite');
         for (const item of items) tx.objectStore('items').put(item);
+        // A new library, so the feed shows no notice about an upgrade.
+        tx.objectStore('meta').put({ key: 'idFormat', value: 'long' });
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       };
