@@ -68,14 +68,21 @@ describe('factoryReset', () => {
       ui: {
         ...DEFAULT_SETTINGS.ui,
         theme: 'dark',
+        feedLabelStyles: { 'devto|home-feed-1': DEFAULT_SETTINGS.ui.labelStyle },
         feedVeilStyles: {
           'devto|home-feed-1': { ...DEFAULT_SETTINGS.ui.veilStyle, mode: 'deep' },
         },
       },
     });
+    const { actions } = await getSettings();
+    await saveSettings({
+      ...(await getSettings()),
+      actions: { ...actions, feedTrays: { 'devto|home-feed-1': ['later'] } },
+    });
     await storage.setItem('local:aiPaused', true);
     await factoryReset('preferences', 10);
     const s = await getSettings();
+    expect(s.actions.feedTrays).toEqual({});
     expect(s.ui).toEqual(DEFAULT_SETTINGS.ui);
     expect(s.page).toEqual(DEFAULT_SETTINGS.page);
     expect(s.ai.enabled).toBe(true);
