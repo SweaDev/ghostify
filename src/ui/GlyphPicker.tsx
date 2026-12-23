@@ -8,6 +8,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { BUTTON_CSS, glyphSvg, styleVars } from '../look/button-look';
+import { EMOJI_FONT } from '../look/ghost-art';
+import { ART } from '../look/glyph-art';
 import type { ButtonStyle } from '../store/button-style';
 import {
   ART_IDS,
@@ -18,10 +21,7 @@ import {
   isGlyphChar,
   resolveGlyph,
 } from '../store/glyph';
-import { BUTTON_CSS, glyphSvg, styleVars } from './button-look';
 import { ColorField } from './ColorField';
-import { EMOJI_FONT } from './ghost-art';
-import { ART } from './glyph-art';
 import { type GlyphHit, type GlyphRow, loadGlyphNames, searchGlyphs } from './glyph-search';
 import { btn, btnQuiet, field } from './kit';
 import { useDismiss, useFocusIn } from './layers';
