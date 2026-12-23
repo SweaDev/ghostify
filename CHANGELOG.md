@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.0.0] - 2026-12-23
+### Added
+- Three veils over Blurred posts: **Veil** (as before, the default), **Deep Veil** (blurs all of the post, text included, on every site) and **Media Veil** (blurs only pictures and videos), in Settings → Appearance → Veil.
+- A feed can have its own veil, as a site can.
+- Every feed has a name, such as `home-feed-1` or `explore-feed-2`, that you can change in Settings → Sites and in the Grab panel. Feeds you already have are named for you.
+### Changed
+- The veil's preview shows a post with a picture and text, also on a page where text shows through the plain Veil, as on YouTube's sidebar.
+- Settings and the Grab panel show feeds by name instead of number.
+- Built on feedgrab 0.15.0.
+
 ## [8.0.0] - 2026-12-09
 ### Changed
 - Built on feedgrab 0.14.2: its www. host match, item ids, content kinds, provider names, overlay attribute and model providers replace Ghostify's copies.
@@ -491,7 +501,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search index builds in the background, with live progress.
 - Ollama setup guide in the README.
 
-[Unreleased]: https://github.com/SweaDev/ghostify/compare/v8.0.0...HEAD
+[Unreleased]: https://github.com/SweaDev/ghostify/compare/v9.0.0...HEAD
+[9.0.0]: https://github.com/SweaDev/ghostify/compare/v8.0.0...v9.0.0
 [8.0.0]: https://github.com/SweaDev/ghostify/compare/v7.4.1...v8.0.0
 [7.4.1]: https://github.com/SweaDev/ghostify/compare/v7.4.0...v7.4.1
 [7.4.0]: https://github.com/SweaDev/ghostify/compare/v7.3.2...v7.4.0
