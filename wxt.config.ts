@@ -44,7 +44,10 @@ export default defineConfig({
     action: { default_title: 'Ghostify' },
     // No remote code; wasm is allowed for the in-browser models (ONNX Runtime Web).
     content_security_policy: {
-      extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+      // Ghostify's pages show content from sites, which must not post a form anywhere. No `base-uri`:
+      // it would also block the <base> that `parseDocument` gives a fetched page's document.
+      extension_pages:
+        "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; form-action 'none';",
     },
     ...(browser === 'firefox' && {
       browser_specific_settings: {
