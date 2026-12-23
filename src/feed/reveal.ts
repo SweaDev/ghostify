@@ -1,5 +1,5 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
-import { HIGHLIGHT_CSS, undoSide, veilVars } from '../sites/highlight';
+import { HIGHLIGHT_CSS, undoSide, veilFilter, veilVars } from '../sites/highlight';
 import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
@@ -57,6 +57,8 @@ export interface VeilItem {
   el: Element;
   /** The name of the item's list (unset: Ghostified). */
   list?: string;
+  /** How its veil looks and what it hides (its feed's style; the default veil when unset). */
+  look?: VeilStyle;
   /** Its button shows `glyph` (the list's; the ghost button's when unset). */
   undo?: { label: string; glyph?: Glyph; onClick(): void };
 }
@@ -66,8 +68,6 @@ export interface VeilOptions {
   placement?: ButtonPlacement;
   style?: ButtonStyle;
   label?: LabelStyle;
-  /** How the veil itself looks. */
-  look?: VeilStyle;
 }
 
 export interface VeilSetOptions {
@@ -109,7 +109,9 @@ function undoBelow(l: LabelStyle, p: ButtonPlacement): boolean {
 /**
  * Blurred boxes labelled with the item's list, each in a layer feedgrab puts inside its item
  * (`overlayItem`): it covers the item in any layout, scrolls with it and stays under the site's
- * headers and menus. Blurred, the item's undo button lives in the same layer, and the veil keeps
+ * headers and menus. Deep Veil also makes the item opaque, so the box's blur covers all of it where
+ * the page would let text show through; Media Veil has the item's media filtered instead of the
+ * box's backdrop, so its text stays sharp. Blurred, the item's undo button lives in the same layer, and the veil keeps
  * the pointer from the post; Showing hidden (`bare`), only that button is left.
  */
 export function veil(doc: Document, opts: VeilOptions = {}): Veil {
@@ -121,7 +123,6 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     ...labelVars(label),
     ...buttonInset(placement),
   };
-  const boxVars = Object.entries(veilVars(opts.look ?? DEFAULT_VEIL_STYLE));
   const layers = new Map<Element, { layer: ItemOverlay; key: string }>();
   /** The latest undo of each item, so a redraw isn't needed when only the callback changes. */
   const undos = new Map<Element, () => void>();
@@ -154,10 +155,10 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   };
 
   /** The blurred box, labelled with `text`. */
-  const box = (text?: string) => {
+  const box = (veilStyle: VeilStyle, text?: string) => {
     const box = doc.createElement('div');
     box.className = 'hl ghost';
-    for (const [k, v] of boxVars) box.style.setProperty(k, v);
+    for (const [k, v] of Object.entries(veilVars(veilStyle))) box.style.setProperty(k, v);
     if (text) {
       const tag = doc.createElement('span');
       tag.className = 'hl-label';
@@ -170,6 +171,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   const draw = (
     el: Element,
     { root }: ItemOverlay,
+    veilStyle: VeilStyle,
     text?: string,
     undo?: VeilItem['undo'],
     bare = false,
@@ -177,7 +179,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     const style = doc.createElement('style');
     style.textContent = undo === undefined ? HIGHLIGHT_CSS : HIGHLIGHT_CSS + UNDO_CSS;
     if (bare) root.replaceChildren(style);
-    else root.replaceChildren(style, box(text));
+    else root.replaceChildren(style, box(veilStyle, text));
     if (undo !== undefined) root.append(undoButton(undo.label, undo.glyph ?? BUTTON, el, bare));
   };
 
@@ -190,9 +192,9 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           layers.delete(el);
           undos.delete(el);
         }
-      for (const { el, list, undo } of items) {
+      for (const { el, list, undo, look: veilStyle = DEFAULT_VEIL_STYLE } of items) {
         const text = labelled && !bare ? (list ?? 'Ghostified') : undefined;
-        const key = `${bare ? 'bare' : (text ?? '')}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}`;
+        const key = `${bare ? 'bare' : (text ?? '')}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}|${JSON.stringify(veilStyle)}`;
         if (undo) undos.set(el, undo.onClick);
         else undos.delete(el);
         let held = layers.get(el);
@@ -204,9 +206,11 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
         // Blurred (an undo button on a box), the veil keeps hovers and clicks from the post; the
         // picker's veil lets them through to pick feeds, and Showing hidden leaves the post usable.
         held.layer.block(!!undo && !bare);
+        held.layer.back(veilStyle.mode === 'deep' && !bare);
+        held.layer.filterMedia(veilStyle.mode === 'media' && !bare ? veilFilter(veilStyle) : null);
         if (held.key === key) continue;
         held.key = key;
-        draw(el, held.layer, text, undo, bare);
+        draw(el, held.layer, veilStyle, text, undo, bare);
       }
     },
     destroy() {
