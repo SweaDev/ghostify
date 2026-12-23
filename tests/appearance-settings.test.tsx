@@ -1,10 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { DEVTO_SITE } from '@/src/sites/defaults';
 import { sitesItem } from '@/src/sites/registry';
 import { DEFAULT_BUTTON_STYLE } from '@/src/store/button-style';
 import { ART_IDS, art, EMOJI_GHOST } from '@/src/store/glyph';
 import { DEFAULT_LABEL_STYLE } from '@/src/store/label-style';
-import { DEFAULT_SETTINGS, getSettings, placementFor, withDefaults } from '@/src/store/settings';
+import {
+  DEFAULT_SETTINGS,
+  getSettings,
+  placementFor,
+  saveSettings,
+  withDefaults,
+} from '@/src/store/settings';
 import { DEFAULT_VEIL_STYLE } from '@/src/store/veil-style';
 import { AppearanceSettings } from '@/src/ui/AppearanceSettings';
 import { GeneralSettings } from '@/src/ui/GeneralSettings';
@@ -20,10 +27,13 @@ describe('appearance settings', () => {
       theme: 'dark',
       ghostButton: { ...DEFAULT_SETTINGS.ui.ghostButton, corner: 'bottom-left' },
       siteGhostButtons: {},
+      feedGhostButtons: {},
       buttonStyle: DEFAULT_SETTINGS.ui.buttonStyle,
       siteButtonStyles: {},
+      feedButtonStyles: {},
       labelStyle: DEFAULT_LABEL_STYLE,
       siteLabelStyles: {},
+      feedLabelStyles: {},
       veilStyle: DEFAULT_VEIL_STYLE,
       siteVeilStyles: {},
       feedVeilStyles: {},
@@ -357,5 +367,62 @@ describe('saving the open page', () => {
     expect(toggle.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(toggle);
     await vi.waitFor(async () => expect((await getSettings()).page.captureOffline).toBe(false));
+  });
+});
+
+describe('a feed’s own position, look and labels', () => {
+  it('start from its site’s, change alone, show in the pickers and go back', async () => {
+    await sitesItem.setValue([DEVTO_SITE]);
+    const { ui } = DEFAULT_SETTINGS;
+    const site = { ...ui.ghostButton, vertical: 21 };
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      ui: { ...ui, siteGhostButtons: { devto: site } },
+    });
+    render(<AppearanceSettings />);
+    const label = DEVTO_SITE.label;
+    await screen.findByRole('option', { name: `${label} (own position)` });
+    fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
+    fireEvent.change(screen.getByLabelText('Feed'), { target: { value: 'home-feed-1' } });
+    for (const noun of ['position', 'look', 'labels', 'veil'])
+      expect(screen.getByText(`Uses the ${noun} of ${label}`)).toBeTruthy();
+    const top = () => screen.getByLabelText<HTMLInputElement>('From top');
+    expect(top().value).toBe('21');
+    expect(top().closest('fieldset:disabled')).toBeTruthy();
+
+    for (const noun of ['position', 'look', 'labels'])
+      await act(async () => {
+        fireEvent.click(screen.getByRole('switch', { name: `Own ${noun} for home-feed-1` }));
+      });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: 'Bottom left' }));
+    });
+    await vi.waitFor(async () => {
+      const s = (await getSettings()).ui;
+      const key = 'devto|home-feed-1';
+      expect(s.feedGhostButtons).toEqual({ [key]: { ...site, corner: 'bottom-left' } });
+      expect(s.feedButtonStyles).toEqual({ [key]: ui.buttonStyle });
+      expect(s.feedLabelStyles).toEqual({ [key]: ui.labelStyle });
+      expect(s.siteGhostButtons).toEqual({ devto: site });
+      expect(s.feedVeilStyles).toEqual({});
+    });
+    screen.getByRole('option', { name: 'home-feed-1 · / (own position, look and labels)' });
+    screen.getByRole('option', { name: `${label} (own position and feed settings)` });
+
+    // Another feed, and another site picked later, start from their own scope.
+    fireEvent.change(screen.getByLabelText('Feed'), { target: { value: 'latest-feed-1' } });
+    expect(top().value).toBe('21');
+    fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: '' } });
+    expect(screen.queryByLabelText('Feed')).toBeNull();
+    expect(top().value).toBe('8');
+    fireEvent.change(screen.getByLabelText('Applies to'), { target: { value: 'devto' } });
+    expect(screen.getByLabelText<HTMLSelectElement>('Feed').value).toBe('');
+
+    fireEvent.change(screen.getByLabelText('Feed'), { target: { value: 'home-feed-1' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('switch', { name: 'Own position for home-feed-1' }));
+    });
+    await vi.waitFor(async () => expect((await getSettings()).ui.feedGhostButtons).toEqual({}));
+    expect(top().value).toBe('21');
   });
 });
