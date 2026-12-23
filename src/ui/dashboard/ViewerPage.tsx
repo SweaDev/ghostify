@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { sendMessage } from '../../messaging';
 import { db } from '../../store/db';
+import { currentKey } from '../../store/id-format';
 import { errorText } from '../../util';
 import { GhostIcon } from '../GhostIcon';
 import { ItemDetail, type ViewerTab } from '../ItemDetail';
@@ -16,7 +17,12 @@ export const regenerate = (key: string, show: (message: string) => void) =>
 
 /** One item's viewer as a whole page (`dashboard.html#item=<key>`). */
 export function ViewerPage(props: { itemKey: string; tab?: ViewerTab; onBack(): void }) {
-  const item = useLiveQuery(() => db.items.get(props.itemKey), [props.itemKey], null);
+  const item = useLiveQuery(
+    // An address from before the library was upgraded still opens its post.
+    async () => db.items.get(await currentKey(props.itemKey)),
+    [props.itemKey],
+    null,
+  );
   const [settings] = useSettings();
   const toast = useToast();
   useEffect(() => {
