@@ -22,7 +22,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T225
   Done: an action only in a feed's tray runs; one in no tray of the site is refused; tests pass.
 
-- [ ] T228: The button, pins and undo buttons take a look per item
+- [x] T228: The button, pins and undo buttons take a look per item
   Refs: specs/SPEC-v10.md L11-12; specs/PLAN-v10.md L13-14
   Files: src/feed/ghost-button.ts, src/feed/pins.ts, src/feed/reveal.ts, src/feed/label-reveal.ts, tests/ghost-button.test.ts, tests/reveal.test.ts, tests/label-reveal.test.ts
   Depends: none
