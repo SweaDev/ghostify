@@ -8,8 +8,7 @@ import type { ListQuery } from './store/items';
 import type { Purpose } from './store/settings';
 
 export type LlmReply =
-  | { ok: true; res: unknown }
-  | { ok: false; error: { code: string; message: string } };
+  { ok: true; res: unknown } | { ok: false; error: { code: string; message: string } };
 
 export interface ProtocolMap {
   /** Of `ids` on `host`: the ones to hide (with their list), and the pinned action of the rest. */
