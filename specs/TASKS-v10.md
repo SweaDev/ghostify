@@ -178,7 +178,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: T251
   Done: once in total with several tabs open; none for new installs; tests pass.
 
-- [ ] T253: Storage that stays
+- [x] T253: Storage that stays
   Refs: specs/SPEC-v10.md L43; specs/PLAN-v10.md L67, L69
   Files: wxt.config.ts, src/ui/StorageSettings.tsx, tests/storage-settings.test.tsx
   Depends: none
