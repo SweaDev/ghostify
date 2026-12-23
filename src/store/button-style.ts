@@ -83,7 +83,8 @@ export const color = (v: unknown, fallback: string) => (isHex(v) ? v.toLowerCase
 export const num = (v: unknown, [min, max]: readonly [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 
-const oneOf = <T extends string>(v: unknown, list: readonly T[], fallback: T): T =>
+/** A stored value if it is one of `list`, else the fallback. */
+export const oneOf = <T extends string>(v: unknown, list: readonly T[], fallback: T): T =>
   list.includes(v as T) ? (v as T) : fallback;
 
 const shadow = (v: Partial<Shadow> | undefined, d: Shadow): Shadow => ({
