@@ -1,6 +1,6 @@
 import { type ItemOverlay, overlayItem } from 'feedgrab/overlay';
 import { HIGHLIGHT_CSS, undoSide, veilFilter, veilVars } from '../sites/highlight';
-import { type ButtonStyle, DEFAULT_BUTTON_STYLE } from '../store/button-style';
+import { DEFAULT_BUTTON_STYLE } from '../store/button-style';
 import { BUTTON, type Glyph, resolveGlyph } from '../store/glyph';
 import { DEFAULT_LABEL_STYLE, type LabelStyle } from '../store/label-style';
 import { type ButtonPlacement, DEFAULT_SETTINGS } from '../store/settings';
@@ -13,7 +13,7 @@ import {
   labelVars,
   styleVars,
 } from '../ui/button-look';
-import { buttonInset } from './ghost-button';
+import { type ButtonLook, buttonInset } from './ghost-button';
 
 const PICKING_EVENT = 'ghostify:picking';
 /**
@@ -59,15 +59,10 @@ export interface VeilItem {
   list?: string;
   /** How its veil looks and what it hides (its feed's style; the default veil when unset). */
   look?: VeilStyle;
+  /** The ghost button's look, labels and spot on its feed, which its undo button takes. */
+  button?: ButtonLook;
   /** Its button shows `glyph` (the list's; the ghost button's when unset). */
   undo?: { label: string; glyph?: Glyph; onClick(): void };
-}
-
-export interface VeilOptions {
-  /** Where the undo button sits (the ghost button's spot). */
-  placement?: ButtonPlacement;
-  style?: ButtonStyle;
-  label?: LabelStyle;
 }
 
 export interface VeilSetOptions {
@@ -92,6 +87,8 @@ ${LABEL_CSS}
 .slot { position: absolute; pointer-events: auto; }
 .gb { animation: none; opacity: 1; }`;
 
+type UndoLook = Required<Omit<ButtonLook, 'tray'>>;
+
 /** Events a press on the undo button keeps from the site (a card link must not open). */
 const SWALLOW = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart'];
 
@@ -114,20 +111,22 @@ function undoBelow(l: LabelStyle, p: ButtonPlacement): boolean {
  * box's backdrop, so its text stays sharp. Blurred, the item's undo button lives in the same layer, and the veil keeps
  * the pointer from the post; Showing hidden (`bare`), only that button is left.
  */
-export function veil(doc: Document, opts: VeilOptions = {}): Veil {
-  const placement = opts.placement ?? DEFAULT_SETTINGS.ui.ghostButton;
-  const look = opts.style ?? DEFAULT_BUTTON_STYLE;
-  const label = opts.label ?? DEFAULT_LABEL_STYLE;
-  const vars: Record<string, string> = {
-    ...styleVars(look),
-    ...labelVars(label),
-    ...buttonInset(placement),
-  };
+export function veil(doc: Document): Veil {
   const layers = new Map<Element, { layer: ItemOverlay; key: string }>();
   /** The latest undo of each item, so a redraw isn't needed when only the callback changes. */
   const undos = new Map<Element, () => void>();
 
-  const undoButton = (text: string, glyph: Glyph, el: Element, bare: boolean) => {
+  const undoButton = (
+    el: Element,
+    { label: text, glyph = BUTTON }: NonNullable<VeilItem['undo']>,
+    { placement, style, label }: UndoLook,
+    bare: boolean,
+  ) => {
+    const vars: Record<string, string> = {
+      ...styleVars(style),
+      ...labelVars(label),
+      ...buttonInset(placement),
+    };
     const slot = doc.createElement('div');
     slot.className = `slot show ${undoSide(placement)}${label.show && !bare ? '' : ' nolabels'}${
       undoBelow(label, placement) ? ' below' : ''
@@ -142,7 +141,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
     b.title = `${text} (click to undo)`;
     b.setAttribute('aria-label', `${text}: click to undo`);
     b.setAttribute('aria-pressed', 'true');
-    b.innerHTML = glyphSvg(resolveGlyph(glyph, look.glyph));
+    b.innerHTML = glyphSvg(resolveGlyph(glyph, style.glyph));
     for (const type of SWALLOW)
       b.addEventListener(type, (e) => {
         e.stopPropagation();
@@ -169,18 +168,18 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
   };
 
   const draw = (
-    el: Element,
+    { el, undo }: VeilItem,
     { root }: ItemOverlay,
     veilStyle: VeilStyle,
+    button: UndoLook,
     text?: string,
-    undo?: VeilItem['undo'],
     bare = false,
   ) => {
     const style = doc.createElement('style');
     style.textContent = undo === undefined ? HIGHLIGHT_CSS : HIGHLIGHT_CSS + UNDO_CSS;
     if (bare) root.replaceChildren(style);
     else root.replaceChildren(style, box(veilStyle, text));
-    if (undo !== undefined) root.append(undoButton(undo.label, undo.glyph ?? BUTTON, el, bare));
+    if (undo !== undefined) root.append(undoButton(el, undo, button, bare));
   };
 
   return {
@@ -192,9 +191,15 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
           layers.delete(el);
           undos.delete(el);
         }
-      for (const { el, list, undo, look: veilStyle = DEFAULT_VEIL_STYLE } of items) {
+      for (const item of items) {
+        const { el, list, undo, look: veilStyle = DEFAULT_VEIL_STYLE } = item;
+        const button: UndoLook = {
+          placement: item.button?.placement ?? DEFAULT_SETTINGS.ui.ghostButton,
+          style: item.button?.style ?? DEFAULT_BUTTON_STYLE,
+          label: item.button?.label ?? DEFAULT_LABEL_STYLE,
+        };
         const text = labelled && !bare ? (list ?? 'Ghostified') : undefined;
-        const key = `${bare ? 'bare' : (text ?? '')}|${undo ? `undo:${undo.label}:${JSON.stringify(undo.glyph)}` : ''}|${JSON.stringify(veilStyle)}`;
+        const key = `${bare ? 'bare' : (text ?? '')}|${undo ? `undo:${undo.label}:${JSON.stringify([undo.glyph, button])}` : ''}|${JSON.stringify(veilStyle)}`;
         if (undo) undos.set(el, undo.onClick);
         else undos.delete(el);
         let held = layers.get(el);
@@ -210,7 +215,7 @@ export function veil(doc: Document, opts: VeilOptions = {}): Veil {
         held.layer.filterMedia(veilStyle.mode === 'media' && !bare ? veilFilter(veilStyle) : null);
         if (held.key === key) continue;
         held.key = key;
-        draw(el, held.layer, veilStyle, text, undo, bare);
+        draw(item, held.layer, veilStyle, button, text, bare);
       }
     },
     destroy() {
