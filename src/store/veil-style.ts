@@ -1,5 +1,12 @@
 import { color, num } from './button-style';
 
+/**
+ * What the veil hides. `veil`: what the page lets a backdrop blur reach, so text can show through
+ * on some sites. `deep`: all of the post. `media`: only its pictures and videos.
+ */
+export const VEIL_MODES = ['veil', 'deep', 'media'] as const;
+export type VeilMode = (typeof VEIL_MODES)[number];
+
 /** The line around the veil. */
 export const VEIL_BORDERS = ['dashed', 'solid', 'dotted', 'none'] as const;
 export type VeilBorder = (typeof VEIL_BORDERS)[number];
@@ -8,8 +15,9 @@ export type VeilBorder = (typeof VEIL_BORDERS)[number];
 export const VEIL_SHADOWS = ['none', 'soft', 'strong'] as const;
 export type VeilShadow = (typeof VEIL_SHADOWS)[number];
 
-/** How the Show hidden veil over a hidden post looks. */
+/** What the veil over a Blurred post hides, and how it looks. */
 export interface VeilStyle {
+  mode: VeilMode;
   /** The tint laid over the post. */
   color: string;
   /** How strong the tint is, in %. */
@@ -26,6 +34,9 @@ export interface VeilStyle {
   shadowColor: string;
 }
 
+/** A veil's look, whatever it hides. */
+export type VeilLook = Omit<VeilStyle, 'mode'>;
+
 export const VEIL_LIMITS = {
   opacity: [0, 60],
   blur: [0, 20],
@@ -36,6 +47,7 @@ export const VEIL_LIMITS = {
 
 /** Violet mist: the veil's look before it could be changed. */
 export const DEFAULT_VEIL_STYLE: VeilStyle = {
+  mode: 'veil',
   color: '#7c5cff',
   opacity: 12,
   blur: 6,
@@ -54,6 +66,7 @@ export function normalizeVeil(v: unknown): VeilStyle {
   const d = DEFAULT_VEIL_STYLE;
   const L = VEIL_LIMITS;
   return {
+    mode: VEIL_MODES.includes(s.mode as VeilMode) ? (s.mode as VeilMode) : d.mode,
     color: color(s.color, d.color),
     opacity: num(s.opacity, L.opacity, d.opacity),
     blur: num(s.blur, L.blur, d.blur),
