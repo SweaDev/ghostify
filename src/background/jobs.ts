@@ -4,6 +4,7 @@ import { askContent, contentText, digestContent, MAX_CONTENT } from '../ai/conte
 import { embedItem, modelTag, rank } from '../ai/embed';
 import { enrichItem, itemText } from '../ai/enrich';
 import { embeddingModel, languageModel } from '../ai/models';
+import type { SearchResult } from '../messaging';
 import { type ContentRow, db, type GhostItem, type QaEntry } from '../store/db';
 import { getItem, type ListQuery, listItems, updateItem } from '../store/items';
 import { getKeys } from '../store/secrets';
@@ -74,12 +75,6 @@ export const actionServices = {
   embed: (key: string) => embedKey(key).catch(quiet('embed')),
   copy: copyText,
 };
-
-export interface SearchResult {
-  items: GhostItem[];
-  /** True when semantic search was not possible and keyword search was used. */
-  fallback: boolean;
-}
 
 /** Semantic search within the filters; falls back to keyword search when AI fails, is off or paused. */
 export async function searchSemantic(query: string, filters: ListQuery): Promise<SearchResult> {
