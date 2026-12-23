@@ -90,7 +90,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
   Depends: none
   Done: a tab's message to the offscreen page gets no answer in the built extension; `bun audit` lists only advisories with no reachable fix.
 
-- [ ] T239: CI rights, docs and version 9.1.1
+- [x] T239: CI rights, docs and version 9.1.1
   Refs: specs/PLAN-v10.md L43, L71-76
   Files: .github/workflows/release.yml, CHANGELOG.md, README.md, docs/DEVELOPMENT.md, AGENTS.md, package.json, scripts/release-tags.txt
   Depends: T233-T238
