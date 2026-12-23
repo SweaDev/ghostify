@@ -82,3 +82,8 @@ Spec: `specs/SPEC-v10.md`. Tasks: `specs/TASKS-v10.md`. No feedgrab change and n
 - V10 (T241): a deleted file and the one that replaces it are one commit, so a move reads as a move.
 - V11 (T243): the selected feed is still read twice on the content step, because feedgrab's `describeFeed` reads it itself; every other use shares one check per command (it was three on the feeds step).
 - V12 (T246): exports that only their own file uses stay: none is dead code, and dropping the word `export` from 24 files would only be noise.
+- V13 (T248): pages always send long ids, and the store finds a post under either. The planned `shortIds` in the runtime, the page card and the Grab panel isn't needed, open pages don't restart after the upgrade, and an old library behaves as before because its posts are still found and saved under short ids. feedgrab keeps `shortIds` for other hosts.
+- V14 (T249): the upgrade runs in the background, so closing Settings doesn't stop it, with AI jobs held back meanwhile. A key from before it (an AI job, an open viewer) still finds its post. It leaves a post's change time alone, since the user changed nothing and backups compare by it.
+- V15 (T249): 10,000 posts with 2,000 articles and 5,000 embeddings took 12 s in Chromium, the snapshot included. Rows move in chunks of 200 within one transaction.
+- V16 (T252): the notice waits until a page is looked at, so a background tab can't use it up. New installs are recorded as noticed, so it doesn't show once they have posts.
+- V17 (T253): Chromium 158 refuses `unlimitedStorage` as an optional permission although its docs allow it, so it is asked for at install. `navigator.storage.persisted()` is false there even with the permission, so on Chrome the box goes by the permission.
