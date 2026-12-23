@@ -5,7 +5,7 @@ import { sendMessage } from '../messaging';
 import type { Site } from '../sites/model';
 import { findSite } from '../sites/picker';
 import { siteOrigins } from '../sites/registration';
-import { bareHost } from '../util';
+import { bareHost, errorText } from '../util';
 import { useSites } from './useSites';
 
 interface ActiveTab {
@@ -41,9 +41,7 @@ export function CurrentSite() {
         await sendMessage('addSite', { tabId: tab.id });
         window.close();
       })
-      .catch((e: unknown) =>
-        setError(`Couldn't open the Grab panel here: ${e instanceof Error ? e.message : e}`),
-      );
+      .catch((e: unknown) => setError(`Couldn't open the Grab panel here: ${errorText(e)}`));
   };
 
   return (
