@@ -36,7 +36,7 @@ Spec: `specs/SPEC-v9.md`. Plan: `specs/PLAN-v9.md`. feedgrab: `../feedgrab/spec/
   Depends: T216, T217
   Done: existing, built-in and imported feeds are named; an update or a restore keeps a name the user gave; tests pass.
 
-- [ ] T219: Name feeds in Settings → Sites
+- [x] T219: Name feeds in Settings → Sites
   Refs: specs/SPEC-v9.md L18-20; specs/PLAN-v9.md L21-22
   Files: src/sites/edit.ts, src/ui/page-draft.ts, src/ui/SitesSettings.tsx, tests/edit.test.ts, tests/page-draft.test.ts, tests/sites-settings.test.tsx
   Depends: T218
