@@ -70,6 +70,7 @@ function fakeApi(initial: string[] = []) {
     unghost: vi.fn(async (key: string) => {
       const id = key.split(':')[1] as string;
       if (ghosted.delete(id)) unghosted.add(id);
+      return key;
     }),
     autoGhostify: async (d) => {
       if (kept.has(d.id)) return null;
