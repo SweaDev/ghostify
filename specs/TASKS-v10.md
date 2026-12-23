@@ -148,7 +148,7 @@ Spec: `specs/SPEC-v10.md`. Plan: `specs/PLAN-v10.md`.
 
 ## Phase 49: Longer ids, Upgrades, storage (v10.0.0)
 
-- [ ] T248: The library knows its id format
+- [x] T248: The library knows its id format
   Refs: specs/SPEC-v10.md L35-36; specs/PLAN-v10.md L60-61, L64
   Files: src/store/db.ts, src/store/id-format.ts, src/feed, src/grab, src/ui/page-draft.ts, src/store/reset.ts, tests/id-format.test.ts
   Depends: T247; feedgrab T96, T97
