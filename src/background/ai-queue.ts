@@ -210,6 +210,8 @@ export async function pauseJob(id: string): Promise<void> {
 }
 
 export async function resumeJob(id: string): Promise<void> {
+  // Paused a moment ago and still ending: it goes back to the queue instead.
+  if (active?.rec.id === id && active.why === 'pause') active.why = 'requeue';
   const e = queue.find((q) => q.rec.id === id);
   if (e?.rec.status !== 'paused') return;
   e.rec.status = 'queued';
@@ -225,6 +227,7 @@ function applyPause() {
 
 function applyResume() {
   paused = false;
+  if (active?.why === 'pause') active.why = 'requeue';
   for (const e of queue.filter((q) => q.rec.status === 'paused')) {
     e.rec.status = 'queued';
     void save(e.rec);
