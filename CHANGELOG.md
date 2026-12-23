@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- **Settings → General → Upgrades**: versions that change how your posts are stored offer their upgrade here, and you decide if and when to run it. After such an update, the first active site you open says so once.
+- **Longer post ids**, the first of these upgrades: in a large library, a new post can no longer be taken for a saved one and hidden by mistake. New installs have them from the start.
+- **Settings → General → Storage** shows the space Ghostify uses and whether your browser keeps it.
+### Changed
+- Ghostify asks for the `unlimitedStorage` permission, so Chrome doesn't clear your posts when the disk is nearly full.
+- Data backups can be restored into a library with either kind of ids.
+- Built on feedgrab 0.16: long item ids, and post text can't pose as an instruction in AI rule checks.
+- jsdom 31, auto-icons 2, Playwright 1.66 and Transformers.js 4.3.2.
 
 ## [9.1.2] - 2026-12-23
 ### Changed
