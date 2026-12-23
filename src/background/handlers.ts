@@ -10,7 +10,7 @@ import type { ProtocolMap } from '../messaging';
 import { onMessage } from '../messaging';
 import { hostMatches, type Site } from '../sites/model';
 import { getSites } from '../sites/registry';
-import { GHOSTIFY, trayFor } from '../store/actions';
+import { GHOSTIFY, offeredOn } from '../store/actions';
 import type { GhostDraft } from '../store/db';
 import { db } from '../store/db';
 import { feedState, getItem, itemKey, listItems, setState } from '../store/items';
@@ -82,7 +82,7 @@ export const handlers: Handlers = {
     if (fromPage && actionId !== GHOSTIFY) {
       const s = await getSettings();
       const pinned = (await getItem(itemKey(draft.host, draft.id)))?.pin === actionId;
-      if (!pinned && !trayFor(s.actions, draft.siteId).some((a) => a.id === actionId))
+      if (!pinned && !offeredOn(s.actions, draft.siteId, actionId))
         throw new Error(`Ghostify: ${actionId} is not offered on this site`);
     }
     return act({ draft, actionId, tabId });
