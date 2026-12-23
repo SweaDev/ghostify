@@ -1,10 +1,10 @@
 import { checkDescriptor, type FeedDescriptor } from 'feedgrab';
 import { useEffect, useMemo, useState } from 'react';
-import { extractItem } from '../feed/extract';
-import { samePostLink } from '../sites/links';
-import { defaultReference, hasRequired, offStructure, sameStructure } from '../sites/structure';
-import type { SampleRow } from '../store/db';
-import { getSamples } from '../store/samples';
+import { extractItem } from '../../feed/extract';
+import { samePostLink } from '../../sites/links';
+import { defaultReference, hasRequired, offStructure, sameStructure } from '../../sites/structure';
+import type { SampleRow } from '../../store/db';
+import { getSamples } from '../../store/samples';
 
 export interface Sample {
   row: SampleRow;
