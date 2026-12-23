@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { IconButton } from './ItemCard';
+import { IconButton } from './IconButton';
 import { field } from './kit';
 
 /** Moves `list[i]` by `by` places (clamped). */
